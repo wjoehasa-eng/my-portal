@@ -304,16 +304,13 @@ Apps Script 웹 앱을 통해 읽고 씁니다. 그래서 공용 PC에서도, �
 - 이 저장소는 GitHub Pages( `gh-pages` 브랜치 )로 게시됩니다. 내용을 고칠 때는 `main`과 `gh-pages` 두 브랜치를 같이 갱신하세요.
 - 백엔드 v2.0.0부터 `그룹` 열과 접힘 설정을 지원합니다. v1.1.0 백엔드에 연결하면
   소그룹은 브라우저 캐시에만 보관되고 화면 아래에 안내가 표시됩니다.
-- 자체 점검: `node test/codegs-roundtrip.js`(Code.gs 523개 링크 저장→읽기 왕복),
-  `node test/codegs-drops.js`(전송함 저장·받기·삭제·한도·비공개·같은 cid 중복 차단),
-  `node test/drop-paste.js`(Ctrl+V 캡처 이미지 붙여넣기 — 칩·전송·글 보존, jsdom 필요·없으면 건너뜀),
-  `node test/drop-send-once.js`(보내기 연타 → addDrop 한 번만, jsdom),
-  `node test/drops-select.js`(전송함 전체 선택·전체 해제·선택 삭제·정확한 시각·중복 병합, jsdom),
-  `node test/pin-edit-keep.js`(즐겨찾기 상태 링크를 편집해도 pin·순서·구역 유지),
-  `node test/pwa-icon.js`(내 앱 타일이 실제 PWA 아이콘을 쓰는지),
-  `node test/pwa-shell.js`(포털 홈 화면 설치 구성 — manifest·아이콘·서비스 워커·전송함 분리·개인정보 0건),
-  `node test/qr-verify.js`(QR 행렬을 참조 구현 정답과 대조),
-  `node test/wire-name.js`(이름 인코딩 왕복). `test/bookmarks-*.html`은 가져오기 형식 시험용 샘플입니다.
+- 자체 점검 스크립트(`test/`)는 **저장소에 올리지 않습니다** — GitHub Pages 정적 호스팅이라 `test/` 아래 파일이
+  모두 공개 주소(`https://<계정>.github.io/my-portal/test/...`)로 열리기 때문입니다. 검사 스크립트는 각자 PC의
+  `test/` 폴더에서만 `node test/<이름>.js` 로 돌리고, `test/` 는 `.gitignore` 에 들어 있습니다.
+  (검사 항목: Code.gs 523개 링크 저장·읽기 왕복, 전송함 저장·받기·삭제·한도·비공개·같은 cid 중복 차단, 붙여넣기·연타·전체 선택,
+  pin 유지, PWA 아이콘·홈 화면 설치 구성, QR 행렬, 이름 인코딩, `bookmarks-*.html` 가져오기 형식 샘플)
+- 개인정보 검사(`test/pwa-shell.js` 의 [6])의 아이 이름은 소스에 적지 않고 로컬 환경변수로 넘깁니다:
+  `CHILD_NAMES="이름1,이름2" node test/pwa-shell.js`
 - 전송함 파일 구성: `drops.js`(포털 쪽 패널, index.html 과 분리), `qr.js`(QR 생성기, 외부 호출 없음),
   `drop/`(폰 앱 — `index.html`·`manifest.webmanifest`·`sw.js`·`icons/`). `deploy.sh` 는 폴더째 그대로 올립니다.
 - 폰 앱은 `scope`/`start_url` 이 `/my-portal/drop/` 라서 포털과 **별개의 앱**으로 설치됩니다.
