@@ -952,7 +952,7 @@ function renderCoach() {
   } else if (step === 2) {
     coach.classList.add('warm');
     emoji.textContent = '💡';
-    text.innerHTML = '이제 네가 잘하는 <b>10 − ' + B + '</b>' + josa(10 - B, '은', '는') + ' 몇일까? <b>먼저</b> 골라 봐!';
+    text.innerHTML = '이제 네가 잘하는 <b>10 − ' + B + '</b>' + josa(B, '은', '는') + ' 얼마일까? <b>먼저</b> 골라 봐!';
     var ask = document.createElement('div');
     ask.className = 'ask';
     ask.textContent = '□ 안에 들어갈 수를 골라 봐';
