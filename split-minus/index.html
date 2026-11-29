@@ -74,7 +74,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip-btn {
     border: 2px solid #DFE6F5; background: #fff; color: #46536E;
-    border-radius: 999px; padding: 7px 11px; font-size: 13px; font-weight: 800;
+    border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 800;
     cursor: pointer; font-family: inherit; touch-action: manipulation; line-height: 1;
   }
   .chip-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -795,10 +795,10 @@ function setIco(container, ratio) {
   if (w > 0) container.style.setProperty('--ico', Math.round(w * ratio) + 'px');
 }
 function fitIcons() {
-  setIco($('unified'), 0.6);
-  setIco($('tenBox'), 0.58);
-  setIco($('seatItems'), 0.56);
-  setIco($('hintTen'), 0.58);
+  setIco($('unified'), 0.54);
+  setIco($('tenBox'), 0.52);
+  setIco($('seatItems'), 0.5);
+  setIco($('hintTen'), 0.56);
 }
 
 function renderSplit() {
