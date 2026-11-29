@@ -317,7 +317,6 @@
   .hint-lab { font-size: 11px; font-weight: 800; color: #8A7852; text-align: center; }
   .hint-group.ten .hint-lab { color: #B4501B; }
   .hint-group.ones .hint-lab { color: #1F55C7; }
-  .hint-plus { font-size: 20px; font-weight: 900; color: #A98C5A; padding-bottom: 16px; }
   .hint-ten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 160px; max-width: 100%; }
   .hint-ten .mi { aspect-ratio: 1 / 1; display: grid; place-items: center; border-radius: 8px; background: #fff; border: 2px solid #F3E1C4; font-size: var(--ico, 13px); position: relative; }
   .hint-ten .mi .ball { width: 68%; height: 68%; }
@@ -509,7 +508,6 @@
           <div class="hint-ten" id="hintTen"></div>
           <div class="hint-lab">10개 상자</div>
         </div>
-        <div class="hint-plus">＋</div>
         <div class="hint-group ones">
           <div class="hint-ones" id="hintOnes"></div>
           <div class="hint-lab" id="hintLab">낱개</div>
@@ -1129,6 +1127,7 @@ function startQuiz() {
   Q.best = 0;
   Q.done = false;
   $('qSummary').hidden = true;
+  $('hintBtn').hidden = false;
   loadQuiz();
 }
 
@@ -1199,7 +1198,7 @@ function renderHint() {
     o.classList.add('mi');
     row.appendChild(o);
   }
-  $('hintLab').textContent = '낱개 ' + ones + '개';
+  $('hintLab').textContent = '＋ 낱개 ' + ones + '개';
   $('hintCap').textContent = '10개 중 ' + b + '개를 ✕ 하면 몇 개 남을까? 그리고 ' + ones + '개를 더하면?';
 }
 
@@ -1303,10 +1302,7 @@ function finishQuiz() {
   $('qStars').textContent = '⭐ ' + stars;
   $('qCombo').textContent = '🔥 ' + Q.best;
   $('hintPic').hidden = true;
-  $('qb1').textContent = '?';
-  $('qb1').classList.remove('filled', 'active');
-  $('qb2').textContent = '?';
-  $('qb2').classList.remove('filled', 'active');
+  $('hintBtn').hidden = true;
   setFeedback('', '');
   if (stars === total) { celebrate(); sfxWin(); }
   $('qSummary').scrollIntoView({ behavior: 'smooth', block: 'center' });
