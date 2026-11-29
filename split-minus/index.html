@@ -46,9 +46,9 @@
 
   /* ── 상단 ───────────────────────────── */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
-  .brand { font-weight: 900; font-size: 17px; letter-spacing: -0.3px; }
+  .brand { font-weight: 900; font-size: 17px; letter-spacing: -0.3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .brand span { font-size: 19px; }
-  .tools { display: flex; gap: 6px; }
+  .tools { display: flex; gap: 6px; flex: 0 0 auto; }
   .icon-btn {
     width: 40px; height: 40px; border-radius: 14px; border: 2px solid var(--line);
     background: #fff; font-size: 17px; line-height: 1; cursor: pointer;
@@ -372,6 +372,7 @@
   <div class="topbar">
     <div class="brand"><span>🍦</span> 앞수 가르기 뺄셈</div>
     <div class="tools">
+      <button class="icon-btn" id="resetBtn" title="이 문제 처음부터" aria-label="처음부터">↺</button>
       <button class="icon-btn" id="soundBtn" title="소리 켜기/끄기" aria-label="소리">🔊</button>
       <button class="icon-btn" id="themeBtn" title="그림 바꾸기" aria-label="그림 테마">🍦</button>
     </div>
@@ -1023,6 +1024,7 @@ function startSend() {
   $('seat').classList.add('want');
   sfxMove();
   flyItems(items, targets, function () {
+    if (S.step !== 1) { S.busy = false; return; }
     S.step = 2;
     S.busy = false;
     renderConcept();
@@ -1056,6 +1058,7 @@ function autoRemove() {
   renderConcept();
   var total = S.B;
   var tick = function () {
+    if (S.step !== 3) { S.busy = false; return; }
     if (S.removed >= total) return;
     S.removed++;
     sfxPop();
@@ -1089,6 +1092,7 @@ function startReturn() {
   }
   sfxMove();
   flyItems(items, targets, function () {
+    if (S.step !== 5) { S.busy = false; return; }
     S.step = 6;
     S.busy = false;
     renderConcept();
@@ -1358,6 +1362,18 @@ function boot() {
 
   $('soundBtn').onclick = toggleSound;
   $('themeBtn').onclick = cycleTheme;
+  $('resetBtn').onclick = function () {
+    if (S.mode === 'concept') {
+      S.step = 0;
+      S.removed = 0;
+      S.blank1 = null;
+      S.busy = false;
+      renderConcept();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (!Q.done) {
+      loadQuiz();
+    }
+  };
   $('tabConcept').onclick = function () { setMode('concept'); };
   $('tabQuiz').onclick = function () { setMode('quiz'); };
   $('eqA').onclick = splitNow;
