@@ -559,7 +559,7 @@ var S = {
   ci: 0,
   A: 14,
   B: 7,
-  step: 0,        /* 0 시작 / 1 가름 / 2 보냄 / 3 빼는 중 / 4 빼기 끝·빈칸 / 5 빈칸 채움 / 6 완성 */
+  step: 0,        /* 0 시작 / 1 가름 / 2 보냄·10−B 답 고르기 / 3 답 맞힘·빼는 중 / 4 다 빠짐·확인 / 5 합치는 중 / 6 완성 */
   removed: 0,
   blank1: null,
   busy: false
@@ -753,7 +753,7 @@ function renderConcept() {
   renderChips();
 
   /* 단계 표시 */
-  var stage = step >= 5 ? 4 : (step >= 3 ? 3 : (step >= 2 ? 2 : (step >= 1 ? 1 : 0)));
+  var stage = step >= 5 ? 4 : (step >= 2 ? 3 : (step >= 1 ? 2 : 1));
   Array.prototype.forEach.call($('steps').children, function (el) {
     var i = Number(el.dataset.i);
     el.classList.toggle('on', i === stage);
@@ -777,7 +777,7 @@ function renderConcept() {
   var b1 = $('b1');
   b1.textContent = S.blank1 === null ? '?' : S.blank1;
   b1.classList.toggle('filled', S.blank1 !== null);
-  b1.classList.toggle('active', step === 4);
+  b1.classList.toggle('active', step === 2);
 
   var b2 = $('b2');
   b2.textContent = step >= 6 ? (A - B) : '?';
@@ -787,7 +787,7 @@ function renderConcept() {
   var card = $('eqCard');
   card.classList.toggle('s1', step >= 1);
   card.classList.toggle('s2', step >= 2);
-  card.classList.toggle('s3', step >= 4);
+  card.classList.toggle('s3', step >= 2);
 
   /* 무대 */
   $('unifiedWrap').hidden = step >= 1;
@@ -870,18 +870,12 @@ function renderSplit() {
   var A = S.A, B = S.B, ones = A - 10, step = S.step, removed = S.removed;
   var alive = 10 - removed;
   var back = step >= 6 ? ones : 0;   /* 4단계에서 10개 상자 빈칸으로 돌아온 낱개 */
-  var canClick = (step === 2 || step === 3) && removed < B;
-
   /* 10 상자 — 오른쪽 끝부터 하나씩 빠지고, 4단계에서 돌아온 낱개가 빈칸을 채웁니다 */
   var box = $('tenBox');
   box.innerHTML = '';
   for (var i = 0; i < 10; i++) {
     if (i < alive) {
       var cell = makeItem('alive');
-      if (canClick) {
-        cell.classList.add('clickable');
-        cell.onclick = removeSlot;
-      }
       if (step >= 4) cell.classList.add('left');
       box.appendChild(cell);
     } else if (i < alive + back) {
@@ -922,8 +916,8 @@ function renderSplit() {
   seat.innerHTML = '';
   if (step >= 2 && step < 6) {
     for (var m = 0; m < ones; m++) {
-      var it = makeItem(step === 5 ? 'ready' : '');
-      if (step === 5) it.onclick = startReturn;
+      var it = makeItem(step === 4 ? 'ready' : '');
+      if (step === 4) it.onclick = startReturn;
       seat.appendChild(it);
     }
   } else {
@@ -932,7 +926,7 @@ function renderSplit() {
     s.textContent = step >= 6 ? '다 갔어!' : '비어 있음';
     seat.appendChild(s);
   }
-  $('seat').classList.toggle('want', step === 2 || step === 5);
+  $('seat').classList.toggle('want', step === 2 || step === 4);
 }
 
 function renderCoach() {
@@ -958,13 +952,17 @@ function renderCoach() {
   } else if (step === 2) {
     coach.classList.add('warm');
     emoji.textContent = '💡';
-    text.innerHTML = '이제 네가 잘하는 <b>10 − ' + B + '</b>! 10개 상자에서 <b>' + B + '개</b>를 먼저 빼자. 상자를 콕콕 눌러도 돼.';
-    act.appendChild(bigBtn('③ 10에서 ' + B + '개 빼기', 'ten', autoRemove));
+    text.innerHTML = '이제 네가 잘하는 <b>10 − ' + B + '</b>' + josa(10 - B, '은', '는') + ' 몇일까? <b>먼저</b> 골라 봐!';
+    var ask = document.createElement('div');
+    ask.className = 'ask';
+    ask.textContent = '□ 안에 들어갈 수를 골라 봐';
+    act.appendChild(ask);
+    act.appendChild(choiceGrid(10 - B));
 
   } else if (step === 3) {
     coach.classList.add('warm');
-    emoji.textContent = '👆';
-    text.innerHTML = '상자 속 아이를 콕콕 눌러 <b>' + B + '개</b>를 빼 보자. 몇 개 남았는지 세어 봐!';
+    emoji.textContent = '👀';
+    text.innerHTML = '좋아! 그럼 정말 그만큼 남는지 <b>10개 상자</b>에서 <b>' + B + '개</b>를 빼 볼까? 잘 봐!';
     var prog = document.createElement('div');
     prog.className = 'progress';
     prog.innerHTML =
@@ -974,19 +972,14 @@ function renderCoach() {
 
   } else if (step === 4) {
     coach.classList.add('warm');
-    emoji.textContent = '🤔';
-    text.innerHTML = '10개 상자에서 ' + B + '개를 빼고 남은 수를 세어 봐. 그 수를 <b>□</b>에 넣으면 돼!';
-    var ask = document.createElement('div');
-    ask.className = 'ask';
-    ask.textContent = '□ 안에 들어갈 수를 골라 봐';
-    act.appendChild(ask);
-    act.appendChild(choiceGrid(10 - B));
+    emoji.textContent = '🎯';
+    text.innerHTML = '맞아! 10에서 ' + B + '개를 빼니까 진짜 <b>' + (10 - B) + '개</b>가 남았지! 이제 기다리던 <b>' + ones + '개</b>를 합쳐 볼까?';
+    act.appendChild(bigBtn('④ 기다리던 ' + ones + '개 합치기', 'wait', startReturn));
 
   } else if (step === 5) {
     coach.classList.add('warm');
     emoji.textContent = '🎁';
-    text.innerHTML = '맞아! <b>10 − ' + B + ' = ' + (10 - B) + '</b>. 이제 기다리던 <b>' + ones + '개</b>를 데려와 합치자!';
-    act.appendChild(bigBtn('④ 기다리던 ' + ones + '개 데려오기', 'wait', startReturn));
+    text.innerHTML = '기다리던 <b>' + ones + '개</b>가 10개 상자로 들어가 <b>' + (10 - B) + ' + ' + ones + ' = ' + (A - B) + '</b>!';
 
   } else {
     coach.classList.add('done');
@@ -1036,13 +1029,14 @@ function choiceGrid(correct) {
     b.className = 'choice';
     b.textContent = v;
     b.onclick = function () {
-      if (S.step !== 4) return;
+      if (S.step !== 2) return;
       if (v === 10 - S.B) {
         S.blank1 = v;
-        S.step = 5;
+        S.step = 3;
         sfxDing();
         renderConcept();
         scrollToActions();
+        setTimeout(runRemove, 750);   /* 초록색 답을 눈으로 본 뒤 −B 가 실행됩니다 */
       } else {
         sfxErr();
         b.classList.remove('shake');
@@ -1100,28 +1094,11 @@ function startSend() {
   items.forEach(function (el) { el.classList.add('leaving'); });
 }
 
-function removeSlot() {
-  if (S.busy) return;
-  if (S.step !== 2 && S.step !== 3) return;
-  if (S.removed >= S.B) return;
-  if (S.step === 2) S.step = 3;
-  S.removed++;
-  if (S.removed >= S.B) {
-    S.step = 4;
-    sfxDing();
-  } else {
-    sfxPop();
-  }
-  renderConcept();
-  if (S.step === 4) scrollToActions();
-}
-
-function autoRemove() {
-  if (S.step !== 2 || S.busy) return;
+/* 답을 맞힌 뒤 −B 가 저절로 실행됩니다 — 10개 상자에서 B개가 ✕ 로 바뀌며 빠집니다 */
+function runRemove() {
+  if (S.step !== 3 || S.busy) return;
   S.busy = true;
-  S.step = 3;
   S.removed = 0;
-  renderConcept();
   var total = S.B;
   var tick = function () {
     if (S.step !== 3) { S.busy = false; return; }
@@ -1137,14 +1114,15 @@ function autoRemove() {
       return;
     }
     renderConcept();
-    setTimeout(tick, 150);
+    setTimeout(tick, 170);
   };
-  setTimeout(tick, 150);
+  setTimeout(tick, 260);
 }
 
 function startReturn() {
-  if (S.step !== 5 || S.busy) return;
+  if (S.step !== 4 || S.busy) return;
   S.busy = true;
+  S.step = 5;
   var items = Array.prototype.slice.call(document.querySelectorAll('#seatItems .item'));
   var n = S.A - 10;
   var alive = 10 - S.B;
