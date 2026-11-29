@@ -206,16 +206,16 @@
     border-radius: 16px; padding: 8px;
   }
   .tray .zone-head .label { color: #1F55C7; }
-  .tray-items { display: flex; gap: 6px; flex-wrap: wrap; min-height: 44px; align-items: center; --ico: 25px; }
-  .tray-items .item { width: 40px; height: 40px; flex: 0 0 auto; border-color: var(--oneLine); background: #fff; }
-  .tray-empty { font-size: 12px; font-weight: 800; color: #9EB4DA; padding: 2px 0; }
+  .tray-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; min-height: 44px; align-items: center; justify-items: center; --ico: 25px; }
+  .tray-items .item { width: 100%; max-width: 44px; border-color: var(--oneLine); background: #fff; }
+  .tray-empty { grid-column: 1 / -1; font-size: 12px; font-weight: 800; color: #9EB4DA; padding: 2px 0; justify-self: start; }
 
   .seat {
     flex: 0 0 116px; width: 116px; background: var(--waitBg); border: 3px dashed var(--waitLine);
     border-radius: 16px; padding: 7px;
   }
   .seat .zone-head .label { color: #6D28D9; white-space: nowrap; }
-  .seat-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; min-height: 44px; }
+  .seat-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 5px; min-height: 44px; }
   .seat-items .item { width: 100%; border-color: var(--waitLine); background: #fff; }
   .seat-empty { grid-column: 1 / -1; font-size: 11px; font-weight: 800; color: #A78BDA; text-align: center; padding: 10px 0; }
   .seat.want { border-style: solid; border-color: var(--wait); box-shadow: 0 0 0 4px rgba(139,92,246,0.12); }
@@ -633,6 +633,12 @@ function shuffle(arr) {
   return a;
 }
 function rnd(n) { return Math.floor(Math.random() * n); }
+/* 숫자 뒤에 붙는 조사 — 받침이 있으면 '을/과', 없으면 '를/와' */
+function josa(n, withFinal, withoutFinal) {
+  var d = Math.abs(n) % 10;
+  var hasFinal = d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8;
+  return hasFinal ? withFinal : withoutFinal;
+}
 
 function celebrate() {
   var colors = ['#FF8A3D', '#2F6BF6', '#8B5CF6', '#0EAE7F', '#F59E0B', '#EF4444'];
@@ -875,8 +881,8 @@ function renderCoach() {
 
   if (step === 0) {
     emoji.textContent = '🐻';
-    text.innerHTML = '<b>' + A + '</b>를 <b>10</b>과 <b>' + ones + '</b>로 갈라 볼까? ' + A + '를 콕 눌러 봐!';
-    act.appendChild(bigBtn('① ' + A + '를 10과 ' + ones + '로 가르기', 'ten', splitNow));
+    text.innerHTML = '<b>' + A + '</b>' + josa(A, '을', '를') + ' <b>10</b>과 <b>' + ones + '</b>로 갈라 볼까? ' + A + josa(A, '을', '를') + ' 콕 눌러 봐!';
+    act.appendChild(bigBtn('① ' + A + josa(A, '을', '를') + ' 10과 ' + ones + '로 가르기', 'ten', splitNow));
 
   } else if (step === 1) {
     coach.classList.add('warm');
