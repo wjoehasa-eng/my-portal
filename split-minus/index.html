@@ -753,7 +753,7 @@ function renderConcept() {
   renderChips();
 
   /* 단계 표시 */
-  var stage = step >= 5 ? 4 : (step >= 2 ? 3 : (step >= 1 ? 2 : 1));
+  var stage = step >= 4 ? 4 : (step >= 2 ? 3 : (step >= 1 ? 2 : 1));
   Array.prototype.forEach.call($('steps').children, function (el) {
     var i = Number(el.dataset.i);
     el.classList.toggle('on', i === stage);
