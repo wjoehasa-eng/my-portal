@@ -216,6 +216,8 @@
   .seat-items .item { width: 100%; border-color: var(--waitLine); background: #fff; }
   .seat-empty { grid-column: 1 / -1; font-size: 11px; font-weight: 800; color: #A78BDA; text-align: center; padding: 10px 0; }
   .seat.want { border-style: solid; border-color: var(--wait); box-shadow: 0 0 0 4px rgba(139,92,246,0.12); }
+  .seat .item.ready { cursor: pointer; border-color: var(--wait); animation: tapPulse 1.4s infinite; }
+  .seat .item.ready:active { transform: scale(0.9); }
   .item.leaving { opacity: 0 !important; transition: none; }
 
   /* ── 코치 & 버튼 ────────────────────── */
@@ -306,16 +308,23 @@
     font-family: inherit; cursor: pointer; touch-action: manipulation;
   }
   .hint-pic { display: flex; flex-direction: column; gap: 8px; background: #FFFCF4; border-color: #F0E4CB; }
-  .hint-ten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 230px; }
+  .hint-group { display: flex; flex-direction: column; gap: 5px; padding: 7px; border-radius: 13px; }
+  .hint-group.ten { background: var(--tenBg); border: 2px solid var(--tenLine); }
+  .hint-group.ones { background: var(--oneBg); border: 2px dashed var(--oneLine); }
+  .hint-lab { font-size: 11px; font-weight: 800; color: #8A7852; text-align: center; }
+  .hint-group.ten .hint-lab { color: #B4501B; }
+  .hint-group.ones .hint-lab { color: #1F55C7; }
+  .hint-plus { font-size: 20px; font-weight: 900; color: #A98C5A; padding-bottom: 16px; }
+  .hint-ten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 190px; max-width: 100%; }
   .hint-ten .mi { aspect-ratio: 1 / 1; display: grid; place-items: center; border-radius: 8px; background: #fff; border: 2px solid #F3E1C4; font-size: var(--ico, 13px); position: relative; }
   .hint-ten .mi .ball { width: 68%; height: 68%; }
   .hint-ten .mi.x { background: #F7F2E9; border-style: dashed; border-color: #E3D6BE; }
   .hint-ten .mi.x .ico, .hint-ten .mi.x .ball { opacity: 0.16; filter: grayscale(1); }
   .hint-ten .mi.x::after { content: '✕'; position: absolute; color: var(--warn); font-weight: 900; font-size: 13px; }
-  .hint-ones { display: flex; gap: 4px; max-width: 230px; flex-wrap: wrap; --ico: 17px; }
+  .hint-ones { display: flex; gap: 4px; max-width: 110px; flex-wrap: wrap; --ico: 17px; }
   .hint-ones .mi { width: 30px; height: 30px; }
   .hint-cap { font-size: 12.5px; font-weight: 800; color: #8A7852; line-height: 1.4; }
-  .hint-inner { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .hint-inner { display: flex; gap: 9px; align-items: flex-end; flex-wrap: wrap; }
 
   .keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .key {
@@ -493,8 +502,15 @@
     <button class="hint-toggle" id="hintBtn" type="button">그림 힌트 끄기</button>
     <div class="card hint-pic" id="hintPic">
       <div class="hint-inner">
-        <div class="hint-ten" id="hintTen"></div>
-        <div class="hint-ones" id="hintOnes"></div>
+        <div class="hint-group ten">
+          <div class="hint-ten" id="hintTen"></div>
+          <div class="hint-lab">10개 상자</div>
+        </div>
+        <div class="hint-plus">＋</div>
+        <div class="hint-group ones">
+          <div class="hint-ones" id="hintOnes"></div>
+          <div class="hint-lab" id="hintLab">낱개</div>
+        </div>
       </div>
       <div class="hint-cap" id="hintCap"></div>
     </div>
@@ -832,7 +848,7 @@ function renderSplit() {
   seat.innerHTML = '';
   if (step >= 2 && step < 6) {
     for (var m = 0; m < ones; m++) {
-      var it = makeItem();
+      var it = makeItem(step === 5 ? 'ready' : '');
       if (step === 5) it.onclick = startReturn;
       seat.appendChild(it);
     }
@@ -862,7 +878,7 @@ function renderCoach() {
   } else if (step === 1) {
     coach.classList.add('warm');
     emoji.textContent = '✨';
-    text.innerHTML = '짠! <b>10개 상자</b>와 <b>낱개 ' + ones + '개</b>로 갈라졌어. 낱개 ' + ones + '은 잠깐 옆에서 기다리자!';
+    text.innerHTML = '짠! <b>10개 상자</b>와 <b>낱개 ' + ones + '개</b>로 갈라졌어. 낱개 ' + ones + '개는 잠깐 옆에서 기다리자!';
     act.appendChild(bigBtn('② 낱개 ' + ones + '개 보내기', 'wait', startSend));
 
   } else if (step === 2) {
@@ -885,7 +901,7 @@ function renderCoach() {
   } else if (step === 4) {
     coach.classList.add('warm');
     emoji.textContent = '🤔';
-    text.innerHTML = '10에서 ' + B + '을 빼고 남은 수를 세어 봐. 그 수를 <b>□</b>에 넣으면 돼!';
+    text.innerHTML = '10개 상자에서 ' + B + '개를 빼고 남은 수를 세어 봐. 그 수를 <b>□</b>에 넣으면 돼!';
     var ask = document.createElement('div');
     ask.className = 'ask';
     ask.textContent = '□ 안에 들어갈 수를 골라 봐';
@@ -901,7 +917,7 @@ function renderCoach() {
   } else {
     coach.classList.add('done');
     emoji.textContent = '🥳';
-    text.innerHTML = '완벽해! <b>' + (10 - B) + ' + ' + ones + ' = ' + (A - B) + '</b>! 그래서 <b>' + A + ' − ' + B + ' = ' + (A - B) + '</b>이야!';
+    text.innerHTML = '완벽해! <b>' + (10 - B) + ' + ' + ones + ' = ' + (A - B) + '</b>! 그래서 <b>' + A + ' − ' + B + ' = ' + (A - B) + '</b>!';
     var win = document.createElement('div');
     win.className = 'win-box';
     win.innerHTML =
@@ -1171,6 +1187,7 @@ function renderHint() {
     o.classList.add('mi');
     row.appendChild(o);
   }
+  $('hintLab').textContent = '낱개 ' + ones + '개';
   $('hintCap').textContent = '10개 중 ' + b + '개를 ✕ 하면 몇 개 남을까? 그리고 ' + ones + '개를 더하면?';
 }
 
@@ -1216,7 +1233,7 @@ function pressDigit(n) {
       Q.err = true;
       Q.combo = 0;
       sfxErr();
-      setFeedback('다시! 10에서 ' + Q.b + '을 빼면 몇 개가 남을까?', 'err');
+      setFeedback('다시! 10에서 ' + Q.b + '개를 빼면 몇 개가 남을까?', 'err');
       shakePad();
       renderQuiz();
     }
@@ -1236,7 +1253,7 @@ function pressDigit(n) {
       Q.err = true;
       Q.combo = 0;
       sfxErr();
-      setFeedback('조금만 더! ' + (10 - Q.b) + ' + ' + (Q.a - 10) + '은 몇일까?', 'err');
+      setFeedback('조금만 더! ' + (10 - Q.b) + ' + ' + (Q.a - 10) + '의 답을 다시 생각해 봐.', 'err');
       shakePad();
       renderQuiz();
     }
