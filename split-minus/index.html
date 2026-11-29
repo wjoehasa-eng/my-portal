@@ -199,6 +199,12 @@
   }
   .ten-box .item.left { border-color: var(--ok); background: var(--okBg); animation: leftPop .5s ease; }
   @keyframes leftPop { 0% { transform: scale(0.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  /* 기다려에서 10개 상자 빈칸으로 돌아온 낱개 — 보라 테두리로 구분 */
+  .ten-box .item.returned {
+    border-color: var(--wait); border-style: solid; background: var(--waitBg);
+    box-shadow: 0 0 0 2px rgba(139,92,246,0.16); animation: backPop .5s ease;
+  }
+  @keyframes backPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
 
   .bottom-row { display: flex; gap: 8px; align-items: flex-start; }
   .tray {
@@ -791,7 +797,7 @@ function renderConcept() {
   }
 
   renderCoach();
-  requestAnimationFrame(fitIcons);
+  requestAnimationFrame(layoutFix);
 }
 
 /* 칸 크기에 맞춰 그림 크기를 맞춥니다 */
@@ -809,27 +815,81 @@ function fitIcons() {
   setIco($('hintTen'), 0.56);
 }
 
+/* ══════════════════════════════════════════
+   가르기 가지 — 앞수 바로 아래에서 좌우로
+   실제 화면 좌표(getBoundingClientRect)를 재서 그립니다.
+   화면 폭(320·390·데스크톱)이 달라져도 항상 앞수 정중앙 아래에서 뻗습니다.
+   ══════════════════════════════════════════ */
+function drawBranches() {
+  var specs = [
+    { card: $('eqCard'), anchor: $('eqA') },
+    { card: $('quizView'), anchor: $('qA') }
+  ];
+  specs.forEach(function (sp) {
+    var wrap = sp.card ? sp.card.querySelector('.splitwrap') : null;
+    if (!wrap || !sp.anchor) return;
+    var svg = wrap.querySelector('.branches');
+    var nums = wrap.querySelectorAll('.splitnums span');
+    if (!svg || nums.length < 2) return;
+    var wr = wrap.getBoundingClientRect();
+    var ar = sp.anchor.getBoundingClientRect();
+    if (wr.width < 60 || wr.height < 12 || ar.width < 4) return;   /* 숨은 화면이면 건너뜁니다 */
+    var w = wr.width, h = wr.height;
+    var ax = ar.left + ar.width / 2 - wr.left;                    /* 앞수 정중앙 */
+    if (ax < 8 || ax > w - 8) return;
+    /* 좌우로 뻗는 거리 — 앞수를 중심으로 같은 만큼, 폭에 맞춰 줄입니다 */
+    var d = Math.min(88, ax - 24, w - ax - 24);
+    if (d < 14) d = Math.max(12, Math.min(ax - 10, w - ax - 10));
+    var lx = ax - d, rx = ax + d;
+    nums[0].style.left = lx.toFixed(1) + 'px';
+    nums[1].style.left = rx.toFixed(1) + 'px';
+
+    var y0 = 2, y1 = h - 3, dy = y1 - y0;
+    var cy = (y0 + dy * 0.54).toFixed(1);                          /* 아래로 먼저 뻗는 구간 */
+    var ey = (y1 - dy * 0.42).toFixed(1);
+    svg.setAttribute('viewBox', '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1));
+    var paths = svg.querySelectorAll('path');
+    var left = 'M ' + ax.toFixed(1) + ' ' + y0 + ' C ' + ax.toFixed(1) + ' ' + cy + ', ' +
+      (lx + (ax - lx) * 0.28).toFixed(1) + ' ' + ey + ', ' + lx.toFixed(1) + ' ' + y1;
+    var right = 'M ' + ax.toFixed(1) + ' ' + y0 + ' C ' + ax.toFixed(1) + ' ' + cy + ', ' +
+      (rx + (ax - rx) * 0.28).toFixed(1) + ' ' + ey + ', ' + rx.toFixed(1) + ' ' + y1;
+    if (paths[0]) paths[0].setAttribute('d', left);
+    if (paths[1]) paths[1].setAttribute('d', right);
+  });
+}
+
+function layoutFix() { fitIcons(); drawBranches(); }
+
 function renderSplit() {
   var A = S.A, B = S.B, ones = A - 10, step = S.step, removed = S.removed;
   var alive = 10 - removed;
+  var back = step >= 6 ? ones : 0;   /* 4단계에서 10개 상자 빈칸으로 돌아온 낱개 */
   var canClick = (step === 2 || step === 3) && removed < B;
 
-  /* 10 상자 — 오른쪽 끝부터 하나씩 빠집니다 */
+  /* 10 상자 — 오른쪽 끝부터 하나씩 빠지고, 4단계에서 돌아온 낱개가 빈칸을 채웁니다 */
   var box = $('tenBox');
   box.innerHTML = '';
   for (var i = 0; i < 10; i++) {
-    var gone = i >= alive;
-    var cell = makeItem(gone ? 'gone' : 'alive');
-    if (!gone && canClick) {
-      cell.classList.add('clickable');
-      cell.onclick = removeSlot;
+    if (i < alive) {
+      var cell = makeItem('alive');
+      if (canClick) {
+        cell.classList.add('clickable');
+        cell.onclick = removeSlot;
+      }
+      if (step >= 4) cell.classList.add('left');
+      box.appendChild(cell);
+    } else if (i < alive + back) {
+      box.appendChild(makeItem('returned'));
+    } else {
+      box.appendChild(makeItem('gone'));
     }
-    if (!gone && step >= 4) cell.classList.add('left');
-    box.appendChild(cell);
   }
 
   var cnt = $('tenCount');
-  if (step >= 4) {
+  if (step >= 6) {
+    cnt.hidden = false;
+    cnt.textContent = alive + ' + ' + ones + ' = ' + (alive + ones) + '개';
+  } else if (step >= 4) {
     cnt.hidden = false;
     cnt.textContent = alive + '개 남음!';
   } else if (step === 3) {
@@ -839,15 +899,15 @@ function renderSplit() {
     cnt.hidden = true;
   }
 
-  /* 낱개 자리 */
+  /* 낱개 자리 — 합치면 10개 상자로 다 들어가므로 자리가 빕니다 */
   var tray = $('trayItems');
   tray.innerHTML = '';
-  if (step < 2 || step >= 6) {
+  if (step < 2) {
     for (var k = 0; k < ones; k++) tray.appendChild(makeItem());
   } else {
     var e = document.createElement('div');
     e.className = 'tray-empty';
-    e.textContent = '다 옮겼어!';
+    e.textContent = step >= 6 ? '10개 상자로 다 들어갔어!' : '다 옮겼어!';
     tray.appendChild(e);
   }
 
@@ -863,7 +923,7 @@ function renderSplit() {
   } else {
     var s = document.createElement('div');
     s.className = 'seat-empty';
-    s.textContent = step >= 6 ? '다 왔어!' : '비어 있음';
+    s.textContent = step >= 6 ? '다 갔어!' : '비어 있음';
     seat.appendChild(s);
   }
   $('seat').classList.toggle('want', step === 2 || step === 5);
@@ -1080,26 +1140,33 @@ function startReturn() {
   if (S.step !== 5 || S.busy) return;
   S.busy = true;
   var items = Array.prototype.slice.call(document.querySelectorAll('#seatItems .item'));
-  var tray = $('trayItems');
-  tray.innerHTML = '';
-  var targets = [];
   var n = S.A - 10;
+  var alive = 10 - S.B;
+  var cells = Array.prototype.slice.call(document.querySelectorAll('#tenBox .item'));
+  /* 남은 개수 바로 다음 빈칸(×)부터 순서대로 채웁니다 */
+  var targets = [];
   for (var i = 0; i < n; i++) {
-    var d = makeItem();
-    d.style.opacity = '0';
-    tray.appendChild(d);
-    targets.push(d);
+    var cell = cells[alive + i];
+    if (!cell) continue;
+    cell.style.opacity = '0';
+    targets.push(cell);
   }
   sfxMove();
+  if (!items.length || !targets.length) { finishReturn(); return; }
   flyItems(items, targets, function () {
     if (S.step !== 5) { S.busy = false; return; }
-    S.step = 6;
-    S.busy = false;
-    renderConcept();
-    sfxWin();
-    celebrate();
+    finishReturn();
   });
   items.forEach(function (el) { el.classList.add('leaving'); });
+}
+
+function finishReturn() {
+  if (S.step !== 5) { S.busy = false; return; }
+  S.step = 6;
+  S.busy = false;
+  renderConcept();
+  sfxWin();
+  celebrate();
 }
 
 function nextConcept() {
@@ -1175,7 +1242,7 @@ function renderQuiz() {
 
   renderHint();
   renderKeypad();
-  requestAnimationFrame(fitIcons);
+  requestAnimationFrame(layoutFix);
 }
 
 function renderHint() {
@@ -1359,6 +1426,17 @@ function boot() {
   $('soundBtn').textContent = S.sound ? '🔊' : '🔇';
   $('themeBtn').textContent = S.theme === 'ball' ? '🔴' : ICON[S.theme];
   $('themeBtn').title = '그림 바꾸기';
+
+  /* 화면 폭이 바뀌면 가지 위치를 다시 계산합니다 */
+  var rzTimer = null;
+  window.addEventListener('resize', function () {
+    if (rzTimer) clearTimeout(rzTimer);
+    rzTimer = setTimeout(drawBranches, 120);
+  });
+  window.addEventListener('orientationchange', function () { setTimeout(drawBranches, 260); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { drawBranches(); });
+  }
 
   $('soundBtn').onclick = toggleSound;
   $('themeBtn').onclick = cycleTheme;
