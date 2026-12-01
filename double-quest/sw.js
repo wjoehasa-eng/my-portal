@@ -4,7 +4,7 @@
  */
 const CACHE = 'doublequest-v1';
 const SCOPE = new URL('./', self.location).pathname;
-const SHELL = ['./', './index.html', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
+const SHELL = ['./', './index.html', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
