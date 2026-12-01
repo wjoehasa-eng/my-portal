@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7C5CFF">
+<title>똑같은 수 더하기 모험</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg1:#fff4d6;--bg2:#ffe6ef;--card:#fff;--ink:#3a2e5a;--sub:#7a6f99;
+  --pri:#ff7a59;--ok:#34c26b;--bad:#ff5d73;--btn:#7c5cff;--gold:#ffd23f;
+  --sh:0 5px 0 rgba(58,46,90,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  color:var(--ink);
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(circle at 90% 6%,#ffe9a8 0 44px,transparent 45px),
+    radial-gradient(circle at 12% 12%,#fff 0 26px,transparent 27px),
+    linear-gradient(180deg,var(--bg1) 0%,#ffeef2 55%,#e9f7ff 100%);
+  background-attachment:fixed;
+  display:flex;justify-content:center;overflow-x:hidden;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  -webkit-user-select:none;user-select:none;
+}
+#app{width:100%;max-width:480px;padding:12px 12px 28px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+h1{font-size:25px;margin:2px 0}
+.sub{color:var(--sub);font-size:14px;margin:0;line-height:1.45;font-weight:700}
+.card{background:var(--card);border-radius:24px;padding:12px;width:100%;box-shadow:var(--sh)}
+
+/* 홈 */
+.mascot svg{width:130px;height:auto;animation:bob 2.6s ease-in-out infinite}
+.emo{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;line-height:1.1}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.mode{background:var(--card);border-radius:20px;padding:10px 6px;font-weight:900;font-size:15px;box-shadow:var(--sh);border:4px solid transparent;line-height:1.2}
+.mode b{display:block;font-size:30px;line-height:1.15;font-weight:400}
+.mode b svg{width:44px;height:44px;vertical-align:middle}
+.mode.on{border-color:var(--pri);transform:translateY(-2px);background:#fff8f5}
+.board-head{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px;color:var(--sub);margin-bottom:8px;padding:0 2px}
+.board-head span{background:#f3eeff;color:var(--btn);border-radius:999px;padding:3px 10px;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bd{background:#f4f0ff;border-radius:13px;padding:8px 0 6px;font-weight:900;font-size:13px;color:#6b5ca5;line-height:1.15}
+.bd i{display:block;font-style:normal;font-size:13px;line-height:1.2;opacity:.3}
+.bd.on{background:linear-gradient(#ffe680,#ffc93c);color:#6b4a00;box-shadow:0 3px 0 #e0a600}
+.bd.on i{opacity:1}
+.go{background:var(--pri);color:#fff;font-size:20px;font-weight:900;padding:15px;border-radius:999px;box-shadow:0 6px 0 #cf4a2c;width:100%;transition:transform .08s,box-shadow .08s}
+.go.alt{background:var(--btn);box-shadow:0 6px 0 #5238c9}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #cf4a2c}
+.go.alt:active{box-shadow:0 2px 0 #5238c9}
+.face-row{display:flex;gap:10px;align-items:center;text-align:left}
+.face{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #ffc93c;flex:none;background:#fff}
+.face.empty{display:grid;place-items:center;font-size:26px;border-style:dashed;border-color:#e0d7f5;background:#faf7ff}
+.face-info{font-size:13.5px;font-weight:900;line-height:1.3}
+.face-info small{display:block;font-size:11.5px;font-weight:700;color:var(--sub);margin-top:2px}
+.ghost{background:#fff;border-radius:14px;padding:10px;font-weight:900;font-size:14px;box-shadow:inset 0 0 0 2px #e6dff8;color:#6b5ca5;flex:1}
+.row2{display:flex;gap:8px;margin-top:9px}
+
+/* 게임 화면 */
+#qa{width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:900;font-size:15px;color:#5c5080}
+.back{background:#fff;border-radius:999px;padding:7px 14px;font-weight:900;box-shadow:var(--sh);font-size:14px}
+#sc{position:relative;width:100%;height:250px;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 rgba(58,46,90,.16);background:#000}
+#w{position:absolute;left:0;right:0;transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+#w span{position:absolute;transform:translateX(-50%);line-height:1}
+#ch{position:absolute;transform:translateX(-50%);transition:left .8s ease-in-out,bottom 1s ease-in-out,top .9s;z-index:3;line-height:1;display:flex;flex-direction:column;align-items:center}
+#ce{font-size:50px;display:inline-block}
+#ce svg{width:78px;height:auto;display:block}
+.walk{animation:walk .35s infinite}
+@keyframes walk{50%{transform:translateY(-6px) rotate(6deg)}}
+.rise{animation:rise .12s infinite}
+@keyframes rise{50%{transform:translate(2px,0) rotate(-45deg)}}
+#fl{font-size:28px;display:none;margin-top:-8px;animation:fl .15s infinite alternate}
+@keyframes fl{to{transform:scaleY(1.5)}}
+.hud{position:absolute;top:8px;right:10px;background:rgba(20,10,40,.58);color:#fff;border-radius:14px;padding:4px 10px;font-weight:900;font-size:14px;z-index:5}
+#w span.fut{opacity:.38}
+.stage{position:absolute;left:10px;top:8px;background:rgba(255,255,255,.9);color:#3a2e5a;border-radius:14px;padding:5px 10px;font-weight:900;font-size:12.5px;z-index:5;max-width:60%;text-align:left;line-height:1.25}
+#mon{position:absolute;right:8%;bottom:50px;font-size:84px;line-height:1;z-index:2}
+#hero{position:absolute;left:6%;bottom:6px;z-index:3;transition:transform .45s}
+#hero svg{width:134px;height:auto;display:block}
+.ground{position:absolute;left:0;right:0;bottom:0;height:26px;background:rgba(0,0,0,.18)}
+
+/* 몬스터 체력 */
+.hp{position:absolute;right:10px;top:8px;width:47%;background:rgba(20,10,40,.42);border-radius:13px;padding:5px 8px 6px;z-index:6;display:none}
+.hp.on{display:block}
+.hp small{display:block;font-size:10px;color:#fff;font-weight:900;opacity:.9;margin-bottom:3px;text-align:left}
+.hp-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden}
+.hp-bar i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff5d73,#ff9f1c);transition:width .5s}
+
+/* 문제 */
+.big{font-size:clamp(34px,10.5vw,44px);font-weight:900;letter-spacing:1px}
+.fruits{font-size:20px;line-height:1.25;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.grp{background:rgba(124,92,255,.12);border-radius:14px;padding:5px 9px;max-width:47%;word-break:break-all}
+.msg{min-height:26px;font-size:17px;font-weight:900;color:#5c5080;margin:2px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.ch{background:var(--btn);color:#fff;font-size:clamp(28px,9vw,34px);font-weight:900;padding:14px 0;border-radius:20px;box-shadow:0 6px 0 #5238c9;transition:transform .08s,box-shadow .08s}
+.ch:active{transform:translateY(4px);box-shadow:0 2px 0 #5238c9}
+.ch.right{background:var(--ok);box-shadow:0 6px 0 #1f8f4c}
+.ch.wrong{background:var(--bad);opacity:.55;box-shadow:0 6px 0 #c93a4d}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{position:fixed;pointer-events:none;font-size:26px;animation:fly 1.1s ease-out forwards;z-index:9}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+.hit{animation:hit .45s}
+@keyframes hit{0%{transform:none}30%{transform:translateX(18px) rotate(12deg) scale(1.08)}100%{transform:none}}
+.swing{animation:swing .45s}
+@keyframes swing{0%{transform:translateX(0) rotate(0)}45%{transform:translateX(42px) rotate(8deg) scale(1.06)}100%{transform:translateX(0) rotate(0)}}
+.evt{animation:evp .6s infinite alternate}
+@keyframes evp{to{transform:translateX(-50%) scale(1.2) rotate(8deg)}}
+.badge{position:fixed;top:6px;left:50%;transform:translate(-50%,-90px);background:linear-gradient(#ff9a3c,#ff6b3d);color:#fff;font-weight:900;font-size:19px;padding:8px 18px;border-radius:999px;box-shadow:0 5px 0 #d94f24;opacity:0;transition:transform .28s,opacity .28s;z-index:70;pointer-events:none}
+.badge.on{transform:translate(-50%,0);opacity:1;animation:comboPop .45s}
+@keyframes comboPop{0%{transform:translate(-50%,0) scale(.7)}60%{transform:translate(-50%,0) scale(1.12)}100%{transform:translate(-50%,0) scale(1)}}
+.conf{position:fixed;top:-34px;font-size:26px;z-index:90;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(420deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="badge" id="badge"></div>
+<input type="file" id="fp" accept="image/*" hidden>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),STEP=110,SH=250;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick1=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const FKEY='dq.face';
+let save={mode:'space',stars:{},mast:{}};
+try{Object.assign(save,JSON.parse(localStorage.getItem('dbl2')||'{}'))}catch(e){}
+if(!save.mast)save.mast={};
+const persist=()=>{try{localStorage.setItem('dbl2',JSON.stringify(save))}catch(e){}};
+const getFace=()=>{try{return localStorage.getItem(FKEY)||''}catch(e){return ''}};
+const putFace=v=>{try{v?localStorage.setItem(FKEY,v):localStorage.removeItem(FKEY)}catch(e){alert('사진을 저장하지 못했어요. 더 작은 사진으로 해 보세요.')}};
+let ac=null,combo=0,bestCombo=0;
+
+/* ---------- 소리 ---------- */
+function beep(f,d=.12,t='triangle',w=0){
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type=t;o.frequency.value=f;g.gain.value=.13;o.connect(g);g.connect(ac.destination);
+    const s=ac.currentTime+w;o.start(s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.stop(s+d);
+  }catch(e){}
+}
+const sfxOk=()=>[660,880,1180].forEach((f,i)=>beep(f,.16,'triangle',i*.06));
+const sfxBad=()=>{beep(200,.25,'sawtooth');beep(150,.28,'triangle',.05)};
+const sfxWin=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*100));
+const sfxHit=()=>{beep(120,.18,'square');beep(300,.12,'triangle',.04)};
+
+/* ---------- 이펙트 ---------- */
+function burst(em,n=16,el){
+  const base=(el&&el.getBoundingClientRect)?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+  const cx=base.left+base.width/2,cy=base.top+base.height/2;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');s.className='pop';s.textContent=em[i%em.length];
+    s.style.left=cx+'px';s.style.top=cy+'px';
+    s.style.setProperty('--x',(Math.random()*360-180)+'px');
+    s.style.setProperty('--y',(-Math.random()*300-20)+'px');
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1200);
+  }
+}
+function confetti(num=20,ems=['🎉','⭐','🎈','💖']){
+  for(let i=0;i<num;i++){
+    const s=document.createElement('span');s.className='conf';s.textContent=ems[i%ems.length];
+    s.style.left=rnd(2,96)+'%';s.style.animationDuration=(1.5+Math.random()*1.1)+'s';
+    s.style.animationDelay=(Math.random()*.4)+'s';s.style.fontSize=(18+Math.floor(rnd(0,16)))+'px';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),3000);
+  }
+}
+function showBadge(clean){
+  const b=$('badge');
+  if(clean&&combo>=2){
+    b.textContent='🔥 '+combo+'연속!';b.className='badge';void b.offsetWidth;b.className='badge on';
+    if(combo>=3)[0,1,2].forEach(i=>beep(520+Math.min(combo,8)*60+i*120,.12,'square',i*.05));
+    setTimeout(()=>{if(b.textContent==='🔥 '+combo+'연속!')b.className='badge'},1800);
+  }else b.className='badge';
+}
+
+/* ---------- 용사 SVG ---------- */
+function heroSVG(st='ok',face=''){
+  const k=({'hi':'happy','ok':'happy','sparkle':'happy','thx':'love','wow':'shock','grr':'angry','roar':'shout','fight':'fight','sad':'sad'})[st]||'happy';
+  const eyeL=(cx)=>{
+    if(k==='happy')return `<path d="M${cx-7} ${47} q7 -9 14 0" stroke="#7c2d12" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
+    if(k==='love')return `<text x="${cx-8}" y="53" font-size="15">💗</text>`;
+    if(k==='shock')return `<circle cx="${cx}" cy="47" r="7.5" fill="#fff" stroke="#7c2d12" stroke-width="2.6"/><circle cx="${cx}" cy="47" r="3" fill="#7c2d12"/>`;
+    if(k==='angry'||k==='fight')return `<circle cx="${cx}" cy="49" r="4.4" fill="#7c2d12"/><path d="M${cx-7} ${cx<60?45:39} l13 ${cx<60?-4:4}" stroke="#7c2d12" stroke-width="3.2" stroke-linecap="round"/>`;
+    if(k==='sad')return `<circle cx="${cx}" cy="49" r="4.2" fill="#7c2d12"/><path d="M${cx-7} 41 q7 3 13 0" stroke="#7c2d12" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+    return `<circle cx="${cx}" cy="47" r="4.4" fill="#7c2d12"/>`;
+  };
+  const mouth={
+    happy:`<path d="M53 60q7 7 14 0" stroke="#7c2d12" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+    love:`<path d="M53 60q7 7 14 0" stroke="#7c2d12" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+    shock:`<ellipse cx="60" cy="61" rx="6" ry="7" fill="#9f1239"/>`,
+    angry:`<path d="M53 63q7-5 14 0" stroke="#7c2d12" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+    fight:`<path d="M53 62q7 4 14 0" stroke="#7c2d12" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+    shout:`<ellipse cx="60" cy="61" rx="8" ry="8.5" fill="#9f1239"/><ellipse cx="60" cy="65" rx="4.5" ry="3" fill="#fb7185"/>`,
+    sad:`<path d="M53 64q7-6 14 0" stroke="#7c2d12" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+  }[k];
+  const props=[];
+  if(st==='hi')props.push(`<path d="M30 78q-10-8-6-18" stroke="#c2410c" stroke-width="8" stroke-linecap="round" fill="none"/>`);
+  if(st==='sparkle')props.push(`<text x="4" y="30" font-size="19">✨</text><text x="94" y="24" font-size="17">⭐</text>`);
+  if(st==='thx')props.push(`<text x="92" y="30" font-size="19">💖</text>`);
+  if(st==='wow')props.push(`<text x="94" y="26" font-size="20">❗</text>`);
+  if(st==='grr')props.push(`<text x="94" y="26" font-size="20">💢</text>`);
+  if(st==='sad')props.push(`<text x="92" y="34" font-size="18">💧</text>`);
+  if(st==='roar'||st==='fight'){
+    props.push(`<g transform="rotate(-28 100 74)"><rect x="96" y="26" width="7" height="46" rx="3.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/><rect x="92" y="70" width="15" height="6" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/></g>`);
+  }
+  const head=face
+    ?`<clipPath id="hq"><circle cx="60" cy="46" r="26"/></clipPath>
+      <circle cx="60" cy="46" r="26" fill="#fff" stroke="#c2410c" stroke-width="4"/>
+      <image href="${face}" x="33" y="19" width="54" height="54" clip-path="url(#hq)" preserveAspectRatio="xMidYMid slice"/>
+      <circle cx="60" cy="46" r="26" fill="none" stroke="#c2410c" stroke-width="4"/>`
+    :`<circle cx="60" cy="46" r="26" fill="#ffe0c2" stroke="#c2410c" stroke-width="4"/>
+      <path d="M34 42q3-21 26-21t26 21q-10-8-26-8t-26 8z" fill="#5b3a1f"/>
+      ${eyeL(50)}${eyeL(70)}
+      <circle cx="43" cy="56" r="4" fill="#fb7185" opacity=".5"/><circle cx="77" cy="56" r="4" fill="#fb7185" opacity=".5"/>
+      ${mouth}`;
+  return `<svg viewBox="0 0 120 126" role="img" aria-label="용사">
+    <ellipse cx="60" cy="119" rx="29" ry="6" fill="rgba(0,0,0,.14)"/>
+    <path d="M31 68Q60 57 89 68L82 114Q60 123 38 114Z" fill="#ef4444" stroke="#b91c1c" stroke-width="3"/>
+    <rect x="39" y="64" width="42" height="44" rx="15" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3.4"/>
+    <rect x="39" y="90" width="42" height="7" fill="#f59e0b"/>
+    <circle cx="60" cy="82" r="6.5" fill="#fde047" stroke="#d97706" stroke-width="2"/>
+    <circle cx="33" cy="84" r="8" fill="#ffe0c2" stroke="#c2410c" stroke-width="3"/>
+    <circle cx="87" cy="84" r="8" fill="#ffe0c2" stroke="#c2410c" stroke-width="3"/>
+    <rect x="45" y="106" width="13" height="10" rx="4.5" fill="#78350f"/>
+    <rect x="62" y="106" width="13" height="10" rx="4.5" fill="#78350f"/>
+    ${props.join('')}${head}</svg>`;
+}
+
+/* ---------- 세계 ---------- */
+const FR=['🍎','🍌','🍓','🍪','⭐','🐟','🍩','🚗','🍇','⚽'];
+const W={
+space:{name:'우주 여행',icon:'🚀',char:'🧑‍🚀',tag:'맞힐 때마다 우주로 올라가요 🚀',fin:['🌕','달에 도착했어요!'],fx:['💨','✨'],
+ bg:'linear-gradient(to top,#5bbf5b 0,#5bbf5b 36px,#a8e0ff 36px,#4aa3ff 22%,#1b2a6b 58%,#07041a 82%)',
+ hud:p=>p<4?'🚶 땅 위':`🚀 고도 ${((p-3)*1000).toLocaleString()}m`,
+ ev:[[['🐕','강아지가 따라와요! 멍멍!'],['🐓','닭이 꼬꼬댁! 길을 막아요'],['🐸','개구리가 폴짝! 깜짝이야']],
+ [['🌧️','소나기다! 뛰어!!'],['🦆','오리 가족이 줄지어 지나가요'],['🐌','달팽이가 막았어! 살금살금']],
+ [['🚀','선착장 도착! 카운트다운 3-2-1!'],['🚀','우주선 발견! 안전벨트 착용!'],['🚀','선착장 도착! 시동 걸어요 부릉!']],
+ [['🐦','새떼와 부딪힐 뻔했어요!'],['🦅','독수리가 쫓아와요! 도망쳐!'],['🎈','풍선 숲을 헤치고 가요']],
+ [['⛈️','번개 구름이다! 찌릿 조심!'],['✈️','비행기 아저씨와 인사해요'],['🪁','연이 휙~ 스쳐 지나가요']],
+ [['🌈','무지개를 뚫고 가요!'],['🦄','하늘을 나는 유니콘이다!'],['🐉','용이 나타났다! 으르렁!']],
+ [['☄️','운석이 날아와요! 피해!!'],['🛰️','인공위성이랑 하이파이브!'],['🌠','별똥별 소나기가 내려요 ✨']],
+ [['🛸','UFO가 끌어당겨요!'],['👽','외계인이 손을 흔들어요'],['🕳️','블랙홀이 빨아들여요!! 으악']],
+ [['🪐','토성 고리 사이로 슝~'],['🌑','달 뒤편에서 소리가?!'],['☄️','혜성 꼬리를 타고 달려요']],
+ [['🌕','달 도착! 토끼가 반겨요 🐇'],['🌕','달 도착! 깃발을 꽂아요 🚩'],['🌕','달 도착! 둥실둥실 걸어요']]]},
+dig:{name:'땅속 탐험',icon:'⛏️',char:'👷',tag:'맞힐 때마다 땅속으로 내려가요 ⛏️',fin:['👑','보물을 찾았어요!'],fx:['🟤','🪨','✨'],
+ bg:'linear-gradient(to bottom,#8fd8ff 0,#8fd8ff 70px,#5bbf5b 70px,#5bbf5b 86px,#b9803c 86px,#7b4a22 22%,#4a2b1a 45%,#2f1d3a 68%,#7a1e1e 86%,#ff7a1a 100%)',
+ hud:p=>p?`⛏️ 깊이 ${p*100}m`:'🌱 땅 위',
+ ev:[[['🪱','지렁이가 인사해요'],['🌱','나무뿌리가 길을 막아요'],['🐜','개미굴 발견! 개미 행진!']],
+ [['🪨','단단한 바위! 쿵쿵쿵'],['🐛','애벌레가 꿈틀꿈틀'],['🕳️','두더지 굴을 만났어요']],
+ [['🦴','공룡 뼈다!'],['🐭','두더지 아저씨 안녕!'],['🏺','옛날 항아리 발견!']],
+ [['💧','지하수가 콸콸 쏟아져요!'],['🕷️','거미줄에 걸렸어요! 끈적끈적'],['🦇','박쥐 동굴이에요! 파닥파닥']],
+ [['💎','반짝반짝 보석 발견!'],['🪙','금화가 우르르 쏟아져요'],['🔮','수정 구슬이 빛나요']],
+ [['🦖','공룡 화석이 눈을 떴다?!'],['🐍','뱀이 쉭쉭! 조심조심'],['🧟','옛날 미라가 깜짝 놀래켜요']],
+ [['🌫️','가스 안개를 헤치고 가요'],['🧊','꽁꽁 얼음 동굴이에요'],['🦂','전갈이 나타났다!']],
+ [['🔥','점점 뜨거워져요 후끈!'],['🐲','땅속 용이 자고 있어요… 쉿!'],['♨️','온천이 부글부글 끓어요']],
+ [['🌋','용암이다!! 앗 뜨거!'],['🔥','불꽃 정령이 나타났어요'],['💥','땅이 우르르 쾅쾅!']],
+ [['👑','황금 왕관 보물 발견!'],['💰','보물 상자를 찾았어요!'],['🏆','전설의 트로피다!']]]},
+house:{name:'신기한 집',icon:'🏠',char:'🧗',tag:'맞힐 때마다 한 층씩 올라가요 🏠',fin:['🏰','꼭대기에 도착했어요!'],fx:['✨','🎊'],
+ bg:'',hud:p=>p?`🏠 ${p}층`:'🏠 입구',
+ ev:[[['🐻','곰 아저씨의 이발소'],['🐧','펭귄 목욕탕'],['🍕','피자 가게 사장님 안녕!']],
+ [['🏊','방 안에 수영장이?!'],['🎳','볼링장이다! 와르르'],['🐘','코끼리가 샤워 중!']],
+ [['🎪','서커스 공연 중!'],['🤡','광대의 장난에 깜짝!'],['🎻','오케스트라가 연습해요']],
+ [['👻','유령이 둥둥~ 으스스'],['🧛','드라큘라 파티 중!'],['🕸️','거미줄 천지예요']],
+ [['🍰','케이크 산이 있어요!'],['🍦','아이스크림 공장이에요'],['🍩','도넛 비가 내려요!']],
+ [['🦖','공룡이 쿵쿵 걸어요!'],['🐊','악어가 욕조에 있어요!'],['🦁','사자 선생님 교실']],
+ [['🧙','마법사의 실험실'],['🧪','펑! 실험이 폭발했어요'],['🔮','점쟁이의 방']],
+ [['🌲','방 안에 숲이 자라요'],['⛷️','눈 내리는 스키장이에요'],['🏝️','바닷가 휴양지가 있어요']],
+ [['🤖','로봇 공장이에요'],['🛸','외계인 손님이 왔어요'],['🎮','게임 대회가 열렸어요']],
+ [['🏰','꼭대기 성이 나타났어요!'],['🌈','무지개 지붕에 도착!'],['👑','왕좌의 방에 도착!']]]}};
+W.me={name:'내가 주인공',icon:'🦸',ih:heroSVG('ok'),tag:'내가 용사! 괴물을 하나씩 물리쳐요 💥',fin:['🏆','괴물을 모두 물리쳤어요!']};
+const MON=[['👾','우주 괴물이 나타났다!'],['🦖','공룡이 크앙! 나타났다!'],['👹','도깨비가 쿵쿵 다가와요!'],['🐉','용이 불을 뿜어요!'],['🧟','좀비가 어슬렁~'],['🦈','상어가 육지에 나타났어요!'],['👻','유령이 둥둥~ 으스스'],['🤖','악당 로봇 출동!'],['🐙','문어 괴물이 쭉쭉 뻗어요!'],['🕷️','거대 거미가 나타났다!'],['🦂','전갈 괴물이 집게를 들었어요!'],['🐲','아기 용이 심술났어요'],['🦑','오징어 괴물이 슝~'],['🐊','악어 괴물이 딱딱!'],['🧌','트롤이 쿵! 쿵!']];
+const BOSS=[['👑','왕 괴물 등장!! 마지막이야!'],['🐉','대마왕 용 등장!! 마지막 한 방!'],['🦹','대악당이 나타났다!! 마지막이야!']];
+let mons;
+
+/* ---------- 장면 만들기 ---------- */
+function gen(m){
+  const T=W[m],it=[],ev=[''],em=[''],N=m==='space'?7:10,h=SH+N*STEP;let bg=T.bg;
+  if(m==='space'){
+    it.push(['🏠',8,36,40],['🌳',pick1([22,30]),36,36]);
+    for(let y=130;y<1000;y+=rnd(45,75)){const hi=y>620;it.push([hi?pick1(['⭐','✨','🌟']):pick1(['☁️','☁️','🐦']),pick1([rnd(6,34),rnd(66,94)]),y,hi?20:rnd(34,50)])}
+  }
+  if(m==='dig'){
+    it.push(['☀️',30,10,34],['☁️',66,18,34],['🌳',8,42,40]);
+    for(let y=130;y<1300;y+=rnd(55,85)){const d=y/1300;it.push([pick1(d<.25?['🪨','🐛','🌰','🪱']:d<.55?['🦴','🪨','🐜','💎']:d<.8?['💎','🪙','🪨']:['🔥','🔥','💎']),pick1([rnd(6,34),rnd(66,94)]),y,rnd(24,38)])}
+  }
+  if(m==='house'){
+    const hu=Math.floor(rnd(0,360)),st=[];
+    for(let i=0;i<N+3;i++){
+      const c=`hsl(${Math.round(hu+i*37)%360} 75% ${i%2?84:78}%)`;
+      st.push(`${c} ${i*STEP}px ${(i+1)*STEP-4}px`,`rgba(0,0,0,.25) ${(i+1)*STEP-4}px ${(i+1)*STEP}px`);
+      it.push([pick1(['🪟','🚪','🖼️','🕯️','🪴','🧸']),pick1([8,92]),i*STEP+rnd(10,50),30]);
+    }
+    bg=`linear-gradient(to top,${st.join(',')})`;
+  }
+  for(let q=1;q<=10;q++){
+    const [e,t]=pick1(T.ev[q-1]);
+    em[q]=e;ev[q]=(m==='house'&&q<10)?`${q}층: ${t}`:t;
+    let x=pick1([22,78]),pos,size=q===10?76:56;
+    if(m==='space'){if(q<=2){x=[46,66][q-1];pos=40}else if(q===3){x=84;pos=36;size=46}else pos=(q-3)*STEP+70}
+    else if(m==='house')pos=q*STEP+70;
+    else pos=q*STEP+34;
+    it.push([e,x,pos,size,'ev'+q]);
+  }
+  return {items:it,bg,h,ev,em};
+}
+
+/* ---------- 홈 ---------- */
+function home(){
+  const m=save.mode,ms=save.mast||{};
+  const cnt=[1,2,3,4,5,6,7,8,9,10].filter(k=>ms[k]).length;
+  app.innerHTML=`
+  <div class="mascot">${heroSVG('hi',getFace())}</div>
+  <h1>똑같은 수 더하기 모험</h1>
+  <div class="modes">${Object.entries(W).map(([k,v])=>`<button class="mode ${m===k?'on':''}" data-m="${k}"><b>${v.ih||v.icon}</b>${v.name}</button>`).join('')}</div>
+  <p class="sub">${W[m].tag}<br>할 때마다 만나는 상황이 달라져요!</p>
+  <div class="card">
+    <div class="board-head"><b>내가 정복한 문제</b><span>${cnt} / 10</span></div>
+    <div class="board">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<div class="bd${ms[k]?' on':''}">${k}+${k}<i>${ms[k]?'⭐':'☆'}</i></div>`).join('')}</div>
+    <div class="sub" style="margin-top:8px;font-size:12.5px">한 번에 맞히면 ⭐ 별을 받고 보드에 남아요</div>
+  </div>
+  <button class="go" data-l="1">📚 순서대로! 1+1 ➜ 10+10</button>
+  <button class="go alt" data-l="0">🎲 섞어서 도전!</button>
+  <div class="card">
+    <div class="face-row">
+      ${getFace()?`<img class="face" src="${getFace()}" alt="내 얼굴">`:'<div class="face empty">🙂</div>'}
+      <div class="face-info">${getFace()?'내 얼굴 용사가 싸워요!':'내 얼굴로 용사 만들기 (선택)'}<small>이 기기에만 저장되고 인터넷으로 보내지 않아요.</small></div>
+    </div>
+    <div class="row2"><button class="ghost" onclick="pickFace()">사진 고르기</button>${getFace()?'<button class="ghost" onclick="clearFace()">사진 빼기</button>':''}</div>
+  </div>`;
+  app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{save.mode=b.dataset.m;persist();beep(600);home()});
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{beep(700);start(+b.dataset.l)});
+}
+function pickFace(){const i=$('fp');i.value='';i.click()}
+function clearFace(){putFace('');home()}
+$('fp').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    try{
+      const side=Math.min(img.width,img.height),c=document.createElement('canvas');
+      c.width=c.height=240;
+      c.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,240,240);
+      putFace(c.toDataURL('image/jpeg',.82));
+    }catch(err){alert('사진을 넣지 못했어요. 다른 사진으로 해 보세요.')}
+    URL.revokeObjectURL(url);home();
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);alert('사진을 읽지 못했어요.')};
+  img.src=url;
+});
+
+/* ---------- 게임 ---------- */
+let lvl,qs,qi,p,first,tries,locked,sc;
+function start(l){
+  lvl=l;p=0;qi=0;first=0;combo=0;bestCombo=0;showBadge(false);
+  qs=l==0?shuffle([1,2,3,4,5,6,7,8,9,10]):[1,2,3,4,5,6,7,8,9,10];
+  const m=save.mode,T=W[m],up=m!=='dig';
+  if(m==='me')return startMe();
+  sc=gen(m);
+  const cs=m==='space'?'left:8%;bottom:34px':m==='house'?'left:50%;bottom:90px':'left:50%;top:44px';
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← 메뉴</button><span>${lvl?'순서대로 연습':'섞어서 도전'}</span><span id="pc">0/10</span></div>
+  <div id="sc"><div class="stage" id="st">${m==='space'?'출발! 선착장까지 걸어가자':m==='dig'?'땅 위에서 출발!':'1층 입구에서 출발!'}</div>
+  <div class="hud" id="hd">${T.hud(0)}</div>
+  <div id="w" style="height:${sc.h}px;${up?'bottom:0':'top:0'};background:${sc.bg}">${sc.items.map(i=>`<span ${i[4]?`id="${i[4]}" class="${i[4]==='ev1'?'':'fut'}"`:''} style="left:${i[1]}%;${up?'bottom':'top'}:${i[2]}px;font-size:${i[3]}px">${i[0]}</span>`).join('')}</div>
+  <div id="ch" style="${cs}"><div id="ce" class="${m==='space'?'walk':m==='house'?'climb':''}">${T.char||T.icon}</div><span id="fl">🔥</span></div></div>
+  <div id="qa"></div>`;
+  $('bk').onclick=home;
+  setTimeout(ask,50);
+}
+function startMe(){
+  const hu=Math.round(rnd(0,360));
+  mons=shuffle(MON.slice()).slice(0,9);mons.push(pick1(BOSS));
+  app.innerHTML=`<div class="top"><button class="back" id="bk">← 메뉴</button><span>${lvl?'순서대로 연습':'섞어서 도전'}</span><span id="pc">0/10</span></div>
+  <div id="sc" style="background:linear-gradient(to bottom,hsl(${hu} 80% 78%),hsl(${(hu+40)%360} 70% 60%))">
+    <div class="stage" id="st"></div>
+    <div class="hp on" id="hp"><small>👹 몬스터 체력</small><div class="hp-bar"><i id="hpf"></i></div></div>
+    <div id="mon"></div><div id="hero">${heroSVG('ok',getFace())}</div><div class="ground"></div>
+  </div>
+  <div id="qa"></div>`;
+  $('bk').onclick=home;showMon(0);setTimeout(ask,50);
+}
+const hero=k=>{const h=$('hero');if(h)h.innerHTML=heroSVG(k,getFace())};
+function showMon(i){
+  const e=$('mon');e.style.transition='none';e.style.opacity=0;e.style.transform='translateX(140px) scale(.3)';
+  e.textContent=mons[i][0];
+  $('st').textContent=mons[i][1];
+  hero(pick1(['ok','wow']));
+  setTimeout(()=>{e.style.transition='all .7s';e.style.opacity=1;e.style.transform='none'},60);
+}
+function updateHP(){const f=$('hpf');if(f)f.style.width=Math.max(0,(10-p)*10)+'%'}
+
+function ask(){
+  const n=qs[qi],half=lvl==0&&Math.random()<.25,ans=half?n:2*n;
+  let c=[];
+  for(let d=1;d<=4;d++){c.push(ans+d);c.push(ans-d)}
+  c=c.filter(v=>v>0).sort((a,b)=>Math.abs(a-ans)-Math.abs(b-ans));
+  const o=shuffle([ans,...c.slice(0,3)]);
+  tries=0;locked=false;
+  const f=FR[Math.floor(Math.random()*FR.length)],g=f.repeat(n);
+  $('qa').innerHTML=`<div class="card"><div class="big">${half?`▢ + ▢ = ${2*n}`:`${n} + ${n} = ?`}</div>
+  <div class="fruits" style="font-size:${n>6?17:22}px">${half?`<div class="grp">${f.repeat(2*n)}</div>`:`<div class="grp">${g}</div><span>+</span><div class="grp">${g}</div>`}</div></div>
+  <div class="msg" id="msg">${half?'똑같이 둘로 나누면? 🤔':'정답을 눌러봐!'}</div>
+  <div class="choices">${o.map(v=>`<button class="ch" data-v="${v}">${v}</button>`).join('')}</div>`;
+  document.querySelectorAll('.ch').forEach(b=>b.onclick=()=>pick(b,n,ans,half));
+}
+function pick(b,n,ans,half){
+  if(locked)return;
+  const msg=$('msg');
+  if(+b.dataset.v===ans){
+    locked=true;b.classList.add('right');sfxOk();
+    if(!tries){
+      first++;combo++;if(combo>bestCombo)bestCombo=combo;
+      if(lvl){save.mast=save.mast||{};save.mast[n]=1;persist()}
+    }else combo=0;
+    showBadge(!tries);
+    p++;qi++;progress();
+    setTimeout(()=>{p>=10?end():ask()},p>=10?2200:1750);
+  }else{
+    tries++;b.classList.add('wrong');b.disabled=true;sfxBad();combo=0;showBadge(false);
+    if(save.mode==='me')meWrong();
+    const sh=$('qa');if(sh){sh.classList.add('shake');setTimeout(()=>sh.classList.remove('shake'),400)}
+    msg.innerHTML=tries>1?`💡 힌트: ${half?n*2+'개를 반으로 나눠봐':n+'개 + '+n+'개를 세어봐'} 👆`:'앗, 다시 해보자! 💪';
+  }
+}
+function progress(){
+  if(save.mode==='me')return meProgress();
+  const m=save.mode,T=W[m],ch=$('ch'),ce=$('ce'),wd=$('w');
+  [0,1,2,3,4].forEach(i=>beep(380+p*55+i*70,.12,'triangle',i*.07));
+  $('pc').textContent=p+'/10';$('st').textContent=sc.ev[p];$('hd').textContent=T.hud(p);
+  $('msg').textContent=pick1(['우와!','잘한다!','굿!','최고!','멋져!']);
+  if(m==='space'){
+    if(p<=3){
+      ch.style.left=[8,28,50,74][p]+'%';
+      if(p===3)setTimeout(()=>{
+        const e3=$('ev3');if(e3)e3.style.display='none';
+        ce.className='';ce.textContent='🚀';ce.style.transform='rotate(-45deg)';
+        ch.style.left='50%';burst(['💨','✨','🎉'],14)
+      },1000);
+    }else{ch.style.bottom='90px';$('fl').style.display='block';ce.className='rise';wd.style.transform=`translateY(${(p-3)*STEP}px)`}
+  }else if(m==='house')wd.style.transform=`translateY(${p*STEP}px)`;
+  else wd.style.transform=`translateY(${-p*STEP}px)`;
+  burst(T.fx,8);
+  setTimeout(()=>{const e=$('ev'+p);if(e&&e.style.display!=='none'){e.classList.remove('fut');e.classList.add('evt')}burst([sc.em[p]],8)},900);
+  if(p%3===0||p===10)confetti(16);
+}
+function meProgress(){
+  const e=$('mon'),h=$('hero');
+  hero(pick1(['roar','wow','fight','sparkle','ok']));
+  if(h)h.classList.add('swing');
+  setTimeout(()=>h&&h.classList.remove('swing'),480);
+  [0,1,2,3,4].forEach(i=>beep(380+p*55+i*70,.12,'triangle',i*.07));
+  updateHP();
+  $('pc').textContent=p+'/10';const hd=$('hd');if(hd)hd.textContent=`🦸 ${p}마리 물리침`;
+  $('msg').textContent=pick1(['우와!','잘한다!','굿!','최고!','멋져!']);
+  $('st').textContent=pick1(['펑! 한 방에 퇴치!','물리쳤다! 용사 만세!','괴물이 날아갔어요~']);
+  if(e){e.classList.add('hit');sfxHit();burst(['💥','⭐','✨'],14,e)}
+  setTimeout(()=>{
+    if(e){e.style.transition='all .7s ease-in';e.style.transform='translate(160px,-200px) rotate(720deg) scale(.1)';e.style.opacity=0}
+  },380);
+  setTimeout(()=>{if(h)h.classList.remove('swing')},800);
+  if(p<10)setTimeout(()=>showMon(p),1200);
+  else confetti(24,['🎉','⭐','🎈','💖']);
+}
+function meWrong(){const e=$('mon');hero(pick1(['sad','grr']));$('st').textContent='괴물이 으르렁! 다시 힘내자!';if(e){e.style.transform='scale(1.2)';setTimeout(()=>e.style.transform='none',500)}}
+function end(){
+  const s=first>=9?3:first>=7?2:1,l=lvl,T=W[save.mode];
+  sfxWin();confetti(40,['🎉','⭐','🎈','💖','🌟']);
+  app.innerHTML=`<div class="mascot">${save.mode==='me'?heroSVG('thx',getFace()):`<div class="emo" style="font-size:78px">${T.fin[0]}</div>`}</div>
+  <h1>${save.mode==='me'?'괴물을 모두 물리쳤어요!':T.fin[1]}</h1>
+  <div class="card"><div class="big" style="color:#e0a600">${'⭐'.repeat(s)}</div>
+  <p style="font-size:19px;font-weight:900;margin:6px">한 번에 맞힌 문제 ${first} / 10</p>
+  <p class="sub">${s===3?'완벽해요! 모두 정복! 🏆':'한 번 더 하면 별이 늘어나요!'}<br>최고 🔥 ${bestCombo}연속 · 다음엔 또 다른 모험이 기다려요 😆</p></div>
+  <button class="go" id="a">한 번 더! 🔄</button>
+  <button class="back" id="h" style="width:100%;padding:12px">← 메뉴로</button>`;
+  $('a').onclick=()=>start(l);$('h').onclick=home;
+}
+home();
+</script>
+<script>
+/* 홈 화면 앱(오프라인) — https에서만 등록합니다. 로컬 파일로 열면 그냥 건너뜁니다. */
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+}
+</script>
+</body>
+</html>
