@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F2F6FF" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="두 가지 뺄셈" />
+<title>두 가지 뺄셈 — 쿠키 먹고 빼기 · 앞수 가르기</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<style>
+  :root {
+    --bg: #F2F6FF;
+    --card: #FFFFFF;
+    --ink: #1F2A44;
+    --muted: #6C7791;
+    --line: #E6ECF8;
+    --one: #F97316;
+    --oneBg: #FFF3E7;
+    --oneLine: #FFD6B0;
+    --two: #4F46E5;
+    --twoBg: #EEF0FF;
+    --twoLine: #C9CDFF;
+    --ok: #0EAE7F;
+    --okBg: #E3FAF2;
+    --warn: #EF4444;
+    --warnBg: #FFECEC;
+    --gold: #F59E0B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 50% -8%, #FFF7EC 0%, rgba(255,247,236,0) 60%),
+      var(--bg);
+    min-height: 100dvh;
+    padding: 10px 10px calc(22px + env(safe-area-inset-bottom));
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .app { width: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+
+  /* ── 상단 ───────────────────────────── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
+  .brand {
+    font-weight: 900; font-size: 17px; letter-spacing: -0.4px;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .brand span { font-size: 19px; }
+  .tools { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
+  .star-total {
+    font-size: 13px; font-weight: 900; color: #B45309; background: #FFF3D6;
+    border-radius: 999px; padding: 7px 10px; line-height: 1; white-space: nowrap;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 14px; border: 2px solid var(--line);
+    background: #fff; font-size: 17px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; color: var(--ink); font-family: inherit;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+  @media (max-width: 380px) {
+    .brand { font-size: 15px; }
+    .brand span { display: none; }
+    .star-total { font-size: 12px; padding: 6px 8px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 12px; font-size: 15px; }
+  }
+
+  .card {
+    background: var(--card); border-radius: 22px; padding: 14px;
+    box-shadow: 0 8px 24px rgba(31, 42, 68, 0.07);
+    border: 2px solid #EDF1FA;
+  }
+
+  /* ── 문제 고르기 ────────────────────── */
+  .picker { display: flex; flex-direction: column; gap: 10px; background: #FFFDF8; border-color: #F3E7D2; }
+  .p-row { display: flex; align-items: center; gap: 9px; }
+  .p-lab { flex: 0 0 46px; font-size: 12.5px; font-weight: 900; color: #8A7852; }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pchip {
+    min-width: 38px; height: 38px; padding: 0 8px; border-radius: 12px;
+    border: 2px solid #E4D9C4; background: #fff; color: #4A536B;
+    font-size: 16px; font-weight: 900; font-family: inherit; cursor: pointer;
+  }
+  .pchip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .pchip:active { transform: scale(0.94); }
+  .p-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .p-tip { font-size: 11.5px; font-weight: 800; color: #9A8B6B; line-height: 1.3; }
+  .p-rand {
+    flex: 0 0 auto; border: 2px solid var(--ink); background: var(--ink); color: #fff;
+    border-radius: 999px; padding: 8px 12px; font-size: 12.5px; font-weight: 900;
+    font-family: inherit; cursor: pointer;
+  }
+
+  /* ── 홈: 문제 + 두 가지 길 ───────────── */
+  .prob-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 12px 13px; }
+  .prob-cap { font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: 0.4px; }
+  .eq-main {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-size: clamp(34px, 10.5vw, 46px); font-weight: 900; line-height: 1.1; letter-spacing: -0.5px;
+  }
+  .eq-main .op { color: #98A2B8; font-weight: 800; font-size: 0.7em; }
+  .eq-main .b { color: var(--warn); }
+  .ans {
+    min-width: 58px; height: 48px; padding: 0 10px; border-radius: 14px;
+    border: 3px dashed #C9D3E6; background: #F8FAFF; color: #9AA5BC;
+    display: inline-grid; place-items: center; font-size: 0.76em;
+  }
+  .ans.solved { border: 3px solid var(--ok); background: var(--okBg); color: #07785A; }
+  .prob-sub { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+
+  .method-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  @media (min-width: 540px) { .method-list { grid-template-columns: 1fr 1fr; } }
+  .method-card {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+    background: #fff; border: 3px solid var(--oneLine); border-radius: 22px; padding: 13px;
+    box-shadow: 0 5px 0 rgba(249, 115, 22, 0.16);
+    cursor: pointer; font-family: inherit; color: var(--ink);
+    transition: transform .12s;
+  }
+  .method-card.m2 { border-color: var(--twoLine); box-shadow: 0 5px 0 rgba(79, 70, 229, 0.16); }
+  .method-card.done { background: var(--okBg); border-color: #9EEBD5; box-shadow: 0 5px 0 rgba(14, 174, 127, 0.16); }
+  .method-card:active { transform: translateY(2px); }
+  .method-card.tap { animation: cardPulse 1.7s infinite; }
+  @keyframes cardPulse {
+    0%, 100% { box-shadow: 0 5px 0 rgba(249, 115, 22, 0.16), 0 0 0 0 rgba(249, 115, 22, 0.22); }
+    50% { box-shadow: 0 5px 0 rgba(249, 115, 22, 0.16), 0 0 0 8px rgba(249, 115, 22, 0); }
+  }
+  .method-card.m2.tap { animation-name: cardPulse2; }
+  @keyframes cardPulse2 {
+    0%, 100% { box-shadow: 0 5px 0 rgba(79, 70, 229, 0.16), 0 0 0 0 rgba(79, 70, 229, 0.22); }
+    50% { box-shadow: 0 5px 0 rgba(79, 70, 229, 0.16), 0 0 0 8px rgba(79, 70, 229, 0); }
+  }
+  .mc-ico {
+    flex: 0 0 auto; width: 50px; height: 50px; border-radius: 16px;
+    display: grid; place-items: center; font-size: 27px; background: var(--oneBg);
+  }
+  .m2 .mc-ico { background: var(--twoBg); }
+  .done .mc-ico { background: #C9F6E8; }
+  .mc-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mc-name { font-size: 16.5px; font-weight: 900; letter-spacing: -0.3px; }
+  .mc-eq { font-size: 13.5px; font-weight: 900; color: var(--muted); }
+  .m2 .mc-eq { color: #5B58C9; }
+  .mc-badge {
+    flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: var(--one);
+    background: var(--oneBg); padding: 7px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .m2 .mc-badge { color: var(--two); background: var(--twoBg); }
+  .done .mc-badge { color: #07785A; background: #C9F6E8; }
+  .home-hint { text-align: center; font-size: 13.5px; font-weight: 900; color: var(--muted); padding: 2px 4px 0; }
+
+  /* ── 큰 버튼 ────────────────────────── */
+  .big-btn {
+    width: 100%; border: none; border-radius: 18px; padding: 15px 14px;
+    font-size: 16.5px; font-weight: 900; color: #fff; font-family: inherit;
+    background: linear-gradient(180deg, #3E7BFF, #2F6BF6);
+    box-shadow: 0 5px 0 #1F4FD0, 0 10px 18px rgba(47, 107, 246, 0.22);
+    cursor: pointer; touch-action: manipulation;
+  }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1F4FD0; }
+  .big-btn.one { background: linear-gradient(180deg, #FFA85F, #F97316); box-shadow: 0 5px 0 #C2410C, 0 10px 18px rgba(249, 115, 22, 0.24); }
+  .big-btn.one:active { box-shadow: 0 2px 0 #C2410C; }
+  .big-btn.two { background: linear-gradient(180deg, #7C74F2, #4F46E5); box-shadow: 0 5px 0 #3730A3, 0 10px 18px rgba(79, 70, 229, 0.24); }
+  .big-btn.two:active { box-shadow: 0 2px 0 #3730A3; }
+  .big-btn.cmp-btn { background: linear-gradient(180deg, #34D399, #0EAE7F); box-shadow: 0 5px 0 #0B7C5B, 0 10px 18px rgba(14, 174, 127, 0.24); }
+  .big-btn.cmp-btn:active { box-shadow: 0 2px 0 #0B7C5B; }
+  .ghost-btn {
+    width: 100%; border: 2px solid #DCE5F6; background: #fff; color: #46536E;
+    border-radius: 16px; padding: 13px; font-size: 14.5px; font-weight: 900;
+    font-family: inherit; cursor: pointer;
+  }
+  .ghost-btn:active { transform: scale(0.98); }
+
+  /* ── 무대 공통 ──────────────────────── */
+  .stage-head { display: flex; align-items: center; gap: 8px; padding: 2px 2px 0; }
+  .back-btn {
+    flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; border: 2px solid var(--line);
+    background: #fff; font-size: 17px; font-weight: 900; color: var(--ink);
+    cursor: pointer; font-family: inherit; line-height: 1;
+  }
+  .stage-title { flex: 1 1 auto; font-size: 16px; font-weight: 900; letter-spacing: -0.3px; min-width: 0; }
+  .mini-prob {
+    flex: 0 0 auto; font-size: 14px; font-weight: 900; color: #46536E;
+    background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 6px 10px;
+  }
+  .zone-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 900; }
+  .zone-head .zl { color: var(--muted); min-width: 0; }
+  .zone-head .zl b { color: var(--one); font-size: 14px; }
+  .pill { flex: 0 0 auto; color: #C2410C; background: var(--oneBg); border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 900; }
+  .pill.done { color: #07785A; background: var(--okBg); }
+
+  .plate { background: #FFFDF7; border: 3px solid #F1E3CB; border-radius: 20px; padding: 9px; display: flex; flex-direction: column; gap: 8px; }
+  .plate-ten { background: #FFF7E8; border: 2px solid #F6DCB8; border-radius: 14px; padding: 7px; }
+  .plate-lab { font-size: 11px; font-weight: 900; color: #B4501B; margin-bottom: 5px; }
+  .cell-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 350px; margin: 0 auto; }
+  .cell {
+    position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 56px;
+    border-radius: 13px; background: #fff; border: 2px solid #F0E2CC;
+    display: grid; place-items: center; font-size: 22px; line-height: 1;
+    padding: 0; font-family: inherit; color: inherit; margin: 0 auto;
+    transition: transform .12s, opacity .25s, background .2s, border-color .2s;
+  }
+  .ck { line-height: 1; }
+  .cell.gone { background: rgba(255, 255, 255, 0.55); border-style: dashed; border-color: #E3D5BE; }
+  .cell.gone .ck { opacity: 0.12; filter: grayscale(1); transform: scale(0.68); }
+  .cell.gone::after {
+    content: '✕'; position: absolute; font-size: 16px; font-weight: 900; color: var(--warn);
+  }
+  .cell.tap { cursor: pointer; animation: cellPulse 1.2s infinite; }
+  .cell.tap.ten { border-color: var(--one); }
+  .cell.tap.loose { border-color: #3B82F6; }
+  .cell.tap:active { transform: scale(0.88); }
+  @keyframes cellPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(249, 115, 22, 0); }
+  }
+  .plate-loose { background: #F4F8FF; border: 2px dashed #C7DCFF; border-radius: 14px; padding: 7px; }
+  .plate-loose .plate-lab { color: #1F55C7; }
+  .loose-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .loose-row .cell { flex: 0 0 46px; width: 46px; height: 46px; aspect-ratio: auto; border-color: #C7DCFF; margin: 0; }
+
+  .ten-zone { background: var(--oneBg); border: 3px solid var(--oneLine); border-radius: 18px; padding: 8px; }
+  .ten-zone .plate-lab { font-size: 11.5px; }
+  .ten-zone .cell { background: #fff; border-color: #FBD9B8; }
+  .tray { background: #F4F8FF; border: 3px dashed #C7D2FE; border-radius: 18px; padding: 8px; margin-top: 9px; }
+  .tray .plate-lab { color: #3730A3; font-size: 11.5px; }
+  .tray-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 46px; align-items: center; }
+  .tray-row .cell { flex: 0 0 46px; width: 46px; height: 46px; aspect-ratio: auto; border-color: #C7D2FE; margin: 0; }
+  .cell.back { border-color: var(--two); background: var(--twoBg); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14); animation: backPop .5s ease; }
+  @keyframes backPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+  .tray-empty { width: 100%; text-align: center; font-size: 12px; font-weight: 800; color: #9EB4DA; }
+
+  /* ── 식 ────────────────────────────── */
+  .eq-card { display: flex; flex-direction: column; gap: 7px; align-items: center; }
+  .eq-line { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: clamp(22px, 6.8vw, 29px); font-weight: 900; flex-wrap: wrap; }
+  .eq-line .op { color: #98A2B8; font-size: 0.8em; }
+  .eq-line .b { color: var(--warn); }
+  .chip { display: inline-grid; place-items: center; min-width: 40px; padding: 1px 8px; border-radius: 11px; line-height: 1.34; }
+  .chip.one { background: #EDF4FF; color: #1F55C7; border: 2px solid #C7DCFF; }
+  .chip.ten { background: var(--oneBg); color: #C2410C; border: 2px solid var(--oneLine); }
+  .chip.ok { background: var(--okBg); color: #07785A; border: 2px solid #9EEBD5; }
+  .blank {
+    display: inline-grid; place-items: center; min-width: 44px; height: 40px; padding: 0 6px;
+    border-radius: 12px; border: 3px dashed #C9D3E6; background: #F8FAFF; color: #9AA5BC;
+  }
+  .blank.filled { border-style: solid; border-color: var(--ok); background: var(--okBg); color: #07785A; }
+
+  /* ── 코치 ──────────────────────────── */
+  .coach {
+    display: flex; align-items: flex-start; gap: 9px; background: #fff;
+    border: 2px solid #DDE7FA; border-radius: 18px; padding: 11px 13px;
+    box-shadow: 0 6px 18px rgba(31, 42, 68, 0.06);
+  }
+  .coach.warm { background: #FFF9F1; border-color: #FFE0C0; }
+  .coach.done { background: var(--okBg); border-color: #A9EFD8; }
+  .coach-emoji { font-size: 24px; line-height: 1.15; flex: 0 0 auto; }
+  .coach-text { font-size: 15px; font-weight: 700; line-height: 1.42; }
+  .coach-text b { color: #1F55C7; }
+  .coach.warm .coach-text b { color: #C2410C; }
+  .coach.done .coach-text b { color: #07785A; }
+
+  /* ── 퀴즈 ──────────────────────────── */
+  .quiz { display: flex; flex-direction: column; gap: 10px; background: #FBFAFF; border-color: #E3D9FF; }
+  .q-title { text-align: center; font-size: 15.5px; font-weight: 900; line-height: 1.35; }
+  .q-title b { color: var(--two); }
+  .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .choice {
+    height: 60px; border-radius: 16px; border: 2px solid #DBE5F7; background: #fff;
+    font-size: 25px; font-weight: 900; color: var(--ink); font-family: inherit;
+    box-shadow: 0 4px 0 #DBE5F7; cursor: pointer; touch-action: manipulation;
+  }
+  .choice:active { transform: translateY(3px); box-shadow: 0 1px 0 #DBE5F7; }
+  .choice.ok { background: var(--okBg); border-color: var(--ok); color: #07785A; box-shadow: 0 4px 0 #9EEBD5; animation: popIn .32s ease; }
+  .choice.shake { animation: shakeX .36s; background: var(--warnBg); border-color: var(--warn); color: var(--warn); }
+  @keyframes popIn { 0% { transform: scale(0.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+  }
+
+  /* ── 완료 ──────────────────────────── */
+  .win {
+    display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center;
+    background: linear-gradient(140deg, #E4FAF2, #FFF6DF); border: 2px solid #35D3A6;
+    border-radius: 20px; padding: 14px;
+  }
+  .win-stamp {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 20px; font-weight: 900; background: var(--one); color: #fff; box-shadow: 0 3px 0 #C2410C;
+  }
+  .win-stamp.two { background: var(--two); box-shadow: 0 3px 0 #3730A3; }
+  .win-title { font-size: 18px; font-weight: 900; color: #07785A; }
+  .win-eq { font-size: 21px; font-weight: 900; letter-spacing: -0.3px; }
+
+  /* ── 비교 ──────────────────────────── */
+  .cmp-title { text-align: center; font-size: clamp(20px, 6vw, 26px); font-weight: 900; letter-spacing: -0.5px; padding-top: 2px; }
+  .cmp-sub { text-align: center; font-size: 13.5px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-items: stretch; }
+  .cmp-card {
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: #fff; border: 3px solid var(--oneLine); border-radius: 20px; padding: 11px 8px;
+    min-width: 0;
+  }
+  .cmp-card.two { border-color: var(--twoLine); }
+  .cmp-head { font-size: 13px; font-weight: 900; text-align: center; line-height: 1.3; display: flex; align-items: center; gap: 5px; }
+  .cmp-num {
+    display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%;
+    background: var(--one); color: #fff; font-size: 12px; flex: 0 0 auto;
+  }
+  .cmp-card.two .cmp-num { background: var(--two); }
+  .cmp-eq { font-size: clamp(15px, 4.4vw, 21px); font-weight: 900; letter-spacing: -0.5px; white-space: nowrap; }
+  .cmp-eq b { color: var(--ok); }
+  .cmp-note { font-size: 10.5px; font-weight: 800; color: var(--muted); text-align: center; line-height: 1.35; }
+  .mini { display: flex; flex-direction: column; gap: 4px; align-items: center; width: 100%; }
+  .mini-ten { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 112px; }
+  .mini-ten i, .mini-loose i {
+    display: block; aspect-ratio: 1 / 1; border-radius: 50%;
+    background: #FDE3C6; border: 1.5px solid #F6C894;
+  }
+  .mini-ten i.x, .mini-loose i.x { background: #F3F6FC; border: 1.5px dashed #DCE5F6; }
+  .mini-ten i.keep { background: #D6FBF0; border-color: #6FE0C6; }
+  .mini-loose { display: flex; gap: 3px; max-width: 112px; flex-wrap: wrap; justify-content: center; }
+  .mini-loose i { width: 15px; height: 15px; }
+  .mini-card.two .mini-loose i, .cmp-card.two .mini-loose i { background: #E3E6FF; border-color: #C9CDFF; }
+  .mini-plus { font-size: 11px; font-weight: 900; color: var(--two); }
+  .cmp-banner {
+    background: linear-gradient(135deg, #FFF6DF, #E9FBF4); border: 2px solid #F7C948;
+    border-radius: 20px; padding: 15px; text-align: center;
+    font-size: 17px; font-weight: 900; color: #8A5A00; line-height: 1.35;
+  }
+  .cmp-banner b { font-size: 24px; color: var(--ok); }
+  .stamps { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px; }
+  .stamp {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 17px; font-weight: 900; color: #fff; background: var(--one);
+    box-shadow: 0 3px 0 #C2410C; animation: stampIn .45s cubic-bezier(.2,1.4,.5,1) both;
+  }
+  .stamp.two { background: var(--two); box-shadow: 0 3px 0 #3730A3; animation-delay: .14s; }
+  .stamp.star { background: var(--gold); box-shadow: 0 3px 0 #B45309; animation-delay: .28s; }
+  @keyframes stampIn { from { transform: scale(0.3) rotate(-18deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .stamp-text { font-size: 12.5px; font-weight: 900; color: #B45309; margin-left: 2px; }
+  .cmp-actions { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ── 날아가는 아이템 ────────────────── */
+  #flyLayer { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+  .ghost {
+    position: fixed; display: grid; place-items: center; border-radius: 13px;
+    background: #fff; border: 2px solid #C7D2FE; opacity: 0.95; font-size: 22px;
+    transition: transform .5s cubic-bezier(.22,.8,.24,1), opacity .3s ease;
+  }
+  .confetti { position: fixed; top: -12px; width: 8px; height: 13px; border-radius: 2px; z-index: 120; animation: fall 1.75s linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(108vh) rotate(540deg); opacity: .8; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span>🍪</span> 두 가지 뺄셈</div>
+    <div class="tools">
+      <span class="star-total" id="starTotal">⭐ 0</span>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+      <button class="icon-btn" id="resetBtn" type="button" aria-label="이 문제 처음부터" title="처음부터">↺</button>
+      <button class="icon-btn" id="pickerBtn" type="button" aria-label="문제 고르기" title="문제 고르기">🎯</button>
+    </div>
+  </div>
+
+  <!-- 문제 고르기 -->
+  <div class="card picker" id="picker" hidden>
+    <div class="p-row">
+      <span class="p-lab">앞 수</span>
+      <div class="p-chips" id="pickA"></div>
+    </div>
+    <div class="p-row">
+      <span class="p-lab">뺄 수</span>
+      <div class="p-chips" id="pickB"></div>
+    </div>
+    <div class="p-foot">
+      <span class="p-tip" id="pickTip"></span>
+      <button class="p-rand" id="pickRandom" type="button">🎲 랜덤</button>
+    </div>
+  </div>
+
+  <!-- 홈 -->
+  <section id="homeView" class="view">
+    <div class="card prob-card">
+      <div class="prob-cap">이번 문제</div>
+      <div class="eq-main">
+        <span id="homeA">14</span>
+        <span class="op">−</span>
+        <span class="b" id="homeB">8</span>
+        <span class="op">=</span>
+        <span class="ans" id="homeAns">?</span>
+      </div>
+      <div class="prob-sub">두 가지 방법으로 풀어보자!</div>
+    </div>
+
+    <div class="method-list">
+      <button class="method-card m1" id="card1" type="button">
+        <span class="mc-ico">🍪</span>
+        <span class="mc-body">
+          <span class="mc-name">쿠키 먹고 빼기</span>
+          <span class="mc-eq" id="cardEq1">14 − 4 − 4</span>
+        </span>
+        <span class="mc-badge" id="cardBadge1">① 아직</span>
+      </button>
+      <button class="method-card m2" id="card2" type="button">
+        <span class="mc-ico">🔟</span>
+        <span class="mc-body">
+          <span class="mc-name">앞수 가르기</span>
+          <span class="mc-eq" id="cardEq2">10 − 8 + 4</span>
+        </span>
+        <span class="mc-badge" id="cardBadge2">② 아직</span>
+      </button>
+    </div>
+
+    <div class="home-hint" id="homeHint"></div>
+  </section>
+
+  <!-- 방법 ① 쿠키 먹고 빼기 -->
+  <section id="m1View" class="view" hidden>
+    <div class="stage-head">
+      <button class="back-btn" id="m1Back" type="button" aria-label="문제 고르기로">←</button>
+      <div class="stage-title">① 쿠키 먹고 빼기</div>
+      <div class="mini-prob" id="m1Mini">14 − 8</div>
+    </div>
+
+    <div class="card eq-card">
+      <div class="eq-line">
+        <span id="m1EqA">14</span>
+        <span class="op">−</span>
+        <span class="chip one" id="m1EqOne">4</span>
+        <span class="op">−</span>
+        <span class="chip ten" id="m1EqMore">4</span>
+        <span class="op">=</span>
+        <span class="blank" id="m1Ans">?</span>
+      </div>
+    </div>
+
+    <div class="card stage-card">
+      <div class="zone-head">
+        <span class="zl">한 접시에 쿠키 <b id="m1Total">14</b>개</span>
+        <span class="pill" id="m1Pill">0 / 8개 먹음</span>
+      </div>
+      <div class="plate">
+        <div class="plate-ten">
+          <div class="plate-lab">앞의 10개 (10개 상자)</div>
+          <div class="cell-grid" id="m1Ten"></div>
+        </div>
+        <div class="plate-loose">
+          <div class="plate-lab" id="m1LooseLab">낱개 4개</div>
+          <div class="loose-row" id="m1Loose"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="coach" id="m1Coach">
+      <span class="coach-emoji" id="m1CoachEmoji">🍪</span>
+      <span class="coach-text" id="m1CoachText"></span>
+    </div>
+
+    <div class="card quiz" id="m1Quiz" hidden>
+      <div class="q-title" id="m1QTitle"></div>
+      <div class="choices" id="m1Choices"></div>
+    </div>
+
+    <div class="win" id="m1Win" hidden>
+      <div class="win-stamp">①</div>
+      <div class="win-title">쿠키 먹고 빼기 완성!</div>
+      <div class="win-eq" id="m1WinEq">14 − 4 − 4 = 6</div>
+      <button class="big-btn one" id="m1Next" type="button">② 앞수 가르기도 풀어보기</button>
+    </div>
+  </section>
+
+  <!-- 방법 ② 앞수 가르기 -->
+  <section id="m2View" class="view" hidden>
+    <div class="stage-head">
+      <button class="back-btn" id="m2Back" type="button" aria-label="문제 고르기로">←</button>
+      <div class="stage-title">② 앞수 가르기</div>
+      <div class="mini-prob" id="m2Mini">14 − 8</div>
+    </div>
+
+    <div class="card eq-card" id="m2EqCard" hidden>
+      <div class="eq-line">
+        <span class="chip ten">10</span>
+        <span class="op">−</span>
+        <span class="b" id="m2EqB">8</span>
+        <span class="op">=</span>
+        <span class="blank" id="m2R1">?</span>
+      </div>
+      <div class="eq-line" id="m2Line2" hidden>
+        <span class="chip ok" id="m2R1b">2</span>
+        <span class="op">+</span>
+        <span class="chip one" id="m2EqOne">4</span>
+        <span class="op">=</span>
+        <span class="blank" id="m2R2">?</span>
+      </div>
+    </div>
+
+    <div class="card stage-card">
+      <div class="zone-head">
+        <span class="zl">쿠키 <b id="m2Total">14</b>개</span>
+        <span class="pill" id="m2Pill">아직 한 덩어리</span>
+      </div>
+
+      <div class="plate" id="m2Uni">
+        <div class="plate-ten">
+          <div class="plate-lab">앞의 10개</div>
+          <div class="cell-grid" id="m2UniTen"></div>
+        </div>
+        <div class="plate-loose">
+          <div class="plate-lab">낱개 4개</div>
+          <div class="loose-row" id="m2UniLoose"></div>
+        </div>
+      </div>
+
+      <div id="m2Split" hidden>
+        <div class="ten-zone">
+          <div class="plate-lab">10개 상자 <span id="m2TenCount"></span></div>
+          <div class="cell-grid" id="m2Ten"></div>
+        </div>
+        <div class="tray">
+          <div class="plate-lab" id="m2TrayLab">⏸ 기다려 — 낱개 4개</div>
+          <div class="tray-row" id="m2Tray"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="coach" id="m2Coach">
+      <span class="coach-emoji" id="m2CoachEmoji">🐻</span>
+      <span class="coach-text" id="m2CoachText"></span>
+    </div>
+
+    <div class="card quiz" id="m2Quiz" hidden>
+      <div class="q-title" id="m2QTitle"></div>
+      <div class="choices" id="m2Choices"></div>
+    </div>
+
+    <div class="actions" id="m2Actions"></div>
+
+    <div class="win" id="m2Win" hidden>
+      <div class="win-stamp two">②</div>
+      <div class="win-title">앞수 가르기 완성!</div>
+      <div class="win-eq" id="m2WinEq">10 − 8 + 4 = 6</div>
+      <button class="big-btn two" id="m2Next" type="button">① 쿠키 먹고 빼기도 풀어보기</button>
+    </div>
+  </section>
+
+  <!-- 비교 -->
+  <section id="cmpView" class="view" hidden>
+    <div class="cmp-title">두 가지 방법, 같은 답! 🎉</div>
+    <div class="cmp-sub" id="cmpSub">14 − 8 = 6</div>
+
+    <div class="cmp-grid">
+      <div class="cmp-card one">
+        <div class="cmp-head"><span class="cmp-num">①</span>쿠키 먹고 빼기</div>
+        <div class="mini" id="mini1"></div>
+        <div class="cmp-eq" id="cmpEq1">14 − 4 − 4 = 6</div>
+        <div class="cmp-note" id="cmpNote1">낱개 4개 먼저 → 10개에서 4개 더</div>
+      </div>
+      <div class="cmp-card two">
+        <div class="cmp-head"><span class="cmp-num">②</span>앞수 가르기</div>
+        <div class="mini" id="mini2"></div>
+        <div class="cmp-eq" id="cmpEq2">10 − 8 + 4 = 6</div>
+        <div class="cmp-note" id="cmpNote2">10에서 8 먼저 → 남은 2 + 4</div>
+      </div>
+    </div>
+
+    <div class="cmp-banner">방법은 달라도 답은 똑같이 <b id="cmpAnswer">6</b>!</div>
+
+    <div class="stamps">
+      <span class="stamp">①</span>
+      <span class="stamp two">②</span>
+      <span class="stamp star">⭐</span>
+      <span class="stamp-text" id="cmpStars">+3 별을 받았어!</span>
+    </div>
+
+    <div class="cmp-actions">
+      <button class="big-btn cmp-btn" id="cmpNext" type="button">➡️ 다음 문제 풀기</button>
+      <button class="ghost-btn" id="cmpAgain" type="button">🔄 이 문제 다시 풀기</button>
+    </div>
+  </section>
+</div>
+
+<div id="flyLayer"></div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════
+   기본 상태
+   ══════════════════════════════════════════ */
+var $ = function (id) { return document.getElementById(id); };
+
+var PROBLEMS = [
+  [14, 8], [13, 5], [16, 9], [11, 4], [17, 9], [12, 7], [15, 6], [18, 9]
+];
+
+var S = {
+  A: 14,
+  B: 8,
+  view: 'home',          /* home | m1 | m2 | cmp */
+  sound: true,
+  stars: 0,
+  done: { m1: false, m2: false },
+  cmpAwarded: false,
+  busy: false,
+  pickA: 14,
+  m1: { phase: 'eat-ones', loose: [], ten: [], nLoose: 0, nTen: 0 },
+  m2: { phase: 'split', ten: [], nRemoved: 0, joined: false, ret: [] }
+};
+
+/* ══════════════════════════════════════════
+   소리
+   ══════════════════════════════════════════ */
+var audioCtx = null;
+function tone(freq, dur, type, delay) {
+  if (!S.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    var t = audioCtx.currentTime + (delay || 0);
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur);
+  } catch (e) {}
+}
+function sfxPop() { tone(520, 0.08, 'triangle'); }
+function sfxMove() { tone(420, 0.09, 'triangle'); tone(560, 0.09, 'triangle', 0.06); }
+function sfxDing() { tone(659, 0.1, 'sine'); tone(988, 0.16, 'sine', 0.09); }
+function sfxErr() { tone(210, 0.15, 'sawtooth'); }
+function sfxWin() {
+  tone(523, 0.1, 'triangle');
+  tone(659, 0.1, 'triangle', 0.09);
+  tone(784, 0.1, 'triangle', 0.18);
+  tone(1046, 0.26, 'triangle', 0.27);
+}
+
+/* ══════════════════════════════════════════
+   별 · 유틸
+   ══════════════════════════════════════════ */
+function loadStars() {
+  try { S.stars = parseInt(window.localStorage.getItem('compare-minus-stars') || '0', 10) || 0; }
+  catch (e) { S.stars = 0; }
+}
+function saveStars() {
+  try { window.localStorage.setItem('compare-minus-stars', String(S.stars)); } catch (e) {}
+}
+function addStar(n) { S.stars += n; saveStars(); $('starTotal').textContent = '⭐ ' + S.stars; }
+function rnd(n) { return Math.floor(Math.random() * n); }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function celebrate() {
+  var colors = ['#F97316', '#4F46E5', '#0EAE7F', '#F59E0B', '#EF4444', '#3B82F6'];
+  for (var i = 0; i < 24; i++) {
+    var p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = (4 + rnd(92)) + '%';
+    p.style.background = colors[rnd(colors.length)];
+    p.style.animationDelay = (rnd(30) / 100) + 's';
+    document.body.appendChild(p);
+    (function (node) { setTimeout(function () { node.remove(); }, 2100); })(p);
+  }
+}
+
+/* ══════════════════════════════════════════
+   문제 값
+   ══════════════════════════════════════════ */
+function onesCount() { return S.A - 10; }        /* 낱개 수 (뒤수) */
+function moreCount() { return S.B - onesCount(); } /* 10 상자에서 더 빼야 하는 수 */
+function leftCount() { return S.A - S.B; }        /* 답 */
+
+function resetM1() {
+  S.m1 = {
+    phase: 'eat-ones',
+    loose: new Array(onesCount()).fill(false),
+    ten: new Array(10).fill(false),
+    nLoose: 0,
+    nTen: 0
+  };
+}
+function resetM2() {
+  S.m2 = { phase: 'split', ten: new Array(10).fill(false), nRemoved: 0, joined: false, ret: [] };
+}
+
+function setProblem(a, b) {
+  S.A = a;
+  S.B = b;
+  S.pickA = a;
+  S.done = { m1: false, m2: false };
+  S.cmpAwarded = false;
+  S.busy = false;
+  resetM1();
+  resetM2();
+  S.view = 'home';
+  renderAll();
+}
+
+function restartProblem() {
+  resetM1();
+  resetM2();
+  S.done = { m1: false, m2: false };
+  S.cmpAwarded = false;
+  S.busy = false;
+  S.view = 'home';
+  renderAll();
+}
+
+function randomProblem() {
+  var a = 11 + rnd(8);
+  var o = a - 10;
+  var b = (o + 1) + rnd(9 - o);
+  setProblem(a, b);
+}
+
+function nextProblem() {
+  var idx = -1;
+  for (var i = 0; i < PROBLEMS.length; i++) {
+    if (PROBLEMS[i][0] === S.A && PROBLEMS[i][1] === S.B) { idx = i; break; }
+  }
+  if (idx >= 0 && idx < PROBLEMS.length - 1) {
+    setProblem(PROBLEMS[idx + 1][0], PROBLEMS[idx + 1][1]);
+  } else {
+    randomProblem();
+  }
+}
+
+/* ══════════════════════════════════════════
+   화면 전환
+   ══════════════════════════════════════════ */
+function go(view) {
+  if (view === 'cmp' && !S.cmpAwarded) {
+    S.cmpAwarded = true;
+    addStar(1);
+  }
+  S.view = view;
+  renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderAll() {
+  $('starTotal').textContent = '⭐ ' + S.stars;
+  $('soundBtn').textContent = S.sound ? '🔊' : '🔇';
+  $('homeView').hidden = S.view !== 'home';
+  $('m1View').hidden = S.view !== 'm1';
+  $('m2View').hidden = S.view !== 'm2';
+  $('cmpView').hidden = S.view !== 'cmp';
+
+  if (S.view === 'home') renderHome();
+  if (S.view === 'm1') renderM1();
+  if (S.view === 'm2') renderM2();
+  if (S.view === 'cmp') renderCmp();
+}
+
+/* ══════════════════════════════════════════
+   홈
+   ══════════════════════════════════════════ */
+function renderHome() {
+  $('homeA').textContent = S.A;
+  $('homeB').textContent = S.B;
+  var solved = S.done.m1 && S.done.m2;
+  $('homeAns').textContent = solved ? String(leftCount()) : '?';
+  $('homeAns').className = 'ans' + (solved ? ' solved' : '');
+
+  $('cardEq1').textContent = S.A + ' − ' + onesCount() + ' − ' + moreCount();
+  $('cardEq2').textContent = '10 − ' + S.B + ' + ' + onesCount();
+
+  [['1', S.done.m1], ['2', S.done.m2]].forEach(function (pair) {
+    var card = $('card' + pair[0]);
+    var badge = $('cardBadge' + pair[0]);
+    var guide = !pair[1] && !solved && (pair[0] === '1' ? !S.done.m1 : S.done.m1);
+    card.className = 'method-card m' + pair[0] + (pair[1] ? ' done' : '') + (guide ? ' tap' : '');
+    badge.textContent = pair[1] ? '✅ 완성' : (pair[0] === '1' ? '① 아직' : '② 아직');
+  });
+
+  var hint = $('homeHint');
+  hint.innerHTML = '';
+  if (solved) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'big-btn cmp-btn';
+    btn.textContent = '🎉 두 방법 나란히 비교하기';
+    btn.onclick = function () { go('cmp'); };
+    hint.appendChild(btn);
+  } else {
+    var text = '①부터 하나씩 풀어보자!';
+    if (S.done.m1) text = '① 완성! 이제 ② 앞수 가르기도 풀어보자!';
+    else if (S.done.m2) text = '② 완성! 이제 ① 쿠키 먹고 빼기도 풀어보자!';
+    hint.textContent = text;
+  }
+}
+
+/* ══════════════════════════════════════════
+   쿠키 칸 만들기
+   ══════════════════════════════════════════ */
+function cellEl(eaten, extra, onClick) {
+  var d = document.createElement('button');
+  d.type = 'button';
+  d.className = 'cell' + (eaten ? ' gone' : '') + (extra || '');
+  d.innerHTML = '<span class="ck">🍪</span>';
+  if (onClick && !eaten) d.onclick = onClick;
+  else d.tabIndex = -1;
+  return d;
+}
+
+/* ══════════════════════════════════════════
+   방법 ① 쿠키 먹고 빼기
+   ══════════════════════════════════════════ */
+function renderM1() {
+  var ones = onesCount();
+  var more = moreCount();
+  var answer = leftCount();
+  var phase = S.m1.phase;
+
+  $('m1Mini').textContent = S.A + ' − ' + S.B;
+  $('m1EqA').textContent = S.A;
+  $('m1EqOne').textContent = ones;
+  $('m1EqMore').textContent = more;
+  $('m1Total').textContent = S.A;
+  $('m1LooseLab').textContent = '낱개 ' + ones + '개';
+
+  var ans = $('m1Ans');
+  ans.textContent = phase === 'done' ? String(answer) : '?';
+  ans.className = 'blank' + (phase === 'done' ? ' filled' : '');
+
+  var eaten = S.m1.nLoose + S.m1.nTen;
+  var pill = $('m1Pill');
+  pill.textContent = eaten + ' / ' + S.B + '개 먹음';
+  pill.className = 'pill' + (eaten === S.B ? ' done' : '');
+
+  /* 10개 상자 */
+  var ten = $('m1Ten');
+  ten.innerHTML = '';
+  for (var i = 0; i < 10; i++) {
+    (function (idx) {
+      var onTap = (phase === 'eat-ten' && !S.m1.ten[idx]) ? function () { eatTen(idx); } : null;
+      ten.appendChild(cellEl(S.m1.ten[idx], onTap ? ' tap ten' : '', onTap));
+    })(i);
+  }
+
+  /* 낱개 */
+  var loose = $('m1Loose');
+  loose.innerHTML = '';
+  for (var j = 0; j < ones; j++) {
+    (function (idx) {
+      var onTap = (phase === 'eat-ones' && !S.m1.loose[idx]) ? function () { eatLoose(idx); } : null;
+      loose.appendChild(cellEl(S.m1.loose[idx], onTap ? ' tap loose' : '', onTap));
+    })(j);
+  }
+
+  /* 코치 */
+  var coach = $('m1Coach');
+  var emoji = $('m1CoachEmoji');
+  var text = $('m1CoachText');
+  coach.className = 'coach';
+  if (phase === 'eat-ones') {
+    emoji.textContent = '🍪';
+    text.innerHTML = '쿠키가 <b>' + S.A + '개</b> 있어! <b>' + S.B + '개</b>를 먹을 거야. 먼저 <b>낱개 ' + ones + '개</b>를 먹어서 딱 <b>10개</b>를 만들자!';
+  } else if (phase === 'ask-more') {
+    coach.classList.add('warm');
+    emoji.textContent = '🤔';
+    text.innerHTML = '낱개 ' + ones + '개를 먹었더니 딱 <b>10개</b>! <b>' + S.B + '개</b>를 다 먹으려면 <b>몇 개 더</b> 먹어야 할까?';
+  } else if (phase === 'eat-ten') {
+    coach.classList.add('warm');
+    emoji.textContent = '🧺';
+    text.innerHTML = '맞아! <b>' + more + '개</b> 더! 10개 상자에서 <b>' + more + '개</b>를 콕콕 눌러 먹자.';
+  } else if (phase === 'ask-left') {
+    emoji.textContent = '✨';
+    text.innerHTML = S.B + '개를 다 먹었어! 이제 접시에 <b>몇 개</b> 남았을까?';
+  } else {
+    coach.classList.add('done');
+    emoji.textContent = '🥳';
+    text.innerHTML = '짝짝짝! ' + S.A + '에서 <b>' + ones + '</b>를 먼저 빼고, <b>' + more + '</b>를 또 빼서 <b>' + answer + '개</b>!';
+  }
+
+  /* 퀴즈 */
+  if (phase === 'ask-more') {
+    showQuiz('m1',
+      S.B + '개를 다 먹으려면 몇 개 더?',
+      more,
+      'q-m1-more',
+      function () { S.m1.phase = 'eat-ten'; renderM1(); });
+  } else if (phase === 'ask-left') {
+    showQuiz('m1',
+      '이제 접시에 몇 개 남았을까?',
+      answer,
+      'q-m1-left',
+      function () { finishM1(); });
+  } else {
+    hideQuiz('m1');
+  }
+
+  /* 완료 */
+  var win = $('m1Win');
+  win.hidden = phase !== 'done';
+  if (phase === 'done') {
+    $('m1WinEq').textContent = S.A + ' − ' + ones + ' − ' + more + ' = ' + answer;
+    $('m1Next').textContent = S.done.m2 ? '🎉 두 방법 나란히 보기' : '② 앞수 가르기도 풀어보기';
+    $('m1Next').className = 'big-btn ' + (S.done.m2 ? 'cmp-btn' : 'one');
+  }
+}
+
+function eatLoose(idx) {
+  if (S.m1.phase !== 'eat-ones' || S.m1.loose[idx]) return;
+  S.m1.loose[idx] = true;
+  S.m1.nLoose++;
+  if (S.m1.nLoose === onesCount()) {
+    sfxDing();
+    setTimeout(function () {
+      if (S.m1.phase !== 'eat-ones') return;
+      S.m1.phase = 'ask-more';
+      renderM1();
+    }, 300);
+  } else {
+    sfxPop();
+  }
+  renderM1();
+}
+
+function eatTen(idx) {
+  if (S.m1.phase !== 'eat-ten' || S.m1.ten[idx]) return;
+  S.m1.ten[idx] = true;
+  S.m1.nTen++;
+  if (S.m1.nTen === moreCount()) {
+    sfxDing();
+    setTimeout(function () {
+      if (S.m1.phase !== 'eat-ten') return;
+      S.m1.phase = 'ask-left';
+      renderM1();
+    }, 300);
+  } else {
+    sfxPop();
+  }
+  renderM1();
+}
+
+function finishM1() {
+  S.m1.phase = 'done';
+  if (!S.done.m1) {
+    S.done.m1 = true;
+    addStar(1);
+  }
+  sfxWin();
+  celebrate();
+  renderM1();
+}
+
+/* ══════════════════════════════════════════
+   방법 ② 앞수 가르기
+   ══════════════════════════════════════════ */
+function renderM2() {
+  var ones = onesCount();
+  var phase = S.m2.phase;
+  var left = 10 - S.B;
+  var answer = leftCount();
+
+  $('m2Mini').textContent = S.A + ' − ' + S.B;
+  $('m2Total').textContent = S.A;
+  $('m2EqB').textContent = S.B;
+  $('m2EqOne').textContent = ones;
+  $('m2R1b').textContent = left;
+
+  /* 식 카드: 갈라놓은 뒤부터 */
+  $('m2EqCard').hidden = (phase === 'split');
+  var r1 = $('m2R1');
+  var filled1 = (phase !== 'ask-ten');
+  r1.textContent = filled1 ? String(left) : '?';
+  r1.className = 'blank' + (filled1 ? ' filled' : '');
+  $('m2Line2').hidden = !(phase === 'ask-join' || phase === 'join' || phase === 'done');
+  var r2 = $('m2R2');
+  r2.textContent = (phase === 'done') ? String(answer) : '?';
+  r2.className = 'blank' + (phase === 'done' ? ' filled' : '');
+
+  /* 갈라놓기 전: 한 덩어리 14개 */
+  $('m2Uni').hidden = (phase !== 'split');
+  if (phase === 'split') {
+    var uniTen = $('m2UniTen');
+    uniTen.innerHTML = '';
+    for (var u = 0; u < 10; u++) uniTen.appendChild(cellEl(false, '', null));
+    var uniLoose = $('m2UniLoose');
+    uniLoose.innerHTML = '';
+    for (var v = 0; v < ones; v++) uniLoose.appendChild(cellEl(false, '', null));
+  }
+
+  /* 갈라놓은 뒤 */
+  $('m2Split').hidden = (phase === 'split');
+  var pill = $('m2Pill');
+  if (phase === 'split') {
+    pill.textContent = '아직 한 덩어리';
+    pill.className = 'pill';
+  } else if (phase === 'done') {
+    pill.textContent = '합쳐서 ' + answer + '개!';
+    pill.className = 'pill done';
+  } else {
+    pill.textContent = '10개 상자에서 ' + S.B + '개 빼는 중';
+    pill.className = 'pill';
+  }
+
+  if (phase !== 'split') {
+    var ten = $('m2Ten');
+    ten.innerHTML = '';
+    for (var i = 0; i < 10; i++) {
+      (function (idx) {
+        var isBack = S.m2.ret.indexOf(idx) >= 0;
+        var cls = isBack ? ' back' : '';
+        var onTap = (phase === 'remove-ten' && !S.m2.ten[idx] && !isBack) ? function () { removeTen(idx); } : null;
+        if (onTap) cls += ' tap ten';
+        ten.appendChild(cellEl(S.m2.ten[idx] && !isBack, cls, onTap));
+      })(i);
+    }
+    var tray = $('m2Tray');
+    tray.innerHTML = '';
+    if (S.m2.joined) {
+      var empty = document.createElement('div');
+      empty.className = 'tray-empty';
+      empty.textContent = '— 다 합쳤어! —';
+      tray.appendChild(empty);
+    } else {
+      for (var j = 0; j < ones; j++) {
+        var c = cellEl(false, '', null);
+        c.classList.add('tray-cookie');
+        tray.appendChild(c);
+      }
+    }
+    $('m2TrayLab').textContent = S.m2.joined ? '⏸ 기다려 — 비었어요' : ('⏸ 기다려 — 낱개 ' + ones + '개');
+    $('m2TenCount').textContent = '— 남은 ' + (10 - S.m2.nRemoved + S.m2.ret.length) + '개';
+  }
+
+  /* 코치 */
+  var coach = $('m2Coach');
+  var emoji = $('m2CoachEmoji');
+  var text = $('m2CoachText');
+  coach.className = 'coach';
+  if (phase === 'split') {
+    emoji.textContent = '✂️';
+    text.innerHTML = S.A + '를 <b>10개 상자</b>와 <b>낱개 ' + ones + '개</b>로 갈라놓자!';
+  } else if (phase === 'ask-ten') {
+    coach.classList.add('warm');
+    emoji.textContent = '🤔';
+    text.innerHTML = '10개 상자에서 <b>' + S.B + '개</b>를 먼저 빼면 <b>몇 개</b> 남을까?';
+  } else if (phase === 'remove-ten') {
+    coach.classList.add('warm');
+    emoji.textContent = '🧺';
+    text.innerHTML = '10 − ' + S.B + ' = <b>' + left + '</b>! 상자에서 <b>' + S.B + '개</b>를 콕콕 눌러 빼자.';
+  } else if (phase === 'ask-join') {
+    emoji.textContent = '🤝';
+    text.innerHTML = '상자에 <b>' + left + '개</b> 남았어. 기다리던 <b>' + ones + '개</b>를 합치면 몇 개?';
+  } else if (phase === 'join') {
+    coach.classList.add('warm');
+    emoji.textContent = '✨';
+    text.innerHTML = left + ' + ' + ones + ' = <b>' + answer + '</b>! 기다리던 <b>' + ones + '개</b>를 상자로 합쳐보자!';
+  } else {
+    coach.classList.add('done');
+    emoji.textContent = '🥳';
+    text.innerHTML = '짝짝짝! 10에서 ' + S.B + '을 먼저 빼고, ' + ones + '를 다시 합쳐서 <b>' + answer + '개</b>!';
+  }
+
+  /* 퀴즈 */
+  if (phase === 'ask-ten') {
+    showQuiz('m2',
+      '10에서 ' + S.B + '을 빼면 몇 개 남을까?',
+      left,
+      'q-m2-ten',
+      function () { S.m2.phase = 'remove-ten'; renderM2(); });
+  } else if (phase === 'ask-join') {
+    showQuiz('m2',
+      left + ' + ' + ones + ' = ?',
+      answer,
+      'q-m2-join',
+      function () { S.m2.phase = 'join'; renderM2(); });
+  } else {
+    hideQuiz('m2');
+  }
+
+  /* 큰 버튼 */
+  var actions = $('m2Actions');
+  actions.innerHTML = '';
+  if (phase === 'split') {
+    var b1 = document.createElement('button');
+    b1.type = 'button';
+    b1.className = 'big-btn two';
+    b1.textContent = '✂️ 10개 상자와 낱개로 갈라놓기';
+    b1.onclick = doSplit;
+    actions.appendChild(b1);
+  } else if (phase === 'join') {
+    var b2 = document.createElement('button');
+    b2.type = 'button';
+    b2.className = 'big-btn two';
+    b2.textContent = '🤝 기다리던 ' + ones + '개 합치기';
+    b2.onclick = doJoin;
+    actions.appendChild(b2);
+  }
+
+  /* 완료 */
+  var win = $('m2Win');
+  win.hidden = phase !== 'done';
+  if (phase === 'done') {
+    $('m2WinEq').textContent = '10 − ' + S.B + ' + ' + ones + ' = ' + answer;
+    $('m2Next').textContent = S.done.m1 ? '🎉 두 방법 나란히 보기' : '① 쿠키 먹고 빼기도 풀어보기';
+    $('m2Next').className = 'big-btn ' + (S.done.m1 ? 'cmp-btn' : 'two');
+  }
+}
+
+function doSplit() {
+  if (S.m2.phase !== 'split') return;
+  sfxMove();
+  S.m2.phase = 'ask-ten';
+  renderM2();
+}
+
+function removeTen(idx) {
+  if (S.m2.phase !== 'remove-ten' || S.m2.ten[idx]) return;
+  S.m2.ten[idx] = true;
+  S.m2.nRemoved++;
+  if (S.m2.nRemoved === S.B) {
+    sfxDing();
+    setTimeout(function () {
+      if (S.m2.phase !== 'remove-ten') return;
+      S.m2.phase = 'ask-join';
+      renderM2();
+    }, 300);
+  } else {
+    sfxPop();
+  }
+  renderM2();
+}
+
+function doJoin() {
+  if (S.m2.phase !== 'join' || S.busy) return;
+  S.busy = true;
+  var trayCells = Array.prototype.slice.call(document.querySelectorAll('#m2Tray .tray-cookie'));
+  var gone = [];
+  for (var i = 0; i < 10; i++) if (S.m2.ten[i]) gone.push(i);
+  var targets = [];
+  for (var k = 0; k < trayCells.length && k < gone.length; k++) {
+    targets.push(document.querySelectorAll('#m2Ten .cell')[gone[k]]);
+  }
+  flyItems(trayCells, targets, function () {
+    S.m2.ret = gone.slice(0, trayCells.length);
+    S.m2.joined = true;
+    S.m2.phase = 'done';
+    S.busy = false;
+    if (!S.done.m2) {
+      S.done.m2 = true;
+      addStar(1);
+    }
+    sfxWin();
+    celebrate();
+    renderM2();
+  });
+}
+
+function flyItems(fromEls, toEls, done) {
+  var layer = $('flyLayer');
+  var last = 0;
+  fromEls.forEach(function (el, i) {
+    var target = toEls[Math.min(i, toEls.length - 1)];
+    if (!target) return;
+    var r = el.getBoundingClientRect();
+    var t = target.getBoundingClientRect();
+    var g = document.createElement('div');
+    g.className = 'ghost';
+    g.innerHTML = '<span class="ck">🍪</span>';
+    g.style.left = r.left + 'px';
+    g.style.top = r.top + 'px';
+    g.style.width = r.width + 'px';
+    g.style.height = r.height + 'px';
+    layer.appendChild(g);
+    var dx = (t.left + t.width / 2) - (r.left + r.width / 2);
+    var dy = (t.top + t.height / 2) - (r.top + r.height / 2);
+    var delay = i * 60;
+    g.style.transitionDelay = delay + 'ms';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        g.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        g.style.opacity = '0.35';
+      });
+    });
+    last = Math.max(last, delay + 500);
+    (function (node) { setTimeout(function () { node.remove(); }, delay + 640); })(g);
+  });
+  setTimeout(done, last + 60);
+}
+
+/* ══════════════════════════════════════════
+   퀴즈
+   ══════════════════════════════════════════ */
+function makeChoices(correct, maxVal) {
+  var set = [correct];
+  var deltas = [1, -1, 2, -2, 3];
+  for (var d = 0; d < deltas.length; d++) {
+    if (set.length >= 4) break;
+    var v = correct + deltas[d];
+    if (v >= 0 && v <= maxVal && set.indexOf(v) < 0) set.push(v);
+  }
+  var n = 0;
+  while (set.length < 4) {
+    if (set.indexOf(n) < 0) set.push(n);
+    n++;
+  }
+  return shuffle(set);
+}
+
+var quizKey = '';
+function showQuiz(prefix, title, correct, key, onCorrect) {
+  if (quizKey === key) return;   /* 같은 문제를 다시 그리지 않음 */
+  quizKey = key;
+  var box = $(prefix + 'Quiz');
+  box.hidden = false;
+  $(prefix + 'QTitle').innerHTML = title;
+  var wrap = $(prefix + 'Choices');
+  wrap.innerHTML = '';
+  var locked = false;
+  makeChoices(correct, 9).forEach(function (v) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'choice';
+    b.textContent = v;
+    b.onclick = function () {
+      if (locked) return;
+      if (v === correct) {
+        locked = true;
+        b.classList.add('ok');
+        sfxDing();
+        setTimeout(function () {
+          quizKey = '';
+          hideQuiz(prefix);
+          onCorrect();
+        }, 430);
+      } else {
+        sfxErr();
+        b.classList.remove('shake');
+        void b.offsetWidth;
+        b.classList.add('shake');
+        setTimeout(function () { b.classList.remove('shake'); }, 460);
+      }
+    };
+    wrap.appendChild(b);
+  });
+}
+function hideQuiz(prefix) {
+  quizKey = '';
+  $(prefix + 'Quiz').hidden = true;
+}
+
+/* ══════════════════════════════════════════
+   비교 화면
+   ══════════════════════════════════════════ */
+function miniTen(html) {
+  return '<div class="mini-ten">' + html + '</div>';
+}
+function renderCmp() {
+  var ones = onesCount();
+  var more = moreCount();
+  var answer = leftCount();
+  var left = 10 - S.B;
+
+  $('cmpSub').textContent = S.A + ' − ' + S.B + ' = ' + answer;
+  $('cmpAnswer').textContent = String(answer);
+  $('cmpEq1').innerHTML = S.A + ' − ' + ones + ' − ' + more + ' = <b>' + answer + '</b>';
+  $('cmpEq2').innerHTML = '10 − ' + S.B + ' + ' + ones + ' = <b>' + answer + '</b>';
+  $('cmpNote1').textContent = '낱개 ' + ones + '개 먼저 → 10개에서 ' + more + '개 더';
+  $('cmpNote2').textContent = '10에서 ' + S.B + ' 먼저 → 남은 ' + left + ' + ' + ones;
+
+  /* ①: 10개 중 뒤 4개(빼는 수)가 먹힘 + 낱개 4개는 먼저 먹힘 */
+  var t1 = '';
+  for (var i = 0; i < 10; i++) {
+    t1 += '<i class="' + (i >= 10 - more ? 'x' : '') + '"></i>';
+  }
+  var l1 = '';
+  for (var j = 0; j < ones; j++) l1 += '<i class="x"></i>';
+  $('mini1').innerHTML = miniTen(t1) + '<div class="mini-loose">' + l1 + '</div>';
+
+  /* ②: 10개 중 8개가 빠지고 2개 남음 + 기다리던 4개 */
+  var t2 = '';
+  for (var k = 0; k < 10; k++) {
+    t2 += '<i class="' + (k < left ? 'keep' : 'x') + '"></i>';
+  }
+  var l2 = '';
+  for (var m = 0; m < ones; m++) l2 += '<i></i>';
+  $('mini2').innerHTML = miniTen(t2) +
+    '<div class="mini-plus">+ ' + ones + '개 합치기</div>' +
+    '<div class="mini-loose">' + l2 + '</div>';
+
+  $('cmpStars').textContent = '+3 별을 받았어!';
+}
+
+/* ══════════════════════════════════════════
+   문제 고르기
+   ══════════════════════════════════════════ */
+function renderPicker() {
+  var aBox = $('pickA');
+  aBox.innerHTML = '';
+  for (var a = 11; a <= 18; a++) {
+    (function (val) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pchip' + (val === S.pickA ? ' on' : '');
+      b.textContent = val;
+      b.onclick = function () { S.pickA = val; renderPicker(); };
+      aBox.appendChild(b);
+    })(a);
+  }
+  var o = S.pickA - 10;
+  var bBox = $('pickB');
+  bBox.innerHTML = '';
+  for (var v = o + 1; v <= 9; v++) {
+    (function (val) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pchip' + (S.pickA === S.A && val === S.B ? ' on' : '');
+      b.textContent = val;
+      b.onclick = function () {
+        $('picker').hidden = true;
+        setProblem(S.pickA, val);
+      };
+      bBox.appendChild(b);
+    })(v);
+  }
+  $('pickTip').textContent = S.pickA + '에서 뺄 수 있는 수: ' + (o + 1) + '~9';
+}
+
+/* ══════════════════════════════════════════
+   이벤트 연결
+   ══════════════════════════════════════════ */
+$('soundBtn').onclick = function () {
+  S.sound = !S.sound;
+  this.textContent = S.sound ? '🔊' : '🔇';
+  if (S.sound) sfxPop();
+};
+$('resetBtn').onclick = restartProblem;
+$('pickerBtn').onclick = function () {
+  var p = $('picker');
+  S.pickA = S.A;
+  p.hidden = !p.hidden;
+  if (!p.hidden) renderPicker();
+};
+$('pickRandom').onclick = function () {
+  $('picker').hidden = true;
+  randomProblem();
+};
+
+$('card1').onclick = function () { go('m1'); };
+$('card2').onclick = function () { go('m2'); };
+$('m1Back').onclick = function () { go('home'); };
+$('m2Back').onclick = function () { go('home'); };
+$('m1Next').onclick = function () {
+  if (S.done.m2) go('cmp');
+  else go('m2');
+};
+$('m2Next').onclick = function () {
+  if (S.done.m1) go('cmp');
+  else go('m1');
+};
+$('cmpNext').onclick = nextProblem;
+$('cmpAgain').onclick = restartProblem;
+
+/* ══════════════════════════════════════════
+   시작
+   ══════════════════════════════════════════ */
+loadStars();
+resetM1();
+resetM2();
+renderAll();
+renderPicker();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

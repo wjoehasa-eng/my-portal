@@ -9,12 +9,12 @@
  * 건드리지 않는 것
  *  - /drop/ (내 전송함) — 그 폴더에는 자기 서비스 워커(drop/sw.js)가 따로 있습니다.
  *    여기서 가로채면 공유하기(POST)와 그쪽 캐시가 엉킵니다. 그래서 아래 SKIP 경로는 손대지 않습니다.
- *  - /cookie-minus/, /split-minus/, /frog-10/, /double-quest/ — 저장소 안의 별도 놀이 페이지. 같은 이유로 제외.
+ *  - /cookie-minus/, /split-minus/, /frog-10/, /double-quest/, /compare-minus/ — 저장소 안의 별도 놀이 페이지. 같은 이유로 제외.
  *  - 다른 사이트(교차 출처: 구글 시트 API·파비콘 등)와 POST 요청.
  *  - 주소에 ?가 붙은 API 호출은 교차 출처라 애초에 대상이 아닙니다.
  *    (같은 출처의 ?는 drops.js?v= 같은 파일 버전 표시뿐이라 캐시해도 안전합니다)
  */
-const CACHE = 'portal-shell-v10';
+const CACHE = 'portal-shell-v11';
 const SHELL = [
   './',
   './index.html',
@@ -29,7 +29,7 @@ const SHELL = [
 /* 이 워커의 폴더(/my-portal/) — 저장소 이름이 바뀌어도 그대로 동작합니다. */
 const BASE = new URL('./', self.location).pathname;
 /* 이 워커가 절대 손대지 않을 하위 앱 폴더 */
-const SKIP = [BASE + 'drop/', BASE + 'cookie-minus/', BASE + 'split-minus/', BASE + 'frog-10/', BASE + 'double-quest/'];
+const SKIP = [BASE + 'drop/', BASE + 'cookie-minus/', BASE + 'split-minus/', BASE + 'frog-10/', BASE + 'double-quest/', BASE + 'compare-minus/'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

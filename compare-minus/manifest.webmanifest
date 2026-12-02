@@ -1,0 +1,39 @@
+{
+  "id": "/my-portal/compare-minus/",
+  "name": "두 가지 뺄셈 — 쿠키 먹고 빼기 · 앞수 가르기",
+  "short_name": "두 가지 뺄셈",
+  "description": "한 문제를 두 가지 방법(쿠키 먹고 빼기·앞수 가르기)으로 풀고 나란히 비교하는 아이용 뺄셈 놀이.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F6FF",
+  "theme_color": "#4F46E5",
+  "categories": [
+    "education",
+    "kids",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
