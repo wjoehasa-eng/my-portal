@@ -6,7 +6,7 @@
  *  - 아이콘·매니페스트 같은 고정 파일은 캐시를 먼저 봅니다.
  * 이 폴더 밖(다른 앱)은 건드리지 않습니다.
  */
-const CACHE = 'box-minus-v6';
+const CACHE = 'box-minus-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
