@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#FFF7F1" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="사탕 빈칸 뺄셈" />
+<title>사탕 빈칸 뺄셈 🍬</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #FFF8F2;
+    --card: #FFFFFF;
+    --ink: #2A2233;
+    --muted: #7A7186;
+    --line: #F2E2D6;
+    --blue: #3B82F6;
+    --blueD: #2F6BF6;
+    --blueL: #E8F1FF;
+    --orange: #F59E0B;
+    --orangeD: #C2410C;
+    --orangeL: #FFF4E5;
+    --pink: #EC4899;
+    --ok: #0EAE7F;
+    --okL: #E6FAF2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(760px 380px at 18% -6%, #FFE9D8 0%, rgba(255,233,216,0) 62%),
+      radial-gradient(700px 360px at 92% 2%, #FFE3EE 0%, rgba(255,227,238,0) 60%),
+      var(--bg);
+    min-height: 100dvh;
+    padding: 10px 10px calc(14px + env(safe-area-inset-bottom));
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .app { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+
+  /* ── 상단 ───────────────────────────── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 1px 2px 0; }
+  .brand { font-weight: 900; font-size: 17px; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand span { font-size: 19px; }
+  .tools { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 12px; border: 2px solid var(--line);
+    background: #fff; font-size: 16px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; font-family: inherit; color: var(--ink);
+  }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn.off { opacity: 0.45; }
+  .pill {
+    height: 36px; padding: 0 11px; border-radius: 12px; border: 2px solid #FBD9BE;
+    background: #fff; color: #B45309; font-family: inherit; font-size: 12.5px; font-weight: 900;
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+  }
+  .pill:active { transform: scale(0.96); }
+  .pill.on { background: #FFF1E0; border-color: var(--orange); color: var(--orangeD); }
+
+  /* ── 탭 ─────────────────────────────── */
+  .sets { display: flex; gap: 5px; background: #F6E7DA; border-radius: 15px; padding: 4px; }
+  .set-btn {
+    flex: 1 1 0; border: none; background: transparent; border-radius: 11px;
+    padding: 8px 4px; font-family: inherit; font-size: 14px; font-weight: 900; color: #9A8676;
+    cursor: pointer; touch-action: manipulation; letter-spacing: -0.4px;
+  }
+  .set-btn.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(90,60,40,0.10); }
+
+  /* ── 문제 고르기 ────────────────────── */
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 1px 1px 2px; scrollbar-width: none; min-height: 34px; align-items: center; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; min-width: 34px; height: 30px; padding: 0 8px;
+    border: 2px solid var(--line); background: #fff; border-radius: 999px;
+    font-family: inherit; font-size: 13px; font-weight: 900; color: #7A7186;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .chip.on { border-color: var(--blue); background: var(--blueL); color: #1F4FD0; }
+  .chip.done { border-color: #A9EFD8; background: var(--okL); color: #07785A; }
+  .chip.static { cursor: default; border-style: dashed; color: #9A8676; }
+
+  /* ── 카드 ───────────────────────────── */
+  .card {
+    position: relative;
+    background: var(--card); border: 2px solid var(--line); border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(120,80,50,0.07); padding: 9px 11px 9px;
+  }
+  .story { display: flex; align-items: flex-start; gap: 7px; padding: 1px 1px 3px; }
+  .story .ico { font-size: 17px; line-height: 1.25; flex: 0 0 auto; }
+  .story .txt { font-size: 14px; font-weight: 800; line-height: 1.34; color: #5C5166; letter-spacing: -0.3px; }
+  .story .txt b { color: var(--blueD); }
+
+  .eq {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 2px 0 1px; font-weight: 900; min-height: 62px; flex-wrap: nowrap;
+  }
+  .eq .num { font-size: clamp(30px, 9vw, 40px); letter-spacing: -1px; line-height: 1; }
+  .eq .op { font-size: clamp(21px, 6vw, 28px); color: #B9AEA4; }
+  .eq .res { color: #2A2233; }
+  .eq .res.warm { color: var(--orangeD); }
+  .eq .res.ok { color: var(--ok); }
+  .eq .box {
+    min-width: 62px; height: 54px; border-radius: 15px; border: 3px dashed #E2C8B2;
+    background: #FFFBF7; color: #B9AEA4; font-size: clamp(28px, 8.4vw, 36px);
+    display: inline-grid; place-items: center; padding: 0 6px;
+  }
+  .eq .box.live { border-color: var(--pink); background: #FFF1F6; color: #D6327C; animation: blankPulse 1.7s ease-in-out infinite; }
+  .eq .box.filled { border-style: solid; border-color: var(--blueD); background: var(--blueL); color: #1F4FD0; }
+  .eq .box.filled.ok { border-color: var(--ok); background: var(--okL); color: #07785A; animation: pop .42s ease; }
+  @keyframes blankPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.055); } }
+  @keyframes pop { 0% { transform: scale(0.82); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+  .needline { text-align: center; font-size: 12.5px; font-weight: 900; color: var(--orangeD); margin: -2px 0 2px; }
+  .needline b { font-size: 14px; }
+
+  .okbadge {
+    position: absolute; top: -11px; right: 10px;
+    background: var(--ok); color: #fff; font-size: 12.5px; font-weight: 900;
+    border-radius: 999px; padding: 4px 11px 5px; box-shadow: 0 4px 10px rgba(14,174,127,0.28);
+    animation: pop .42s ease;
+  }
+
+  /* ── 그림 힌트 ──────────────────────── */
+  .hintbox { border-top: 2px dashed #F6E7D9; margin-top: 5px; padding-top: 8px; animation: fadeIn .22s ease both; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .hrow { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
+  .frame { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 132px; flex: 0 0 auto; }
+  .cell { aspect-ratio: 1 / 1; display: grid; place-items: center; }
+  .cell svg { width: 100%; height: 100%; display: block; }
+  .glabel { text-align: center; font-size: 11.5px; font-weight: 900; color: #8A8090; margin-top: 3px; letter-spacing: -0.3px; }
+  .glabel.eaten { color: var(--orangeD); }
+  .glabel.remain { color: #1F4FD0; }
+  .g { flex: 0 0 auto; }
+  .hcap { text-align: center; font-size: 12.5px; font-weight: 900; color: #5C5166; margin-top: 6px; letter-spacing: -0.3px; }
+  .hcap.ok { color: #07785A; }
+  .hcap b { color: var(--ok); font-size: 14px; }
+  .cd .b { fill: var(--blue); }
+  .cd .w { fill: #8FC0FF; }
+  .cd .sh { fill: #fff; opacity: 0.72; }
+  .cd.e .b { fill: #FFF6EC; stroke: #F0A46A; stroke-width: 7; stroke-dasharray: 11 10; }
+  .cd.e .w { fill: #FFF6EC; stroke: #F0A46A; stroke-width: 5; stroke-dasharray: 9 8; opacity: 0.8; }
+  .cd.e .sh { display: none; }
+
+  /* ── 코치 ───────────────────────────── */
+  .coach {
+    display: flex; align-items: center; gap: 9px; background: #fff;
+    border: 2px solid #F6E7DA; border-radius: 17px; padding: 9px 12px;
+    box-shadow: 0 6px 18px rgba(120,80,50,0.05); min-height: 54px;
+  }
+  .coach .emoji { font-size: 20px; flex: 0 0 auto; line-height: 1.1; }
+  .coach .txt { font-size: 14px; font-weight: 800; line-height: 1.36; letter-spacing: -0.3px; }
+  .coach.warm { background: #FFF8EF; border-color: #FBD9BE; }
+  .coach.warm .txt b { color: var(--orangeD); }
+  .coach.ok { background: var(--okL); border-color: #A9EFD8; }
+  .coach.ok .txt b { color: #07785A; }
+  .coach .arrow { font-size: 17px; font-weight: 900; color: var(--orangeD); }
+
+  /* ── 입력 ───────────────────────────── */
+  .pad { display: grid; gap: 7px; }
+  .pad.choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .choice {
+    position: relative; height: 66px; border-radius: 18px; border: 2px solid #F0DCC9; background: #fff;
+    font-family: inherit; font-size: 30px; font-weight: 900; color: var(--ink);
+    box-shadow: 0 4px 0 #F0DCC9; cursor: pointer; touch-action: manipulation;
+  }
+  .choice:active { transform: translateY(3px); box-shadow: 0 1px 0 #F0DCC9; }
+  .pad.nums { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .nbtn {
+    position: relative; height: 44px; border-radius: 13px; border: 2px solid #F0DCC9; background: #fff;
+    font-family: inherit; font-size: 21px; font-weight: 900; color: var(--ink);
+    box-shadow: 0 3px 0 #F0DCC9; cursor: pointer; touch-action: manipulation; padding: 0;
+  }
+  .nbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F0DCC9; }
+  .choice.tried, .nbtn.tried { background: #FFF6EC; border-color: #FBD3AC; color: #B45309; box-shadow: 0 3px 0 #FBD3AC; }
+  .arr { position: absolute; top: 2px; right: 6px; font-size: 9.5px; font-style: normal; font-weight: 900; color: var(--orangeD); line-height: 1; }
+  .pad.locked { pointer-events: none; }
+  .pad.locked .choice, .pad.locked .nbtn { opacity: 0.55; }
+  .pad.locked .choice.ok, .pad.locked .nbtn.ok { opacity: 1; border-color: var(--ok); background: var(--okL); color: #07785A; box-shadow: 0 3px 0 #A9EFD8; }
+
+  .confetti { position: fixed; top: -14px; width: 8px; height: 13px; border-radius: 3px; z-index: 120; pointer-events: none; animation: fall 1.4s ease-in forwards; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(520deg); opacity: 0.9; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eq .box.live, .confetti, .okbadge, .eq .box.filled.ok, .hintbox { animation: none !important; }
+  }
+  @media (max-width: 380px) {
+    .brand { font-size: 15.5px; }
+    .pill { padding: 0 8px; font-size: 11.5px; }
+    .frame { width: 118px; }
+    .choice { height: 60px; font-size: 27px; }
+    .nbtn { height: 40px; font-size: 19px; }
+    .story .txt { font-size: 13px; }
+  }
+  @media (max-height: 780px) {
+    .eq { min-height: 56px; }
+    .eq .box { height: 50px; }
+    .choice { height: 58px; }
+    .nbtn { height: 40px; }
+    .coach { min-height: 50px; padding: 8px 11px; }
+    .coach .txt { font-size: 13px; }
+    .story .txt { font-size: 13px; }
+    .hcap { margin-top: 4px; }
+  }
+  @media (max-height: 700px) {
+    .app { gap: 6px; }
+    .eq { min-height: 50px; }
+    .eq .num { font-size: clamp(26px, 7.6vw, 34px); }
+    .eq .box { min-width: 54px; height: 44px; }
+    .choice { height: 52px; font-size: 25px; }
+    .nbtn { height: 36px; font-size: 18px; }
+    .frame { width: 112px; }
+    .coach { min-height: 46px; }
+    .coach .txt { font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span>🍬</span> 빈칸 뺄셈</div>
+    <div class="tools">
+      <button class="pill" id="hintBtn" aria-pressed="false" aria-label="사탕 그림 힌트 보기">💡 그림 힌트</button>
+      <button class="icon-btn" id="soundBtn" aria-label="소리 켜기·끄기">🔊</button>
+      <button class="icon-btn" id="resetBtn" aria-label="이 문제 처음부터">↺</button>
+    </div>
+  </div>
+
+  <div class="sets" role="tablist" aria-label="문제 고르기">
+    <button class="set-btn active" data-mode="p76" role="tab">76쪽</button>
+    <button class="set-btn" data-mode="p77" role="tab">77쪽</button>
+    <button class="set-btn" data-mode="practice" role="tab">연습 문제</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="card" id="card">
+    <div class="story"><span class="ico">🍬</span><span class="txt" id="storyText"></span></div>
+    <div class="eq" id="eqRow"></div>
+    <div class="needline" id="needLine" hidden></div>
+    <div class="hintbox" id="hintBox" hidden></div>
+    <span class="okbadge" id="okBadge" hidden>✓ 정답</span>
+  </div>
+
+  <div class="coach" id="coach">
+    <span class="emoji" id="coachEmoji">🐣</span>
+    <span class="txt" id="coachText" aria-live="polite"></span>
+  </div>
+
+  <div class="pad" id="pad"></div>
+</div>
+
+<script>
+/* 사탕 빈칸 뺄셈 — '어림해서 넣어 보기'
+ *
+ *  □ − 6 = 9   : 원래 몇 개 있었는데 6개 먹었더니 9개가 남음 → 넣어 본 수로 계산해 보고 방향을 잡는다.
+ *  11 − □ = 6  : 11개 중 몇 개 먹었더니 6개가 남음 → 뺀 수를 키우고 줄이며 찾는다.
+ *
+ *  · 틀려도 X로 막지 않고 '실제로 계산한 값'을 보여 주고 "더 큰 수 / 더 작은 수" 방향만 알려 줍니다(어림).
+ *  · 💡 그림 힌트: 사탕을 10개 묶음(5×2)으로 그려 먹은 것(점선)과 남은 것(파랑)을 눈으로 확인.
+ *  개인 정보는 저장하지 않습니다. 소리 설정만 이 기기에 남깁니다.
+ */
+(function () {
+  'use strict';
+
+  /* ── 문제 ───────────────────────────── */
+  var Q76 = [
+    { k: 'mid',   a: 11, b: 5, c: 6, ch: [5, 6, 7] },
+    { k: 'mid',   a: 17, b: 9, c: 8, ch: [7, 8, 9] },
+    { k: 'mid',   a: 12, b: 6, c: 6, ch: [4, 5, 6] },
+    { k: 'mid',   a: 13, b: 6, c: 7, ch: [5, 6, 7] },
+    { k: 'front', a: 15, b: 6, c: 9, ch: [14, 15, 16] },
+    { k: 'front', a: 12, b: 9, c: 3, ch: [12, 13, 14] },
+    { k: 'front', a: 14, b: 7, c: 7, ch: [13, 14, 15] },
+    { k: 'front', a: 14, b: 5, c: 9, ch: [12, 13, 14] }
+  ];
+  var Q77 = [
+    { k: 'mid',   a: 11, b: 7, c: 4 },
+    { k: 'mid',   a: 15, b: 6, c: 9 },
+    { k: 'mid',   a: 13, b: 9, c: 4 },
+    { k: 'mid',   a: 12, b: 5, c: 7 },
+    { k: 'mid',   a: 13, b: 7, c: 6 },
+    { k: 'mid',   a: 12, b: 4, c: 8 },
+    { k: 'front', a: 16, b: 9, c: 7 },
+    { k: 'front', a: 13, b: 4, c: 9 },
+    { k: 'front', a: 16, b: 8, c: 8 },
+    { k: 'front', a: 15, b: 7, c: 8 },
+    { k: 'front', a: 11, b: 8, c: 3 },
+    { k: 'front', a: 14, b: 6, c: 8 },
+    { k: 'front', a: 11, b: 5, c: 6 }
+  ];
+
+  /* ── 상태 ───────────────────────────── */
+  var S = {
+    mode: 'p76',
+    idx: 0,
+    value: null,       /* 빈칸에 넣어 본 수 */
+    verdict: '',       /* '' | 'up' | 'down' | 'ok' */
+    tries: {},         /* 넣어 본 수 → 'up' | 'down' */
+    done: {},          /* 'p76:3' → true */
+    hint: false,       /* 아이가 켜 둔 그림 힌트 */
+    picFlash: false,   /* 정답 순간에만 잠깐 보여 주는 완성 그림 */
+    sound: true,
+    practice: null,
+    pid: 0,
+    pSolved: 0
+  };
+  try { S.sound = localStorage.getItem('bm.sound') !== '0'; } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var timer = null;
+  var VOWEL = { 2: 1, 4: 1, 5: 1, 9: 1 };            /* 받침 없는 수(2·4·5·9) */
+
+  function cur() {
+    if (S.mode === 'practice') return S.practice;
+    return (S.mode === 'p76' ? Q76 : Q77)[S.idx];
+  }
+  function list() { return S.mode === 'p76' ? Q76 : Q77; }
+  function key() { return S.mode === 'practice' ? 'practice' : S.mode + ':' + S.idx; }
+  function ans(p) { return p.k === 'front' ? p.a : p.b; }
+  function calc(p, x) { return p.k === 'front' ? x - p.b : p.a - x; }
+
+  /* ── 소리 ───────────────────────────── */
+  var ac = null;
+  function beep(freq, dur, type, vol) {
+    if (!S.sound) return;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.value = vol || 0.05;
+      o.connect(g); g.connect(ac.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.stop(ac.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfxTap() { beep(560, 0.05, 'sine', 0.04); }
+  function sfxOk() { beep(680, 0.1, 'sine', 0.055); setTimeout(function () { beep(900, 0.14, 'sine', 0.055); }, 95); }
+  function sfxWarm() { beep(300, 0.1, 'sine', 0.035); setTimeout(function () { beep(250, 0.11, 'sine', 0.03); }, 95); }
+
+  function confetti(n) {
+    var colors = ['#3B82F6', '#F59E0B', '#EC4899', '#0EAE7F', '#8B5CF6'];
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('span');
+      s.className = 'confetti';
+      s.style.left = (8 + Math.random() * 84) + 'vw';
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random() * 0.22) + 's';
+      document.body.appendChild(s);
+      (function (node) { setTimeout(function () { node.remove(); }, 1900); })(s);
+    }
+  }
+
+  /* ── 문제 옮기기 ────────────────────── */
+  function load(i) {
+    clearTimeout(timer);
+    S.idx = i;
+    S.value = null; S.verdict = ''; S.tries = {}; S.picFlash = false;
+    render();
+  }
+  function newPractice() {
+    clearTimeout(timer);
+    S.practice = makePractice();
+    S.pid++;
+    S.value = null; S.verdict = ''; S.tries = {}; S.picFlash = false;
+    render();
+  }
+  function showPic() { return S.hint || S.picFlash; }
+  function makePractice() {
+    var prev = S.practice, p;
+    for (var t = 0; t < 60; t++) {
+      if (Math.random() < 0.5) {
+        /* 가운데 빈칸: 11~18 에서 한 자리 수를 빼면 받아내림 */
+        var a = 11 + Math.floor(Math.random() * 8);
+        var lo = a - 9, hi = 9;                 /* 뺀 수 > (a의 낱개) → 받아내림 */
+        var b = lo + Math.floor(Math.random() * (hi - lo + 1));
+        p = { k: 'mid', a: a, b: b, c: a - b };
+      } else {
+        /* 앞 빈칸: 뺀 수 + 남은 수 = 11~18 */
+        var bb = 4 + Math.floor(Math.random() * 6);   /* 4~9 */
+        var cc = 2 + Math.floor(Math.random() * 8);   /* 2~9 */
+        if (bb + cc < 11) continue;
+        p = { k: 'front', a: bb + cc, b: bb, c: cc };
+      }
+      if (!prev || p.k !== prev.k || p.a !== prev.a || p.b !== prev.b) return p;
+    }
+    return { k: 'mid', a: 14, b: 6, c: 8 };
+  }
+
+  /* ── 그림 ───────────────────────────── */
+  function candy(role) {
+    var cls = role === 'remain' ? 'r' : 'e';
+    return '<svg class="cd ' + cls + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path class="w" d="M27 36 L6 22 Q4 50 6 78 L27 64 Z"/>' +
+      '<path class="w" d="M73 36 L94 22 Q96 50 94 78 L73 64 Z"/>' +
+      '<circle class="b" cx="50" cy="50" r="25"/>' +
+      '<circle class="sh" cx="41" cy="41" r="7"/></svg>';
+  }
+  function frame(cells) {
+    var out = '<div class="frame">';
+    for (var i = 0; i < 10; i++) {
+      out += '<span class="cell">' + (cells[i] ? candy(cells[i]) : '') + '</span>';
+    }
+    return out + '</div>';
+  }
+  function bar(cells) {
+    if (cells.length <= 10) return '<div class="hrow">' + frame(cells) + '</div>';
+    return '<div class="hrow">' + frame(cells.slice(0, 10)) + frame(cells.slice(10)) + '</div>';
+  }
+  function group(n, role, label, cls) {
+    var cells = [];
+    for (var i = 0; i < n; i++) cells.push(role);
+    return '<div class="g">' + frame(cells) + '<div class="glabel ' + cls + '">' + label + '</div></div>';
+  }
+
+  function hintHTML(p, solved) {
+    if (p.k === 'front') {
+      if (!solved) {
+        return '<div class="hrow">' +
+          group(p.b, 'eaten', '먹은 ' + p.b + '개', 'eaten') +
+          group(p.c, 'remain', '남은 ' + p.c + '개', 'remain') +
+          '</div><div class="hcap">먹은 ' + p.b + '개랑 남은 ' + p.c + '개를 합치면 원래 개수!</div>';
+      }
+      var merged = [];
+      for (var i = 0; i < p.b; i++) merged.push('eaten');
+      for (var j = 0; j < p.c; j++) merged.push('remain');
+      return bar(merged) + '<div class="hcap ok">먹은 ' + p.b + '개 + 남은 ' + p.c + '개 = <b>' + p.a + '개</b></div>';
+    }
+    var cells = [];
+    for (var x = 0; x < p.b; x++) cells.push('eaten');
+    for (var y = 0; y < p.c; y++) cells.push('remain');
+    var cap = solved
+      ? '<div class="hcap ok">' + p.a + '개에서 남은 ' + p.c + '개를 빼면 <b>' + p.b + '개</b>를 먹은 거야!</div>'
+      : '<div class="hcap">' + p.a + '개에서 남은 ' + p.c + '개를 빼면 먹은 개수!</div>';
+    return bar(cells) + cap;
+  }
+
+  /* ── 말풍선 글 ──────────────────────── */
+  function storyOf(p) {
+    if (p.k === 'front') {
+      return '원래 <b>몇 개</b> 있었는데, <b>' + p.b + '개</b> 먹었더니 <b>' + p.c + '개</b>가 남았어!';
+    }
+    return '<b>' + p.a + '개</b> 중에서 <b>몇 개</b> 먹었더니 <b>' + p.c + '개</b>가 남았어!';
+  }
+
+  /* ── 그리기 ─────────────────────────── */
+  function render() {
+    var p = cur();
+    var btns = document.querySelectorAll('.set-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.mode === S.mode);
+    $('hintBtn').classList.toggle('on', S.hint);
+    $('hintBtn').setAttribute('aria-pressed', S.hint ? 'true' : 'false');
+    renderChips();
+    $('storyText').innerHTML = storyOf(p);
+    renderEq(p);
+    renderHint(p);
+    renderCoach(p);
+    renderPad(p);
+    $('okBadge').hidden = S.verdict !== 'ok';
+  }
+
+  function renderChips() {
+    var box = $('chips');
+    if (S.mode === 'practice') {
+      box.innerHTML = '<span class="chip static">🍬 연습 문제 · 계속 새 문제가 나와요</span>' +
+        '<span class="chip static" id="pcount">' + S.pSolved + '문제 풀었어요</span>';
+      return;
+    }
+    var L = list(), h = '';
+    for (var i = 0; i < L.length; i++) {
+      var on = i === S.idx ? ' on' : '';
+      var dn = S.done[S.mode + ':' + i] ? ' done' : '';
+      h += '<button class="chip' + on + dn + '" data-i="' + i + '" aria-label="' + (i + 1) + '번 문제">' + (i + 1) + '</button>';
+    }
+    box.innerHTML = h;
+  }
+
+  function renderEq(p) {
+    var filled = S.value !== null;
+    var res = filled ? calc(p, S.value) : null;
+    var boxCls = 'num box ' + (filled ? 'filled' : 'live') + (S.verdict === 'ok' ? ' ok' : '');
+    var boxTxt = filled ? S.value : '?';
+    var resCls = 'num res' + (filled ? (S.verdict === 'ok' ? ' ok' : ' warm') : '');
+    var resTxt = filled ? res : p.c;
+    var left, right;
+    if (p.k === 'front') {
+      left = '<span class="' + boxCls + '">' + boxTxt + '</span>' +
+        '<span class="op">−</span><span class="num">' + p.b + '</span>';
+    } else {
+      left = '<span class="num">' + p.a + '</span>' +
+        '<span class="op">−</span><span class="' + boxCls + '">' + boxTxt + '</span>';
+    }
+    right = '<span class="op">=</span><span class="' + resCls + '">' + resTxt + '</span>';
+    $('eqRow').innerHTML = left + right;
+
+    var need = $('needLine');
+    if (filled && S.verdict !== 'ok') {
+      need.hidden = false;
+      need.innerHTML = '문제는 <b>' + p.c + '</b>이 되어야 해';
+    } else {
+      need.hidden = true;
+      need.innerHTML = '';
+    }
+  }
+
+  function dirWord(v) { return v === 'up' ? '↑' : '↓'; }
+
+  function renderPad(p) {
+    var pad = $('pad');
+    var locked = S.verdict === 'ok';
+    var h = '';
+    if (S.mode === 'p76') {
+      pad.className = 'pad choices' + (locked ? ' locked' : '');
+      for (var i = 0; i < p.ch.length; i++) {
+        var n = p.ch[i], t = S.tries[n];
+        h += '<button class="choice' + (t ? ' tried' : '') + (locked && n === ans(p) ? ' ok' : '') + '" data-n="' + n + '">' + n +
+          (t ? '<i class="arr">' + dirWord(t) + '</i>' : '') + '</button>';
+      }
+    } else {
+      pad.className = 'pad nums' + (locked ? ' locked' : '');
+      for (var m = 1; m <= 18; m++) {
+        var tt = S.tries[m];
+        h += '<button class="nbtn' + (tt ? ' tried' : '') + (locked && m === ans(p) ? ' ok' : '') + '" data-n="' + m + '">' + m +
+          (tt ? '<i class="arr">' + dirWord(tt) + '</i>' : '') + '</button>';
+      }
+    }
+    pad.innerHTML = h;
+  }
+
+  function renderCoach(p) {
+    var c = $('coach'), e = $('coachEmoji'), t = $('coachText');
+    c.classList.remove('warm', 'ok');
+    var v = S.verdict;
+    if (!v) {
+      e.textContent = '🐣';
+      if (p.k === 'front') t.innerHTML = '□에 들어갈 수를 <b>넣어 보자</b>! 몇 번이든 괜찮아.';
+      else t.innerHTML = '□에 들어갈 수를 <b>넣어 보자</b>! 몇 번이든 괜찮아.';
+      return;
+    }
+    if (v === 'ok') {
+      c.classList.add('ok');
+      e.textContent = '🎉';
+      t.innerHTML = '<b>' + ans(p) + '</b>이 딱 맞았어! 사탕이 다 모였어 🍬';
+      return;
+    }
+    c.classList.add('warm');
+    e.textContent = '🔎';
+    var x = S.value, r = calc(p, x), d = Math.abs(r - p.c);
+    var msg;
+    if (p.k === 'front') {
+      if (r < 0) msg = x + '개에서는 ' + p.b + '개를 먹을 수가 없어. <b>더 큰 수</b>를 넣어 볼까? ↑';
+      else if (r < p.c) msg = p.c + '보다 ' + d + ' 작네! 조금 <b>더 큰 수</b>를 넣어 볼까? ↑';
+      else msg = p.c + '보다 ' + d + ' 크네! 조금 <b>더 작은 수</b>를 넣어 볼까? ↓';
+    } else {
+      if (r < 0) msg = p.a + '개보다 많이 먹을 수는 없어. 조금 <b>더 작은 수</b>를 넣어 볼까? ↓';
+      else if (r < p.c) msg = r + '개가 남았네! ' + p.c + '개가 되려면 ' + d + '개 <b>덜 빼야</b> 해 ↓';
+      else msg = r + '개가 남았네! ' + p.c + '개가 되려면 ' + d + '개 <b>더 빼야</b> 해 ↑';
+    }
+    t.innerHTML = msg;
+  }
+
+  function renderHint(p) {
+    var box = $('hintBox');
+    if (!showPic()) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = hintHTML(p, S.verdict === 'ok');
+    box.innerHTML += '<div class="hcap" style="color:#9A8676;font-weight:800;font-size:11px;margin-top:2px">점선 사탕 = 먹은 것 · 파란 사탕 = 남은 것</div>';
+  }
+
+  /* ── 넣어 보기 ──────────────────────── */
+  function place(x) {
+    var p = cur();
+    if (S.verdict === 'ok') return;
+    clearTimeout(timer);
+    S.value = x;
+    var r = calc(p, x);
+    var ok = (r === p.c);
+    var up = (p.k === 'front') ? (r < p.c) : (r > p.c);
+
+    if (ok) {
+      S.verdict = 'ok';
+      S.done[key()] = true;
+      if (S.mode === 'practice') S.pSolved++;
+      S.picFlash = true;                 /* 정답이면 사탕 그림을 완성해서 잠깐 보여 준다 */
+      sfxOk();
+      confetti(14);
+      render();
+      var allDone = (S.mode !== 'practice') && list().every(function (_, i) { return S.done[S.mode + ':' + i]; });
+      timer = setTimeout(function () {
+        if (S.mode === 'practice') { newPractice(); return; }
+        if (allDone) { celebrate(); return; }
+        advance();
+      }, allDone ? 1400 : 2100);
+    } else {
+      S.verdict = up ? 'up' : 'down';
+      S.tries[x] = S.verdict;
+      sfxWarm();
+      render();
+    }
+  }
+
+  function advance() {
+    var L = list(), n = L.length;
+    for (var t = 1; t <= n; t++) {
+      var j = (S.idx + t) % n;
+      if (!S.done[S.mode + ':' + j]) { load(j); return; }
+    }
+    celebrate();
+  }
+
+  function celebrate() {
+    var c = $('coach');
+    c.classList.remove('warm');
+    c.classList.add('ok');
+    $('coachEmoji').textContent = '🏅';
+    $('coachText').innerHTML = '이 쪽 문제를 <b>다 풀었어</b>! 정말 잘했어 🎉';
+    confetti(24);
+  }
+
+  /* ── 이벤트 ─────────────────────────── */
+  $('pad').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-n]');
+    if (!b) return;
+    sfxTap();
+    place(Number(b.dataset.n));
+  });
+
+  $('chips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-i]');
+    if (!b) return;
+    sfxTap();
+    load(Number(b.dataset.i));
+  });
+
+  var setBtns = document.querySelectorAll('.set-btn');
+  for (var si = 0; si < setBtns.length; si++) {
+    setBtns[si].addEventListener('click', function () {
+      var m = this.dataset.mode;
+      if (m === S.mode) return;
+      clearTimeout(timer);
+      S.mode = m;
+      S.value = null; S.verdict = ''; S.tries = {}; S.picFlash = false;
+      if (m === 'practice') {
+        if (!S.practice) { S.practice = makePractice(); S.pid = 1; }
+      } else {
+        S.idx = 0;
+        /* 아직 안 푼 첫 문제부터 */
+        var L = list();
+        for (var i = 0; i < L.length; i++) { if (!S.done[m + ':' + i]) { S.idx = i; break; } }
+      }
+      sfxTap();
+      render();
+    });
+  }
+
+  $('hintBtn').addEventListener('click', function () {
+    S.hint = !S.hint;
+    sfxTap();
+    render();
+  });
+
+  $('resetBtn').addEventListener('click', function () {
+    clearTimeout(timer);
+    S.value = null; S.verdict = ''; S.tries = {}; S.picFlash = false;
+    sfxTap();
+    render();
+  });
+
+  $('soundBtn').addEventListener('click', function () {
+    S.sound = !S.sound;
+    try { localStorage.setItem('bm.sound', S.sound ? '1' : '0'); } catch (e) {}
+    this.textContent = S.sound ? '🔊' : '🔇';
+    this.classList.toggle('off', !S.sound);
+    if (S.sound) sfxTap();
+  });
+
+  /* ── 시작 ───────────────────────────── */
+  if (!S.sound) { $('soundBtn').textContent = '🔇'; $('soundBtn').classList.add('off'); }
+  S.practice = makePractice();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
