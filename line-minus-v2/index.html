@@ -109,6 +109,7 @@
   #stage { display: block; width: 100%; height: auto; }
   #stage text { font-family: inherit; }
   .arch { fill: none; stroke: #A8B3C7; stroke-width: 2.4; stroke-dasharray: 7 6; stroke-linecap: round; }
+  .hop { fill: none; stroke-width: 2.8; stroke-linecap: round; }
   .arch-hot { stroke: var(--red); stroke-width: 2.8; stroke-dasharray: none; }
   .arch-num { font-size: 22px; font-weight: 900; fill: #1B2340; text-anchor: middle; }
   .arch-b { font-size: 21px; font-weight: 900; fill: var(--red); text-anchor: middle; }
@@ -479,10 +480,10 @@
         var xa = X(hp.f), xb = X(hp.t);
         var d = 'M' + xa.toFixed(1) + ' ' + AXIS + ' Q ' + ((xa + xb) / 2).toFixed(1) + ' ' +
                 (AXIS + HOP_CTRL) + ' ' + xb.toFixed(1) + ' ' + AXIS;
-        var cls = 'arch';
+        var cls = 'hop';
         if (!fadeHops && S.fx === hp.k) cls += ' hopdraw';
         if (fadeHops) cls += ' hopout';
-        g.push('<path class="' + cls + '" d="' + d + '" stroke="' + hp.col + '" stroke-dasharray="none"/>');
+        g.push('<path class="' + cls + '" d="' + d + '" style="stroke:' + hp.col + '"/>');
         g.push('<text class="hop-n' + (fadeHops ? ' hopout' : '') + '" x="' + ((xa + xb) / 2).toFixed(1) +
           '" y="' + (AXIS + 62) + '" fill="' + hp.col + '">−' + hp.n + '</text>');
       });
@@ -518,7 +519,8 @@
 
     var svg = $('stage');
     if (!svg) return;
-    svg.setAttribute('viewBox', '0 0 400 ' + H_BOX);
+    var HB = (ph === 'p1' && !S.answered) ? 118 : H_BOX;
+    svg.setAttribute('viewBox', '0 0 400 ' + HB);
     svg.setAttribute('aria-label', '수 막대와 수직선, ' + a + ' 빼기 ' + S.b);
     svg.innerHTML = g.join('');
   }
