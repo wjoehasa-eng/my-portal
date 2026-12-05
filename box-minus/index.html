@@ -169,6 +169,7 @@
   .pad { display: grid; gap: 7px; }
   .pad.choices { grid-template-columns: 1fr; }
   .choice {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     position: relative; height: 72px; border-radius: 18px; border: 2px solid #F0DCC9; background: #fff;
     font-family: inherit; font-size: 31px; font-weight: 900; color: var(--ink);
     box-shadow: 0 4px 0 #F0DCC9; cursor: pointer; touch-action: manipulation;
@@ -176,13 +177,14 @@
   .choice:active { transform: translateY(3px); box-shadow: 0 1px 0 #F0DCC9; }
   .pad.nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .nbtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     position: relative; height: 44px; border-radius: 13px; border: 2px solid #F0DCC9; background: #fff;
     font-family: inherit; font-size: 21px; font-weight: 900; color: var(--ink);
     box-shadow: 0 3px 0 #F0DCC9; cursor: pointer; touch-action: manipulation; padding: 0;
   }
   .nbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F0DCC9; }
   .choice.tried, .nbtn.tried { background: #FFF6EC; border-color: #FBD3AC; color: #B45309; box-shadow: 0 3px 0 #FBD3AC; }
-  .arr { position: absolute; top: 5px; right: 8px; font-size: 11px; font-style: normal; font-weight: 900; color: var(--orangeD); line-height: 1; opacity: 0.85; }
+  .arr { font-style: normal; font-size: 0.58em; font-weight: 900; color: var(--orangeD); line-height: 1; opacity: 0.9; }
   .pad.locked { pointer-events: none; }
   .pad.locked .choice, .pad.locked .nbtn { opacity: 0.55; }
   .pad.locked .choice.ok, .pad.locked .nbtn.ok { opacity: 1; border-color: var(--ok); background: var(--okL); color: #07785A; box-shadow: 0 3px 0 #A9EFD8; }
