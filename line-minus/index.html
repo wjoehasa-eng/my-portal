@@ -107,6 +107,28 @@
   }
   .svgwrap { width: 100%; }
   #stage { display: block; width: 100%; height: auto; }
+
+  /* ── 목표 식 (카드 맨 위 고정) ───────── */
+  .goalbar {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(180deg, #F4F8FF, #EAF2FF);
+    border: 2px solid #D3E3FF; border-radius: 14px;
+    padding: 3px 10px; margin: 0 0 5px;
+  }
+  .goal-tag {
+    flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: -0.3px;
+    color: #fff; background: var(--tenD); border-radius: 999px; padding: 3px 8px 4px;
+    box-shadow: 0 2px 6px rgba(47,107,246,0.22);
+  }
+  .goal-eq {
+    font-size: clamp(20px, 6vw, 25px); font-weight: 900; letter-spacing: -0.8px;
+    line-height: 1.15; color: var(--ink); white-space: nowrap;
+  }
+  .goal-eq .gop { color: #93A0B8; padding: 0 4px; font-size: 0.86em; }
+  .goal-eq .gans { color: var(--tenD); }
+  .goal-eq .gans.on { color: var(--ok); }
+  .goalbar.done { border-color: #A9EFD8; background: linear-gradient(180deg, #F2FDF9, #E3FAF2); }
+  .goalbar.done .goal-tag { background: var(--ok); box-shadow: 0 2px 6px rgba(14,174,127,0.22); }
   #stage text { font-family: inherit; }
   .arch { fill: none; stroke: #A8B3C7; stroke-width: 2.4; stroke-dasharray: 7 6; stroke-linecap: round; }
   .hop { fill: none; stroke-width: 2.8; stroke-linecap: round; }
@@ -140,7 +162,7 @@
   /* ── 식 ─────────────────────────────── */
   .eq {
     display: flex; align-items: center; justify-content: center; gap: 9px;
-    padding: 2px 0 0; font-weight: 900; min-height: 76px;
+    padding: 2px 0 0; font-weight: 900; min-height: 64px;
   }
   .eq .num { font-size: clamp(28px, 8.6vw, 37px); letter-spacing: -1px; }
   .eq .num.goal { color: var(--tenD); }
@@ -228,14 +250,18 @@
     .hopdraw { stroke-dashoffset: 0; }
   }
   @media (max-height: 800px) {
-    .eq { min-height: 68px; }
+    .eq { min-height: 58px; }
+    .goalbar { padding: 2px 9px; margin-bottom: 4px; }
     .pad-btn { height: 46px; font-size: 23px; }
     .coach { min-height: 54px; padding: 9px 11px; }
     .step { padding: 5px 2px; }
   }
   @media (max-height: 700px) {
-    .card { padding: 6px 8px 2px; }
-    .eq { min-height: 60px; }
+    .card { padding: 5px 8px 2px; }
+    .eq { min-height: 52px; }
+    .goalbar { margin-bottom: 3px; }
+    .goal-eq { font-size: 19px; }
+    .goal-tag { font-size: 10.5px; padding: 2px 7px 3px; }
     .pad-btn { height: 42px; font-size: 21px; }
   }
 </style>
@@ -268,6 +294,7 @@
   </div>
 
   <div class="card" id="stageCard">
+    <div class="goalbar" id="goalBar"><span class="goal-tag">할 문제</span><span class="goal-eq">13<span class="gop">−</span>6<span class="gop">=</span><span class="gans">?</span></span></div>
     <div class="svgwrap" id="svgWrap">
       <svg id="stage" viewBox="0 0 400 156" role="img" aria-label="수 막대와 수직선"></svg>
     </div>
@@ -592,11 +619,28 @@
       return;
     }
     if (!$('stage')) {
-      card.innerHTML = '<div class="svgwrap" id="svgWrap"><svg id="stage" viewBox="0 0 400 156" role="img" aria-label="수 막대와 수직선"></svg></div>' +
+      card.innerHTML = '<div class="goalbar" id="goalBar"></div>' +
+        '<div class="svgwrap" id="svgWrap"><svg id="stage" viewBox="0 0 400 156" role="img" aria-label="수 막대와 수직선"></svg></div>' +
         '<div class="eq" id="eqRow"></div>';
     }
+    renderGoal();
     draw();
     renderEq();
+  }
+
+  /* 목표 식: "지금 무엇을 풀고 있는지"를 맨 위에 계속 띄워 둔다.
+   * ①~② 단계에서도 13 − 6 = ? 가 보이므로 아이가 목표를 먼저 보고 시작합니다.
+   * ③ 책 그림에서 답이 나오면 13 − 6 = 7 로 완성됩니다. */
+  function renderGoal() {
+    var bar = $('goalBar');
+    if (!bar) return;
+    var done = (S.phase === 'p4' && S.filled) || (S.phase === 'p5' && S.answered);
+    bar.setAttribute('aria-label', '할 문제 ' + S.a + ' 빼기 ' + S.b + (done ? ' 는 ' + ans() : ''));
+    bar.classList.toggle('done', done);
+    bar.innerHTML = '<span class="goal-tag">할 문제</span>' +
+      '<span class="goal-eq">' + S.a + '<span class="gop">−</span>' + S.b +
+      '<span class="gop">=</span><span class="gans' + (done ? ' on' : '') + '">' +
+      (done ? ans() : '?') + '</span></span>';
   }
 
   function blankHtml(val, live, ok) {
@@ -785,6 +829,7 @@
       S.filled = true;
       var el = document.getElementById('bookAns');
       if (el) { el.textContent = String(ans()); el.setAttribute('class', 'arch-ans pop'); }
+      renderGoal();
       renderEq();
       renderCoach();
     }, 1500);
