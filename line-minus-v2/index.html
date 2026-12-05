@@ -157,7 +157,7 @@
 
   /* 6 가르기 */
   .split { display: grid; place-items: center; width: 100%; }
-  .split svg { width: 132px; height: auto; display: block; }
+  .split svg { width: 156px; height: auto; display: block; }
   .sp-top { font-size: 27px; font-weight: 900; fill: var(--ink); text-anchor: middle; }
   .sp-bot { font-size: 25px; font-weight: 900; fill: var(--ink); text-anchor: middle; }
   .sp-bot.one { fill: var(--one); }
@@ -330,6 +330,11 @@
   try { soundOn = localStorage.getItem('lm.sound') !== '0'; } catch (e) {}
 
   var $ = function (id) { return document.getElementById(id); };
+  /* 숫자 뒤 조사: 2·4·5·9(이·사·오·구)는 받침이 없어 '를/와', 나머지는 '을/과' */
+  var VOWEL_NUM = { 2: 1, 4: 1, 5: 1, 9: 1 };
+  var eul = function (n) { return VOWEL_NUM[n % 10] ? '를' : '을'; };
+  var gwa = function (n) { return VOWEL_NUM[n % 10] ? '와' : '과'; };
+
   var ones = function () { return S.a - 10; };            /* 낱개 칸 수 */
   var need2 = function () { return S.b - ones(); };       /* 10에서 더 뺄 칸 수 */
   var ans = function () { return S.a - S.b; };            /* 남는 칸 수 */
@@ -612,14 +617,14 @@
         '<span class="op">=</span>' +
         '<span class="num goal">10</span>';
     } else if (S.phase === 'p2') {
-      html = '<div class="split"><svg viewBox="0 0 140 76" role="img" aria-label="' + b + ' 가르기">' +
-        '<text class="sp-top" x="70" y="28">' + b + '</text>' +
-        '<path class="sp-line" d="M70 36 L46 52"/>' +
-        '<path class="sp-line" d="M70 36 L94 52"/>' +
-        '<text class="sp-bot one" x="46" y="72">' + O + '</text>' +
+      html = '<div class="split"><svg viewBox="0 0 160 78" role="img" aria-label="' + b + ' 가르기">' +
+        '<text class="sp-top" x="80" y="30">' + b + '</text>' +
+        '<path class="sp-line" d="M80 38 L50 54"/>' +
+        '<path class="sp-line" d="M80 38 L110 54"/>' +
+        '<text class="sp-bot one" x="50" y="75">' + O + '</text>' +
         (S.answered
-          ? '<text class="sp-bot ok" x="94" y="72">' + N + '</text>'
-          : '<text class="sp-bot q" x="94" y="72">?</text>') +
+          ? '<text class="sp-bot ok" x="110" y="75">' + N + '</text>'
+          : '<text class="sp-bot q" x="110" y="75">?</text>') +
         '</svg></div>';
     } else if (S.phase === 'p3') {
       html = '<span class="num goal">10</span>' +
@@ -662,8 +667,8 @@
       else html = '오른쪽 <b>주황 칸</b>이 몇 칸인지 봐. 그만큼 빼면 딱 10이야.';
     } else if (S.phase === 'p2') {
       emoji = '②'; cls = 'warm';
-      if (S.wrong === 0) html = '총 <b>' + b + '</b>을 빼야 해. <b>' + O + '</b>을 뺐으니 몇 칸을 더 뺄까?';
-      else html = '<b>' + b + '</b>을 <b>' + O + '</b>과 몇으로 가를까? ' + O + ' + ? = ' + b;
+      if (S.wrong === 0) html = '총 <b>' + b + '</b>' + eul(b) + ' 빼야 해. <b>' + O + '</b>' + eul(O) + ' 뺐으니 몇 칸을 더 뺄까?';
+      else html = '<b>' + b + '</b>' + eul(b) + ' <b>' + O + '</b>' + gwa(O) + ' 몇으로 가를까? ' + O + ' + ? = ' + b;
     } else if (S.phase === 'p3') {
       emoji = '②'; cls = 'warm';
       if (S.wrong === 0) html = '<b>10</b>에서 <b>' + N + '</b>을 빼면 몇 칸이 남을까?';
@@ -673,7 +678,7 @@
       emoji = '📖';
       cls = S.merge === 2 ? 'ok' : '';
       html = S.merge === 2
-        ? '<b>' + O + '칸 + ' + N + '칸 = ' + b + '칸</b>! 두 번 뛴 것이 <b>' + b + '</b>을 한 번에 뺀 것과 같아.'
+        ? '<b>' + O + '칸 + ' + N + '칸 = ' + b + '칸</b>! 두 번 뛴 것이 <b>' + b + '</b>' + eul(b) + ' 한 번에 뺀 것과 같아.'
         : '이제 책처럼 그려 볼까?';
     } else {
       emoji = '🏆';
@@ -729,7 +734,7 @@
     confetti(S.phase === 'p5' ? 22 : 9);
     if (S.phase === 'p1') { S.r1 = true; S.fx = 'hop1'; }
     else if (S.phase === 'p2') { S.r2 = true; S.fx = 'hop2'; }
-    else if (S.phase === 'p5') { if (S.mode === 'book') S.solved[S.idx] = true; }
+    else if (S.phase === 'p5') { S.hint = false; if (S.mode === 'book') S.solved[S.idx] = true; }
     render();
     later(function () { S.fx = ''; }, 900);
     if (S.phase === 'p1' || S.phase === 'p2') later(advance, 2100);
@@ -783,7 +788,7 @@
       renderEq();
       renderCoach();
     }, 1500);
-    later(advance, 5200);
+    later(advance, 6200);
   }
 
   function goNext() {
