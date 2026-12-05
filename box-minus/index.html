@@ -44,7 +44,7 @@
     -webkit-user-select: none;
     user-select: none;
   }
-  .app { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .app { width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; min-height: calc(100dvh - 24px); }
 
   /* ── 상단 ───────────────────────────── */
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 1px 2px 0; }
@@ -165,7 +165,7 @@
   .coach .arrow { font-size: 17px; font-weight: 900; color: var(--orangeD); }
 
   /* ── 입력 ───────────────────────────── */
-  .pad { display: grid; gap: 7px; }
+  .pad { display: grid; gap: 7px; margin-top: auto; }
   .pad.choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .choice {
     position: relative; height: 66px; border-radius: 18px; border: 2px solid #F0DCC9; background: #fff;
@@ -191,6 +191,16 @@
 
   @media (prefers-reduced-motion: reduce) {
     .eq .box.live, .confetti, .okbadge, .eq .box.filled.ok, .hintbox { animation: none !important; }
+  }
+  /* 세로가 긴 폰에서는 버튼을 더 크게 (아이 손가락) */
+  @media (min-height: 780px) {
+    .eq .num { font-size: clamp(32px, 9.6vw, 44px); }
+    .eq .box { min-width: 66px; height: 58px; }
+    .eq { min-height: 68px; }
+    .choice { height: 76px; font-size: 34px; }
+    .nbtn { height: 52px; font-size: 23px; }
+    .coach { min-height: 58px; }
+    .story .txt { font-size: 14.5px; }
   }
   @media (max-width: 380px) {
     .brand { font-size: 15.5px; }
@@ -473,7 +483,7 @@
   function renderChips() {
     var box = $('chips');
     if (S.mode === 'practice') {
-      box.innerHTML = '<span class="chip static">🍬 연습 문제 · 계속 새 문제가 나와요</span>' +
+      box.innerHTML = '<span class="chip static">🍬 연습 문제</span>' +
         '<span class="chip static" id="pcount">' + S.pSolved + '문제 풀었어요</span>';
       return;
     }
