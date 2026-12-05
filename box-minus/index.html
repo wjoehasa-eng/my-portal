@@ -76,7 +76,7 @@
   .set-btn.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(90,60,40,0.10); }
 
   /* ── 문제 고르기 ────────────────────── */
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 1px 1px 2px; scrollbar-width: none; min-height: 34px; align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 1px 1px 2px; min-height: 34px; align-items: center; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     flex: 0 0 auto; min-width: 34px; height: 30px; padding: 0 8px;
@@ -96,7 +96,7 @@
   }
   .story { display: flex; align-items: flex-start; gap: 7px; padding: 1px 1px 3px; }
   .story .ico { font-size: 17px; line-height: 1.25; flex: 0 0 auto; }
-  .story .txt { font-size: 14px; font-weight: 800; line-height: 1.34; color: #5C5166; letter-spacing: -0.3px; }
+  .story .txt { font-size: 14px; font-weight: 800; line-height: 1.36; color: #5C5166; letter-spacing: -0.3px; word-break: keep-all; }
   .story .txt b { color: var(--blueD); }
 
   .eq {
@@ -141,7 +141,7 @@
   .glabel.eaten { color: var(--orangeD); }
   .glabel.remain { color: #1F4FD0; }
   .g { flex: 0 0 auto; }
-  .hcap { text-align: center; font-size: 13px; font-weight: 900; color: #5C5166; margin-top: 8px; letter-spacing: -0.3px; }
+  .hcap { text-align: center; font-size: 13px; font-weight: 900; color: #5C5166; margin-top: 8px; letter-spacing: -0.3px; word-break: keep-all; }
   .hcap.ok { color: #07785A; }
   .hcap b { color: var(--ok); font-size: 14px; }
   .cd .b { fill: var(--blue); }
@@ -158,7 +158,7 @@
     box-shadow: 0 6px 18px rgba(120,80,50,0.05); min-height: 54px;
   }
   .coach .emoji { font-size: 20px; flex: 0 0 auto; line-height: 1.1; }
-  .coach .txt { font-size: 14px; font-weight: 800; line-height: 1.36; letter-spacing: -0.3px; }
+  .coach .txt { font-size: 14px; font-weight: 800; line-height: 1.38; letter-spacing: -0.3px; word-break: keep-all; }
   .coach.warm { background: #FFF8EF; border-color: #FBD9BE; }
   .coach.warm .txt b { color: var(--orangeD); }
   .coach.ok { background: var(--okL); border-color: #A9EFD8; }
@@ -182,7 +182,7 @@
   }
   .nbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F0DCC9; }
   .choice.tried, .nbtn.tried { background: #FFF6EC; border-color: #FBD3AC; color: #B45309; box-shadow: 0 3px 0 #FBD3AC; }
-  .arr { position: absolute; left: 7px; bottom: 4px; font-size: 10px; font-style: normal; font-weight: 900; color: var(--orangeD); line-height: 1; opacity: 0.85; }
+  .arr { position: absolute; top: 5px; right: 8px; font-size: 11px; font-style: normal; font-weight: 900; color: var(--orangeD); line-height: 1; opacity: 0.85; }
   .pad.locked { pointer-events: none; }
   .pad.locked .choice, .pad.locked .nbtn { opacity: 0.55; }
   .pad.locked .choice.ok, .pad.locked .nbtn.ok { opacity: 1; border-color: var(--ok); background: var(--okL); color: #07785A; box-shadow: 0 3px 0 #A9EFD8; }
@@ -520,7 +520,7 @@
     var need = $('needLine');
     if (filled && S.verdict !== 'ok') {
       need.hidden = false;
-      need.innerHTML = '문제는 <b>' + p.c + '</b>이 되어야 해';
+      need.innerHTML = '문제는 <b>' + p.c + '</b>' + iga(p.c) + ' 되어야 해';
     } else {
       need.hidden = true;
       need.innerHTML = '';
