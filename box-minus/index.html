@@ -133,15 +133,15 @@
   /* ── 그림 힌트 ──────────────────────── */
   .hintbox { border-top: 2px dashed #F6E7D9; margin-top: 5px; padding-top: 8px; animation: fadeIn .22s ease both; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .hrow { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
-  .frame { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: 132px; flex: 0 0 auto; }
-  .cell { aspect-ratio: 1 / 1; display: grid; place-items: center; }
+  .hrow { display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 3.4vw, 18px); }
+  .frame { display: grid; grid-template-columns: repeat(5, auto); gap: clamp(3px, 1vw, 5px); justify-content: center; flex: 0 0 auto; }
+  .cell { width: clamp(21px, 6.3vw, 31px); aspect-ratio: 1 / 1; display: grid; place-items: center; }
   .cell svg { width: 100%; height: 100%; display: block; }
-  .glabel { text-align: center; font-size: 11.5px; font-weight: 900; color: #8A8090; margin-top: 3px; letter-spacing: -0.3px; }
+  .glabel { text-align: center; font-size: 12px; font-weight: 900; color: #8A8090; margin-top: 5px; letter-spacing: -0.3px; }
   .glabel.eaten { color: var(--orangeD); }
   .glabel.remain { color: #1F4FD0; }
   .g { flex: 0 0 auto; }
-  .hcap { text-align: center; font-size: 12.5px; font-weight: 900; color: #5C5166; margin-top: 6px; letter-spacing: -0.3px; }
+  .hcap { text-align: center; font-size: 13px; font-weight: 900; color: #5C5166; margin-top: 8px; letter-spacing: -0.3px; }
   .hcap.ok { color: #07785A; }
   .hcap b { color: var(--ok); font-size: 14px; }
   .cd .b { fill: var(--blue); }
@@ -418,21 +418,23 @@
       '<circle class="b" cx="50" cy="50" r="25"/>' +
       '<circle class="sh" cx="41" cy="41" r="7"/></svg>';
   }
-  function frame(cells) {
-    var out = '<div class="frame">';
-    for (var i = 0; i < 10; i++) {
+  function frame(cells, pad) {
+    var cols = Math.min(5, Math.max(1, cells.length));
+    var total = pad ? 10 : cells.length;
+    var out = '<div class="frame" style="grid-template-columns:repeat(' + cols + ',auto)">';
+    for (var i = 0; i < total; i++) {
       out += '<span class="cell">' + (cells[i] ? candy(cells[i]) : '') + '</span>';
     }
     return out + '</div>';
   }
   function bar(cells) {
-    if (cells.length <= 10) return '<div class="hrow">' + frame(cells) + '</div>';
-    return '<div class="hrow">' + frame(cells.slice(0, 10)) + frame(cells.slice(10)) + '</div>';
+    if (cells.length <= 10) return '<div class="hrow">' + frame(cells, true) + '</div>';
+    return '<div class="hrow">' + frame(cells.slice(0, 10), true) + frame(cells.slice(10), false) + '</div>';
   }
   function group(n, role, label, cls) {
     var cells = [];
     for (var i = 0; i < n; i++) cells.push(role);
-    return '<div class="g">' + frame(cells) + '<div class="glabel ' + cls + '">' + label + '</div></div>';
+    return '<div class="g">' + frame(cells, true) + '<div class="glabel ' + cls + '">' + label + '</div></div>';
   }
 
   function hintHTML(p, solved) {
@@ -586,7 +588,7 @@
     if (!showPic()) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     box.innerHTML = hintHTML(p, S.verdict === 'ok');
-    box.innerHTML += '<div class="hcap" style="color:#9A8676;font-weight:800;font-size:11px;margin-top:2px">점선 사탕 = 먹은 것 · 파란 사탕 = 남은 것</div>';
+    box.innerHTML += '<div class="hcap" style="color:#9A8676;font-weight:800;font-size:11.5px;margin-top:3px">점선 사탕 = 먹은 것 · 파란 사탕 = 남은 것</div>';
   }
 
   /* ── 넣어 보기 ──────────────────────── */
