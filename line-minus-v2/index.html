@@ -302,9 +302,9 @@
   var NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   /* 그림 좌표 (viewBox 400×156) */
-  var X0 = 22, X1 = 378, BAR_Y = 26, BAR_H = 48, AXIS = 78, H_BOX = 156;
+  var X0 = 22, X1 = 378, BAR_Y = 22, BAR_H = 44, AXIS = 86, H_BOX = 158;
   var HOP_CTRL = 84;     /* 점프 아치 깊이 */
-  var BOOK_CTRL = 124;   /* 책 아치 깊이 */
+  var BOOK_CTRL = 108;   /* 책 아치 깊이 */
 
   var S = {
     mode: 'book',
@@ -434,7 +434,7 @@
 
     /* 10 묶음 브래킷 */
     function bracket(xa, xb, label, color, cls) {
-      var y = 15;
+      var y = 13;
       return '<g class="' + (cls || '') + '">' +
         '<path d="M' + xa.toFixed(1) + ' ' + (y + 5) + ' L' + xa.toFixed(1) + ' ' + y +
         ' L' + xb.toFixed(1) + ' ' + y + ' L' + xb.toFixed(1) + ' ' + (y + 5) +
@@ -467,8 +467,8 @@
     var nums = bookFig ? [0, a] : [0, 10, a];
     nums.forEach(function (n) {
       var x = X(n);
-      g.push('<line class="tick" x1="' + x.toFixed(1) + '" y1="' + (AXIS - 5) + '" x2="' + x.toFixed(1) + '" y2="' + (AXIS + 5) + '"/>');
-      g.push('<text class="tlab' + (n === 10 ? ' t10' : '') + '" x="' + x.toFixed(1) + '" y="' + (AXIS + 18) + '">' + n + '</text>');
+      g.push('<line class="tick" x1="' + x.toFixed(1) + '" y1="' + (AXIS - 4) + '" x2="' + x.toFixed(1) + '" y2="' + (AXIS + 5) + '"/>');
+      g.push('<text class="tlab' + (n === 10 ? ' t10' : '') + '" x="' + x.toFixed(1) + '" y="' + (AXIS - 7) + '">' + n + '</text>');
     });
 
     /* 2단 점프: 13→10 (주황 낱개), 10→남는 수 (파랑 10칸) */
@@ -494,19 +494,19 @@
 
     /* 책 그림: 위 13 · 아래 오른쪽 6 · 아래 왼쪽 □ */
     if (bookFig) {
-      g.push('<path class="arch fadein" d="M' + X0 + ' ' + AXIS + ' Q ' + mid + ' ' + (AXIS - 108) + ' ' + X1 + ' ' + AXIS + '"/>');
-      g.push('<text class="arch-num fadein" x="' + mid + '" y="' + (AXIS - 16) + '">' + a + '</text>');
+      g.push('<path class="arch fadein" d="M' + X0 + ' ' + AXIS + ' Q ' + mid + ' ' + (AXIS - 104) + ' ' + X1 + ' ' + AXIS + '"/>');
+      g.push('<text class="arch-num fadein" x="' + mid + '" y="' + (AXIS - 20) + '">' + a + '</text>');
 
       var xm = (X0 + X(A)) / 2;
       g.push('<path class="arch fadein" d="M' + X0 + ' ' + AXIS + ' Q ' + xm.toFixed(1) + ' ' + (AXIS + BOOK_CTRL) + ' ' + X(A).toFixed(1) + ' ' + AXIS + '"/>');
       g.push(bookFilled
-        ? '<text id="bookAns" class="arch-ans pop" x="' + xm.toFixed(1) + '" y="' + (AXIS + 52) + '">' + A + '</text>'
-        : '<text id="bookAns" class="arch-q fadein" x="' + xm.toFixed(1) + '" y="' + (AXIS + 52) + '">□</text>');
+        ? '<text id="bookAns" class="arch-ans pop" x="' + xm.toFixed(1) + '" y="' + (AXIS + 42) + '">' + A + '</text>'
+        : '<text id="bookAns" class="arch-q fadein" x="' + xm.toFixed(1) + '" y="' + (AXIS + 42) + '">□</text>');
 
       var xr = (X(A) + X1) / 2;
       var drawCls = (S.fx === 'merge') ? ' hopdraw' : ' fadein';
       g.push('<path class="arch arch-hot' + drawCls + '" d="M' + X(A).toFixed(1) + ' ' + AXIS + ' Q ' + xr.toFixed(1) + ' ' + (AXIS + BOOK_CTRL) + ' ' + X1 + ' ' + AXIS + '"/>');
-      g.push('<text class="arch-b fadein" x="' + xr.toFixed(1) + '" y="' + (AXIS + 52) + '">' + S.b + '</text>');
+      g.push('<text class="arch-b fadein" x="' + xr.toFixed(1) + '" y="' + (AXIS + 42) + '">' + S.b + '</text>');
     }
 
     /* ② 답을 낸 자리: 여기서 잘렸어 */
@@ -519,7 +519,7 @@
 
     var svg = $('stage');
     if (!svg) return;
-    var HB = (ph === 'p1' && !S.answered) ? 118 : H_BOX;
+    var HB = (ph === 'p1' && !S.answered) ? 110 : H_BOX;
     svg.setAttribute('viewBox', '0 0 400 ' + HB);
     svg.setAttribute('aria-label', '수 막대와 수직선, ' + a + ' 빼기 ' + S.b);
     svg.innerHTML = g.join('');
