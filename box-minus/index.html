@@ -181,7 +181,7 @@
   }
   .nbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #F0DCC9; }
   .choice.tried, .nbtn.tried { background: #FFF6EC; border-color: #FBD3AC; color: #B45309; box-shadow: 0 3px 0 #FBD3AC; }
-  .arr { position: absolute; top: 2px; right: 6px; font-size: 9.5px; font-style: normal; font-weight: 900; color: var(--orangeD); line-height: 1; }
+  .arr { position: absolute; left: 7px; bottom: 4px; font-size: 10px; font-style: normal; font-weight: 900; color: var(--orangeD); line-height: 1; opacity: 0.85; }
   .pad.locked { pointer-events: none; }
   .pad.locked .choice, .pad.locked .nbtn { opacity: 0.55; }
   .pad.locked .choice.ok, .pad.locked .nbtn.ok { opacity: 1; border-color: var(--ok); background: var(--okL); color: #07785A; box-shadow: 0 3px 0 #A9EFD8; }
@@ -318,6 +318,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var timer = null;
   var VOWEL = { 2: 1, 4: 1, 5: 1, 9: 1 };            /* 받침 없는 수(2·4·5·9) */
+  function iga(n) { return VOWEL[n % 10] ? '가' : '이'; }
 
   function cur() {
     if (S.mode === 'practice') return S.practice;
@@ -550,7 +551,7 @@
     if (v === 'ok') {
       c.classList.add('ok');
       e.textContent = '🎉';
-      t.innerHTML = '<b>' + ans(p) + '</b>이 딱 맞았어! 사탕이 다 모였어 🍬';
+      t.innerHTML = '<b>' + ans(p) + '</b>' + iga(ans(p)) + ' 딱 맞았어! 사탕이 다 모였어 🍬';
       return;
     }
     c.classList.add('warm');
@@ -600,7 +601,7 @@
         if (S.mode === 'practice') { newPractice(); return; }
         if (allDone) { celebrate(); return; }
         advance();
-      }, allDone ? 1400 : 2100);
+      }, allDone ? 1700 : 2600);
     } else {
       S.verdict = up ? 'up' : 'down';
       S.tries[x] = S.verdict;
