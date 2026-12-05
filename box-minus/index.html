@@ -124,10 +124,10 @@
   .needline b { font-size: 14px; }
 
   .okbadge {
-    position: absolute; top: -11px; right: 10px;
+    flex: 0 0 auto; margin-left: auto; align-self: center;
     background: var(--ok); color: #fff; font-size: 12.5px; font-weight: 900;
     border-radius: 999px; padding: 4px 11px 5px; box-shadow: 0 4px 10px rgba(14,174,127,0.28);
-    animation: pop .42s ease;
+    animation: pop .42s ease; white-space: nowrap;
   }
 
   /* ── 그림 힌트 ──────────────────────── */
@@ -254,11 +254,10 @@
   <div class="chips" id="chips"></div>
 
   <div class="card" id="card">
-    <div class="story"><span class="ico">🍬</span><span class="txt" id="storyText"></span></div>
+    <div class="story"><span class="ico">🍬</span><span class="txt" id="storyText"></span><span class="okbadge" id="okBadge" hidden>✓ 정답</span></div>
     <div class="eq" id="eqRow"></div>
     <div class="needline" id="needLine" hidden></div>
     <div class="hintbox" id="hintBox" hidden></div>
-    <span class="okbadge" id="okBadge" hidden>✓ 정답</span>
   </div>
 
   <div class="coach" id="coach">
