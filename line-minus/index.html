@@ -110,18 +110,18 @@
 
   /* ── 목표 식 (카드 맨 위 고정) ───────── */
   .goalbar {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
     background: linear-gradient(180deg, #F4F8FF, #EAF2FF);
     border: 2px solid #D3E3FF; border-radius: 14px;
-    padding: 3px 10px; margin: 0 0 5px;
+    padding: 4px 10px; margin: 0 0 5px;
   }
   .goal-tag {
-    flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: -0.3px;
-    color: #fff; background: var(--tenD); border-radius: 999px; padding: 3px 8px 4px;
+    flex: 0 0 auto; font-size: 14px; font-weight: 900; letter-spacing: -0.4px;
+    color: #fff; background: var(--tenD); border-radius: 999px; padding: 4px 11px 5px;
     box-shadow: 0 2px 6px rgba(47,107,246,0.22);
   }
   .goal-eq {
-    font-size: clamp(20px, 6vw, 25px); font-weight: 900; letter-spacing: -0.8px;
+    font-size: clamp(24px, 7vw, 31px); font-weight: 900; letter-spacing: -1px;
     line-height: 1.15; color: var(--ink); white-space: nowrap;
   }
   .goal-eq .gop { color: #93A0B8; padding: 0 4px; font-size: 0.86em; }
@@ -251,7 +251,7 @@
   }
   @media (max-height: 800px) {
     .eq { min-height: 58px; }
-    .goalbar { padding: 2px 9px; margin-bottom: 4px; }
+    .goalbar { padding: 3px 9px; margin-bottom: 4px; }
     .pad-btn { height: 46px; font-size: 23px; }
     .coach { min-height: 54px; padding: 9px 11px; }
     .step { padding: 5px 2px; }
@@ -260,8 +260,8 @@
     .card { padding: 5px 8px 2px; }
     .eq { min-height: 52px; }
     .goalbar { margin-bottom: 3px; }
-    .goal-eq { font-size: 19px; }
-    .goal-tag { font-size: 10.5px; padding: 2px 7px 3px; }
+    .goal-eq { font-size: 23px; }
+    .goal-tag { font-size: 12px; padding: 3px 9px 4px; }
     .pad-btn { height: 42px; font-size: 21px; }
   }
 </style>
@@ -294,7 +294,7 @@
   </div>
 
   <div class="card" id="stageCard">
-    <div class="goalbar" id="goalBar"><span class="goal-tag">할 문제</span><span class="goal-eq">13<span class="gop">−</span>6<span class="gop">=</span><span class="gans">?</span></span></div>
+    <div class="goalbar" id="goalBar"><span class="goal-tag">문제</span><span class="goal-eq">13<span class="gop">−</span>6<span class="gop">=</span><span class="gans">?</span></span></div>
     <div class="svgwrap" id="svgWrap">
       <svg id="stage" viewBox="0 0 400 156" role="img" aria-label="수 막대와 수직선"></svg>
     </div>
@@ -635,9 +635,9 @@
     var bar = $('goalBar');
     if (!bar) return;
     var done = (S.phase === 'p4' && S.filled) || (S.phase === 'p5' && S.answered);
-    bar.setAttribute('aria-label', '할 문제 ' + S.a + ' 빼기 ' + S.b + (done ? ' 는 ' + ans() : ''));
+    bar.setAttribute('aria-label', '문제 ' + S.a + ' 빼기 ' + S.b + (done ? ' 는 ' + ans() : ''));
     bar.classList.toggle('done', done);
-    bar.innerHTML = '<span class="goal-tag">할 문제</span>' +
+    bar.innerHTML = '<span class="goal-tag">문제</span>' +
       '<span class="goal-eq">' + S.a + '<span class="gop">−</span>' + S.b +
       '<span class="gop">=</span><span class="gans' + (done ? ' on' : '') + '">' +
       (done ? ans() : '?') + '</span></span>';
