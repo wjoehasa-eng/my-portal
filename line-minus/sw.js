@@ -6,7 +6,7 @@
  *  - 아이콘·매니페스트 같은 고정 파일은 캐시를 먼저 봅니다.
  * 이 폴더 밖(다른 앱)은 건드리지 않습니다.
  */
-const CACHE = 'line-minus-v2';
+const CACHE = 'line-minus-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -41,8 +41,10 @@ self.addEventListener('fetch', function (e) {
   var isDoc = req.mode === 'navigate' || /\.html$/.test(url.pathname) || url.pathname.slice(-1) === '/';
 
   if (isDoc) {
+    /* 화면은 브라우저 HTTP 캐시에 기대지 않고 서버에 물어봅니다(바뀐 게 없으면 304로 가볍게).
+       이렇게 해야 새로 배포한 판이 다음에 열 때 바로 뜹니다. */
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then(function (res) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
