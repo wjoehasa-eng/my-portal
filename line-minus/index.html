@@ -626,7 +626,7 @@
       clearTimeout(advTimer);
       advTimer = setTimeout(function () {
         if (state.answered) nextStep();
-      }, 1600);
+      }, 2100);   // 정답을 잠깐 보고 넘어가도록
     } else {
       sfxErr();
       var pad = $('pad');
