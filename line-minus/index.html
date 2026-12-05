@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#F2F6FF" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="수막대뺄셈" />
+<title>수직선 수막대 뺄셈 📏</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8F%3C/text%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F2F6FF;
+    --card: #FFFFFF;
+    --ink: #1B2340;
+    --muted: #6B768F;
+    --line: #E4EBF8;
+    --ten: #3B82F6;
+    --tenL: #DCEAFF;
+    --one: #F59E0B;
+    --oneL: #FFEDC9;
+    --ok: #0EAE7F;
+    --okL: #E3FAF2;
+    --warn: #EF4444;
+    --warnL: #FFECEC;
+    --gray: #E8EDF6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 420px at 50% -8%, #FFF7EC 0%, rgba(255,247,236,0) 62%),
+      var(--bg);
+    min-height: 100dvh;
+    padding: 10px 10px calc(20px + env(safe-area-inset-bottom));
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .app { width: 100%; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; }
+
+  /* ── 상단 ───────────────────────────── */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 2px 0; }
+  .brand { font-weight: 900; font-size: 17px; letter-spacing: -0.3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand span { font-size: 19px; }
+  .tools { display: flex; gap: 6px; flex: 0 0 auto; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 14px; border: 2px solid var(--line);
+    background: #fff; font-size: 17px; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; font-family: inherit; color: var(--ink);
+  }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn.off { opacity: 0.45; }
+
+  /* ── 문제 세트 ──────────────────────── */
+  .sets { display: flex; gap: 6px; background: #E7EEFB; border-radius: 16px; padding: 4px; }
+  .set-btn {
+    flex: 1 1 0; border: none; background: transparent; border-radius: 12px;
+    padding: 10px 6px; font-family: inherit; font-size: 14.5px; font-weight: 900; color: #64708C;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .set-btn.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(31,42,68,0.10); }
+
+  .chiprow { display: flex; align-items: center; gap: 6px; min-height: 30px; }
+  .chiprow .cap { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: #8A93A9; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; flex: 1 1 auto; padding: 1px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+    border: 2px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 5px 9px; font-family: inherit; font-size: 12.5px; font-weight: 900; color: #55607A;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .chip .cno { font-size: 10px; color: #9AA4BA; }
+  @media (max-width: 430px) {
+    .chiprow .cap { display: none; }
+    .chip { padding: 5px 7px; font-size: 12px; }
+  }
+  .chip.on { border-color: var(--ten); background: #EAF2FF; color: #1F4FD0; }
+  .chip.on .cno { color: #5A86E0; }
+  .chip.done { border-color: #A9EFD8; background: var(--okL); color: #07785A; }
+  .chip.done .cno { color: #46A18B; }
+  .chip.static { cursor: default; border-style: dashed; }
+
+  /* ── 단계 표시 ──────────────────────── */
+  .steps { display: flex; gap: 5px; }
+  .step {
+    flex: 1 1 0; text-align: center; font-size: 12px; font-weight: 900; color: #93A0B8;
+    background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .step.on { color: #fff; border-color: #2F6BF6; background: linear-gradient(180deg, #3E7BFF, #2F6BF6); }
+  .step.done { color: #07785A; border-color: #A9EFD8; background: var(--okL); }
+
+  /* ── 무대 ───────────────────────────── */
+  .card {
+    background: var(--card); border: 2px solid var(--line); border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(31,42,68,0.06); padding: 10px;
+  }
+  .svgwrap { width: 100%; }
+  #stage { display: block; width: 100%; height: auto; touch-action: none; }
+  #stage text { font-family: inherit; }
+  .arch { fill: none; stroke: #A8B3C7; stroke-width: 2.4; stroke-dasharray: 7 6; stroke-linecap: round; }
+  .arch-hot { stroke: #EF4444; }
+  .arch-num { font-size: 23px; font-weight: 900; fill: #1B2340; text-anchor: middle; }
+  .arch-b { font-size: 21px; font-weight: 900; fill: #E0301E; text-anchor: middle; }
+  .arch-q { font-size: 22px; font-weight: 900; fill: #55607A; text-anchor: middle; }
+  .arch-ans { font-size: 23px; font-weight: 900; fill: #07785A; text-anchor: middle; }
+  .axis { stroke: #94A3B8; stroke-width: 2.5; stroke-linecap: round; }
+  .tick { stroke: #64748B; stroke-width: 2.5; stroke-linecap: round; }
+  .tick-cut { stroke: #0EAE7F; stroke-width: 3; stroke-dasharray: 5 4; }
+  .tlab { font-size: 16px; font-weight: 900; fill: #64748B; text-anchor: middle; }
+  .tlab-strong { font-size: 17px; font-weight: 900; fill: #1B2340; text-anchor: middle; }
+  .cut-pill { fill: #0EAE7F; }
+  .cut-txt { font-size: 16px; font-weight: 900; fill: #fff; text-anchor: middle; }
+  .mini { font-size: 13px; font-weight: 900; text-anchor: middle; }
+  .mini-start { text-anchor: start; }
+  .grip-body { fill: #1F4FD0; }
+  .grip-line { stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+  .grip.pulse { animation: gripPulse 1.5s ease-in-out infinite; transform-origin: center; }
+  @keyframes gripPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.62; } }
+  .cell-gone { fill: var(--gray); stroke: #C6D0E2; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .cell-ten { fill: var(--ten); }
+  .cell-one { fill: var(--one); }
+  .cell-ok-ten { fill: #12A76F; }
+  .cell-ok-one { fill: #12A76F; }
+
+  /* ── 식 ─────────────────────────────── */
+  .eq {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 6px 0 2px; font-weight: 900;
+  }
+  .eq .num { font-size: clamp(30px, 9.4vw, 40px); letter-spacing: -1px; }
+  .eq .num.b { color: #E0301E; }
+  .eq .op { font-size: clamp(22px, 6.6vw, 28px); color: #93A0B8; }
+  .blank {
+    min-width: 66px; height: 56px; border-radius: 16px; border: 3px dashed #C4D2EA;
+    background: #F8FBFF; font-family: inherit; font-size: 30px; font-weight: 900; color: #93A0B8;
+    display: grid; place-items: center; padding: 0 8px;
+  }
+  .blank.live { border-color: var(--ten); background: #EAF2FF; color: #1F4FD0; animation: blankPulse 1.6s ease-in-out infinite; }
+  @keyframes blankPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .blank.ok { border-style: solid; border-color: #0EAE7F; background: var(--okL); color: #07785A; animation: pop .4s ease; }
+  @keyframes pop { 0% { transform: scale(0.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+  /* ── 코치 ───────────────────────────── */
+  .coach {
+    display: flex; align-items: center; gap: 9px; background: #fff;
+    border: 2px solid #DCE8FF; border-radius: 18px; padding: 11px 13px;
+    box-shadow: 0 6px 18px rgba(31,42,68,0.05);
+  }
+  .coach.warm { background: #FFF9F1; border-color: #FFE0C0; }
+  .coach.ok { background: var(--okL); border-color: #A9EFD8; }
+  .coach.err { background: var(--warnL); border-color: #FFC9C9; }
+  .coach-emoji { font-size: 22px; line-height: 1.1; flex: 0 0 auto; }
+  .coach-text { font-size: 14.5px; font-weight: 800; line-height: 1.4; }
+  .coach-text b { color: var(--ten); }
+  .coach.warm .coach-text b { color: #C2410C; }
+  .coach.ok .coach-text b { color: #07785A; }
+  .coach.err .coach-text b { color: var(--warn); }
+
+  /* ── 숫자판 ─────────────────────────── */
+  .pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .pad-btn {
+    height: 54px; border-radius: 15px; border: 2px solid #DCE5F6; background: #fff;
+    font-size: 24px; font-weight: 900; color: var(--ink); font-family: inherit;
+    box-shadow: 0 4px 0 #DCE5F6; cursor: pointer; touch-action: manipulation;
+  }
+  .pad-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #DCE5F6; }
+  .pad.shake { animation: shakeX .36s; }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    45% { transform: translateX(7px); }
+    70% { transform: translateX(-4px); }
+  }
+
+  .actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1 1 0; border: none; border-radius: 17px; padding: 15px 10px;
+    font-size: 16px; font-weight: 900; font-family: inherit; color: #fff;
+    background: linear-gradient(180deg, #3E7BFF, #2F6BF6);
+    box-shadow: 0 5px 0 #1F4FD0, 0 10px 16px rgba(47,107,246,0.20);
+    cursor: pointer; touch-action: manipulation;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1F4FD0; }
+  .btn.ghost {
+    background: #fff; color: #46536E; box-shadow: 0 4px 0 #DCE5F6; border: 2px solid #DCE5F6;
+  }
+  .btn.ghost:active { box-shadow: 0 1px 0 #DCE5F6; }
+
+  /* ── 끝 ─────────────────────────────── */
+  .win { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 20px 8px; }
+  .win .big { font-size: 40px; }
+  .win .t { font-size: 21px; font-weight: 900; }
+  .win .s { font-size: 14.5px; font-weight: 800; color: var(--muted); }
+  .win .stars { font-size: 26px; letter-spacing: 2px; }
+
+  .confetti { position: fixed; top: -14px; width: 8px; height: 13px; border-radius: 3px; z-index: 120; pointer-events: none; animation: fall 1.4s ease-in forwards; }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(520deg); opacity: 0.9; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .grip.pulse, .blank.live, .confetti { animation: none !important; }
+  }
+  @media (max-height: 720px) {
+    .pad-btn { height: 48px; font-size: 22px; }
+    .btn { padding: 13px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span>📏</span> 수직선 수막대 뺄셈</div>
+    <div class="tools">
+      <button class="icon-btn" id="resetBtn" title="이 문제 처음부터" aria-label="처음부터">↺</button>
+      <button class="icon-btn" id="soundBtn" title="소리 켜기/끄기" aria-label="소리">🔊</button>
+    </div>
+  </div>
+
+  <div class="sets">
+    <button class="set-btn active" id="setBook" data-set="book">교재 문제</button>
+    <button class="set-btn" id="setPractice" data-set="practice">연습 문제</button>
+  </div>
+
+  <div class="chiprow">
+    <span class="cap" id="chipCap">71쪽</span>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="steps" id="steps">
+    <span class="step" data-s="1">① 막대 자르기</span>
+    <span class="step" data-s="2">② 책 그림</span>
+    <span class="step" data-s="3">③ 혼자 풀기</span>
+  </div>
+
+  <div class="card" id="stageCard">
+    <div class="svgwrap" id="svgWrap">
+      <svg id="stage" viewBox="0 0 400 162" role="img" aria-label="수 막대와 수직선"></svg>
+    </div>
+    <div class="eq" id="eqRow"></div>
+  </div>
+
+  <div class="coach" id="coach">
+    <span class="coach-emoji" id="coachEmoji">🐣</span>
+    <span class="coach-text" id="coachText"></span>
+  </div>
+
+  <div class="pad" id="pad" hidden></div>
+  <div class="actions" id="actions"></div>
+</div>
+
+<script>
+/* 수직선·수막대 뺄셈 — 한 화면에서 3단계
+ *  ① 막대 자르기  ② 책 그림(점선 아치)  ③ 혼자 풀기
+ * 아이가 "전체에서 오른쪽 끝부터 빼는 수만큼 덜어내면 앞부분이 남는다"를
+ * 눈과 손으로 익히도록 만든 연습용 화면입니다. 개인 정보는 저장하지 않습니다.
+ */
+(function () {
+  'use strict';
+
+  var BOOK = [[13, 6], [12, 5], [11, 8], [16, 9], [14, 5]];
+  var NUMS = [2, 3, 4, 5, 6, 7, 8, 9];
+
+  var state = {
+    mode: 'book',
+    idx: 0,
+    practiceNo: 1,
+    a: 13,
+    b: 6,
+    c: 0,
+    stage: 1,
+    answered: false,
+    hint: false,
+    done: false,
+    solved: [false, false, false, false, false]
+  };
+  var advTimer = null;
+  var soundOn = true;
+  try { soundOn = localStorage.getItem('lm.sound') !== '0'; } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ones = function () { return state.a - 10; };
+  var answer = function () { return state.a - state.b; };
+
+  /* ── 소리 ───────────────────────────── */
+  var ac = null;
+  function beep(freq, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.value = vol || 0.05;
+      o.connect(g); g.connect(ac.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur);
+      o.stop(ac.currentTime + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfxTick() { beep(540, 0.05, 'sine', 0.045); }
+  function sfxOk() { beep(660, 0.10, 'sine', 0.06); setTimeout(function () { beep(880, 0.14, 'sine', 0.06); }, 100); }
+  function sfxErr() { beep(180, 0.14, 'square', 0.04); }
+
+  function confetti() {
+    var colors = ['#3B82F6', '#F59E0B', '#0EAE7F', '#EF4444', '#8B5CF6'];
+    for (var i = 0; i < 16; i++) {
+      var s = document.createElement('span');
+      s.className = 'confetti';
+      s.style.left = (8 + Math.random() * 84) + 'vw';
+      s.style.background = colors[i % colors.length];
+      s.style.animationDelay = (Math.random() * 0.22) + 's';
+      document.body.appendChild(s);
+      (function (node) { setTimeout(function () { node.remove(); }, 1900); })(s);
+    }
+  }
+
+  /* ── 문제 ───────────────────────────── */
+  function loadBook(i) {
+    state.mode = 'book';
+    state.idx = i;
+    state.a = BOOK[i][0];
+    state.b = BOOK[i][1];
+    resetRun();
+  }
+  function randProblem() {
+    for (var t = 0; t < 60; t++) {
+      var a = 11 + Math.floor(Math.random() * 8);          // 11~18
+      var lo = a - 10 + 1;                                  // 받아내림이 되는 빼는 수
+      var hi = Math.min(9, a - 2);
+      if (lo > hi) continue;
+      var b = lo + Math.floor(Math.random() * (hi - lo + 1));
+      if (a === state.a && b === state.b) continue;
+      return [a, b];
+    }
+    return [13, 6];
+  }
+  function newPractice() {
+    var p = randProblem();
+    state.mode = 'practice';
+    state.a = p[0];
+    state.b = p[1];
+    resetRun();
+  }
+  function resetRun() {
+    clearTimeout(advTimer);
+    state.c = 0;
+    state.stage = 1;
+    state.answered = false;
+    state.hint = false;
+    state.done = false;
+    render();
+  }
+
+  /* ── 그림 ───────────────────────────── */
+  function buildSvg() {
+    var W = 400, x0 = 20, x1 = 380;
+    var a = state.a, b = state.b, c = state.c;
+    var cw = (x1 - x0) / a;
+    var showArch = state.stage >= 2;
+    var showBar = state.stage === 1 || state.stage === 2 || (state.stage === 3 && state.hint);
+    var showBarStrong = state.stage !== 3;
+    var barY = showArch ? 92 : 52;
+    var barH = 64;
+    var yB = barY + barH;
+    var H = showArch ? 236 : barY + barH + 46;
+    var xAt = function (n) { return x0 + cw * n; };
+    var remain = a - c;            // 남은 칸 수 = 자른 자리의 위치
+    var xCut = xAt(remain);
+    var cutDone = c === b;
+    var isOk = state.answered;
+    var s = '';
+
+    /* 위쪽 큰 아치 (전체) */
+    if (showArch) {
+      var mx = (x0 + x1) / 2;
+      s += '<path class="arch" d="M' + x0 + ' ' + (barY - 8) + ' Q ' + mx + ' ' + (barY - 8 - 116) + ' ' + x1 + ' ' + (barY - 8) + '"/>';
+      s += '<text class="arch-num" x="' + mx + '" y="' + (barY - 66) + '">' + a + '</text>';
+    }
+
+    /* 수 막대 */
+    if (showBar) {
+      var gap = 1.6;
+      for (var i = 0; i < a; i++) {
+        var x = xAt(i) + gap, w = Math.max(2, cw - gap * 2);
+        var rx = Math.min(6, cw * 0.3);
+        var gone = i >= remain;
+        var cls;
+        if (gone) cls = 'cell-gone';
+        else if (isOk && showBarStrong) cls = (i < 10 ? 'cell-ok-ten' : 'cell-ok-one');
+        else cls = (i < 10 ? 'cell-ten' : 'cell-one');
+        var op = (showBarStrong ? 1 : 0.5);
+        s += '<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + barY + '" width="' + w.toFixed(1) + '" height="' + barH + '" rx="' + rx.toFixed(1) + '" opacity="' + op + '"/>';
+      }
+    }
+
+    /* 수직선 */
+    s += '<line class="axis" x1="' + x0 + '" y1="' + yB + '" x2="' + x1 + '" y2="' + yB + '"/>';
+
+    /* 눈금 0 · 10 · 끝 */
+    var nearCut = function (x) { return Math.abs(x - xCut) < 30; };
+    s += '<line class="tick" x1="' + x0 + '" y1="' + (yB - 6) + '" x2="' + x0 + '" y2="' + (yB + 6) + '"/>';
+    s += '<text class="tlab" x="' + x0 + '" y="' + (yB + 26) + '">0</text>';
+    var x10 = xAt(10);
+    if (!(c > 0 && nearCut(x10))) {
+      s += '<line class="tick" x1="' + x10 + '" y1="' + (yB - 5) + '" x2="' + x10 + '" y2="' + (yB + 5) + '"/>';
+      s += '<text class="tlab" x="' + x10 + '" y="' + (yB + 26) + '">10</text>';
+    }
+    s += '<line class="tick" x1="' + x1 + '" y1="' + (yB - 6) + '" x2="' + x1 + '" y2="' + (yB + 6) + '"/>';
+    var endLabelX = Math.min(x1, 386);
+    s += '<text class="tlab-strong" x="' + endLabelX + '" y="' + (yB + 26) + '">' + a + '</text>';
+
+    /* 자른 자리 */
+    if (c > 0) {
+      var tickTop = showBar ? (barY - 10) : (yB - 9);
+      s += '<line class="tick-cut" x1="' + xCut + '" y1="' + tickTop + '" x2="' + xCut + '" y2="' + (yB + 9) + '"/>';
+      if (isOk) {
+        var pw = 40;
+        s += '<rect class="cut-pill" x="' + (xCut - pw / 2) + '" y="' + (yB + 10) + '" width="' + pw + '" height="24" rx="12"/>';
+        s += '<text class="cut-txt" x="' + xCut + '" y="' + (yB + 27) + '">' + remain + '</text>';
+      }
+    }
+
+    /* 10에서 더 가져온 몫 (1단계에서만) */
+    if (state.stage === 1 && !isOk && c > ones()) {
+      var from = xAt(remain), to = x10;
+      s += '<rect x="' + (from + 1) + '" y="' + (barY - 15) + '" width="' + Math.max(4, (to - from - 2)) + '" height="' + (barH + 1) + '" rx="8" fill="none" stroke="#EF4444" stroke-width="2.2" stroke-dasharray="6 4"/>';
+      s += '<text class="mini" x="' + ((from + to) / 2) + '" y="' + (barY - 22) + '" fill="#E0301E">10에서 ' + (c - ones()) + '칸</text>';
+    }
+
+    /* 아래쪽 두 아치 (책 그림) */
+    if (showArch) {
+      var midL = (x0 + xCut) / 2, midR = (xCut + x1) / 2;
+      s += '<path class="arch" d="M' + x0 + ' ' + yB + ' Q ' + midL + ' ' + (yB + 80) + ' ' + xCut + ' ' + yB + '"/>';
+      s += '<path class="arch arch-hot" d="M' + xCut + ' ' + yB + ' Q ' + midR + ' ' + (yB + 80) + ' ' + x1 + ' ' + yB + '"/>';
+      s += '<text class="arch-b" x="' + midR + '" y="' + (yB + 58) + '">' + b + '</text>';
+      if (isOk) s += '<text class="arch-ans" x="' + midL + '" y="' + (yB + 58) + '">' + remain + '</text>';
+      else s += '<text class="arch-q" x="' + midL + '" y="' + (yB + 58) + '">□</text>';
+    }
+
+    /* 손잡이 */
+    if (state.stage === 1 && !state.answered) {
+      var gx = xCut;
+      s += '<g class="grip pulse">';
+      s += '<rect class="grip-body" x="' + (gx - 13) + '" y="' + (barY - 8) + '" width="26" height="' + (barH + 16) + '" rx="13" opacity="0.92"/>';
+      s += '<line class="grip-line" x1="' + (gx - 4) + '" y1="' + (barY + 18) + '" x2="' + (gx - 4) + '" y2="' + (barY + barH - 18) + '"/>';
+      s += '<line class="grip-line" x1="' + (gx + 4) + '" y1="' + (barY + 18) + '" x2="' + (gx + 4) + '" y2="' + (barY + barH - 18) + '"/>';
+      s += '</g>';
+      s += '<text class="mini mini-start" x="' + (x0 + 10) + '" y="' + (barY - 20) + '" fill="#55607A">← 왼쪽으로 밀어</text>';
+    }
+
+    $('stage').setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    $('stage').innerHTML = s;
+  }
+
+  /* ── 화면 ───────────────────────────── */
+  function render() {
+    renderSets();
+    renderChips();
+    renderSteps();
+    renderStageArea();
+    renderCoach();
+    renderPad();
+    renderActions();
+  }
+
+  function renderSets() {
+    $('setBook').classList.toggle('active', state.mode === 'book');
+    $('setPractice').classList.toggle('active', state.mode === 'practice');
+    $('chipCap').textContent = state.mode === 'book' ? '71쪽' : '연습';
+  }
+
+  function renderChips() {
+    var el = $('chips');
+    if (state.mode === 'book') {
+      el.innerHTML = BOOK.map(function (p, i) {
+        var cls = 'chip' + (i === state.idx ? ' on' : '') + (state.solved[i] ? ' done' : '');
+        return '<button class="' + cls + '" data-i="' + i + '">' +
+          '<span>' + p[0] + '−' + p[1] + '</span>' +
+          (state.solved[i] ? '<span>✓</span>' : '') + '</button>';
+      }).join('');
+    } else {
+      el.innerHTML = '<span class="chip static">문제 ' + state.practiceNo + '</span>' +
+        '<button class="chip" data-new="1">🎲 새 문제</button>';
+    }
+  }
+
+  function renderSteps() {
+    Array.prototype.forEach.call($('steps').children, function (el) {
+      var n = Number(el.getAttribute('data-s'));
+      el.classList.toggle('on', !state.done && n === state.stage);
+      el.classList.toggle('done', !state.done && n < state.stage);
+      if (state.done) { el.classList.remove('on'); el.classList.add('done'); }
+    });
+  }
+
+  function renderStageArea() {
+    var card = $('stageCard');
+    if (state.done) {
+      card.innerHTML = '<div class="win">' +
+        '<div class="big">🎉</div>' +
+        '<div class="stars">⭐ ⭐ ⭐</div>' +
+        '<div class="t">5문제를 모두 풀었어!</div>' +
+        '<div class="s">이제 책에서도 혼자 할 수 있어요</div>' +
+        '</div>';
+      return;
+    }
+    if (!$('stage')) {
+      card.innerHTML = '<div class="svgwrap" id="svgWrap"><svg id="stage" viewBox="0 0 400 236" role="img" aria-label="수 막대와 수직선"></svg></div>' +
+        '<div class="eq" id="eqRow"></div>';
+    }
+    buildSvg();
+    renderEq();
+  }
+
+  function renderEq() {
+    var row = $('eqRow');
+    if (!row) return;
+    var live = state.stage >= 2;
+    var val = state.answered ? answer() : '?';
+    var boxCls = 'blank' + (live && !state.answered ? ' live' : '') + (state.answered ? ' ok' : '');
+    row.innerHTML =
+      '<span class="num">' + state.a + '</span>' +
+      '<span class="op">−</span>' +
+      '<span class="num b">' + state.b + '</span>' +
+      '<span class="op">=</span>' +
+      '<span class="' + boxCls + '" id="eqBox">' + val + '</span>';
+  }
+
+  function renderCoach() {
+    var el = $('coach'), txt = $('coachText');
+    el.classList.remove('warm', 'ok', 'err');
+    var emoji = '🐣', html = '', cls = '';
+    if (state.done) {
+      emoji = '🎉'; html = '수고했어요! <b>연습 문제</b>로 더 해 볼까요?'; cls = 'ok';
+    } else if (state.answered) {
+      emoji = '🎉'; cls = 'ok';
+      if (state.stage === 1) html = '맞았어! 남은 <b>' + answer() + '칸</b>이 바로 답이야.';
+      else if (state.stage === 2) html = '맞아! 책의 왼쪽 아치 = 남은 막대 <b>' + answer() + '칸</b>!';
+      else html = '정답! 이제 책에서도 혼자 풀 수 있어.';
+    } else if (state.stage === 1) {
+      emoji = '✂️'; cls = 'warm';
+      var c = state.c, b = state.b, o = ones();
+      if (c === 0) html = '오른쪽 <b>손잡이</b>를 잡고 왼쪽으로 밀어서 <b>' + b + '칸</b>을 덜어내 봐.';
+      else if (c < o) html = '<b>' + c + '칸</b> 덜었어. <b>' + (b - c) + '칸</b> 더!';
+      else if (c === o && c < b) html = '낱개를 다 덜었어! 이제 <b>10에서 ' + (b - o) + '칸</b> 더 왼쪽으로!';
+      else html = '<b>' + c + '칸</b> 덜었어. 10에서 <b>' + (c - o) + '칸</b> 왔어. <b>' + (b - c) + '칸</b> 더!';
+      if (c === b) html = '<b>' + b + '칸</b>을 다 덜어냈어! 이제 몇 칸 남았을까?';
+    } else if (state.stage === 2) {
+      emoji = '📖';
+      html = '책 그림이야. 위는 <b>' + state.a + '</b>, 오른쪽 아래는 <b>' + state.b + '</b>. □에 답을 써 봐!';
+    } else {
+      emoji = '🏆';
+      html = '막대 없이 책처럼 풀어 봐. 헷갈리면 힌트를 눌러!';
+    }
+    txt.innerHTML = html;
+    if (cls) el.classList.add(cls);
+    $('coachEmoji').textContent = emoji;
+  }
+
+  function padVisible() {
+    if (state.done) return false;
+    if (state.stage >= 2) return true;
+    return state.c === state.b;
+  }
+
+  function renderPad() {
+    var el = $('pad');
+    if (!padVisible()) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    if (el.children.length) return;
+    el.innerHTML = NUMS.map(function (n) {
+      return '<button class="pad-btn" data-n="' + n + '">' + n + '</button>';
+    }).join('');
+  }
+
+  function renderActions() {
+    var el = $('actions'), btns = [];
+    if (state.done) {
+      btns.push({ label: '↺ 5문제 다시', act: 'restart', cls: 'primary' });
+      btns.push({ label: '🎲 연습 문제', act: 'practice', cls: 'ghost' });
+    } else if (state.answered) {
+      var last = state.mode === 'book' && state.idx === BOOK.length - 1;
+      btns.push({ label: state.stage < 3 ? '다음 ▶' : (last ? '🎉 끝내기' : '다음 문제 ▶'), act: 'next', cls: 'primary' });
+    } else if (state.stage === 1) {
+      btns.push({ label: '◀ 한 칸', act: 'minus1', cls: 'ghost' });
+      btns.push({ label: '✂️ ' + state.b + '칸 한 번에', act: 'cutall', cls: 'ghost' });
+    } else if (state.stage === 3) {
+      btns.push({ label: state.hint ? '막대 숨기기' : '💡 막대 힌트', act: 'hint', cls: 'ghost' });
+    }
+    el.innerHTML = btns.map(function (b) {
+      return '<button class="btn ' + b.cls + '" data-act="' + b.act + '">' + b.label + '</button>';
+    }).join('');
+  }
+
+  /* ── 조작 ───────────────────────────── */
+  function setCut(c) {
+    c = Math.max(0, Math.min(state.b, c));   // 빼는 수보다 많이 잘리지 않게
+    if (c === state.c) return;
+    state.c = c;
+    sfxTick();
+    buildSvg();
+    renderCoach();
+    renderPad();
+    renderActions();
+  }
+
+  function answerWith(n) {
+    if (state.done || !padVisible()) return;
+    if (state.answered) return;
+    if (n === answer()) {
+      state.answered = true;
+      sfxOk();
+      confetti();
+      if (state.mode === 'book') state.solved[state.idx] = true;
+      render();
+      clearTimeout(advTimer);
+      advTimer = setTimeout(function () {
+        if (state.answered) nextStep();
+      }, 1600);
+    } else {
+      sfxErr();
+      var pad = $('pad');
+      pad.classList.remove('shake');
+      void pad.offsetWidth;
+      pad.classList.add('shake');
+      var el = $('coach'), txt = $('coachText');
+      el.classList.remove('warm', 'ok');
+      el.classList.add('err');
+      $('coachEmoji').textContent = '🤔';
+      txt.innerHTML = '다시! <b>남은 칸</b>을 하나씩 세어 봐.';
+    }
+  }
+
+  function goStage(s) {
+    clearTimeout(advTimer);
+    state.stage = s;
+    state.answered = false;
+    if (s === 1) state.c = 0;
+    render();
+  }
+
+  function goNext() {
+    if (state.mode === 'book') {
+      if (state.idx < BOOK.length - 1) loadBook(state.idx + 1);
+      else { state.done = true; render(); }
+    } else {
+      state.practiceNo += 1;
+      newPractice();
+    }
+  }
+
+  function nextStep() {
+    if (state.stage < 3) goStage(state.stage + 1);
+    else goNext();
+  }
+
+  /* ── 이벤트 ─────────────────────────── */
+  $('steps').addEventListener('click', function (e) {
+    var el = e.target.closest('.step');
+    if (!el || state.done) return;
+    goStage(Number(el.getAttribute('data-s')));
+  });
+
+  $('chips').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    if (chip.hasAttribute('data-new')) { state.practiceNo += 1; newPractice(); return; }
+    var i = chip.getAttribute('data-i');
+    if (i === null) return;
+    loadBook(Number(i));
+  });
+
+  $('setBook').addEventListener('click', function () { loadBook(state.idx); });
+  $('setPractice').addEventListener('click', function () { state.practiceNo = 1; newPractice(); });
+
+  $('pad').addEventListener('click', function (e) {
+    var btn = e.target.closest('.pad-btn');
+    if (!btn) return;
+    answerWith(Number(btn.getAttribute('data-n')));
+  });
+
+  $('actions').addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'next') nextStep();
+    else if (act === 'minus1') setCut(state.c + 1);
+    else if (act === 'cutall') setCut(state.b);
+    else if (act === 'hint') { state.hint = !state.hint; buildSvg(); renderActions(); }
+    else if (act === 'restart') { state.solved = [false, false, false, false, false]; loadBook(0); }
+    else if (act === 'practice') { state.practiceNo = 1; newPractice(); }
+  });
+
+  $('resetBtn').addEventListener('click', function () { resetRun(); });
+  $('soundBtn').addEventListener('click', function () {
+    soundOn = !soundOn;
+    try { localStorage.setItem('lm.sound', soundOn ? '1' : '0'); } catch (e) {}
+    $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    $('soundBtn').classList.toggle('off', !soundOn);
+    if (soundOn) sfxTick();
+  });
+
+  /* 막대 밀기 */
+  var drag = false;
+  var svgEl = $('stage');
+  function svgX(ev) {
+    var r = svgEl.getBoundingClientRect();
+    return ((ev.clientX - r.left) / r.width) * 400;
+  }
+  function fromX(x) {
+    var x0 = 20, x1 = 380, cw = (x1 - x0) / state.a;
+    var remain = Math.round((x - x0) / cw);
+    setCut(state.a - remain);
+  }
+  svgEl.addEventListener('pointerdown', function (e) {
+    if (state.done || state.stage !== 1 || state.answered) return;
+    drag = true;
+    try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
+    fromX(svgX(e));
+    e.preventDefault();
+  });
+  svgEl.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    fromX(svgX(e));
+    e.preventDefault();
+  });
+  var endDrag = function () { drag = false; };
+  svgEl.addEventListener('pointerup', endDrag);
+  svgEl.addEventListener('pointercancel', endDrag);
+  svgEl.addEventListener('pointerleave', function () { drag = false; });
+
+  document.addEventListener('keydown', function (e) {
+    if (state.done || state.stage !== 1 || state.answered) return;
+    if (e.key === 'ArrowLeft') { setCut(state.c + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { setCut(state.c - 1); e.preventDefault(); }
+  });
+
+  /* 시작 */
+  if (!soundOn) { $('soundBtn').textContent = '🔇'; $('soundBtn').classList.add('off'); }
+  loadBook(0);
+
+  /* 서비스 워커 (홈 화면에 추가했을 때 오프라인으로도 열리게) */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
