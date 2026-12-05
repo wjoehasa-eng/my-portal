@@ -126,6 +126,9 @@
   .grip.pulse { animation: gripPulse 1.5s ease-in-out infinite; transform-origin: center; }
   @keyframes gripPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.62; } }
   .cell-gone { fill: var(--gray); stroke: #C6D0E2; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  /* 덜어낸 칸: 원래 색의 옅은 기운을 남겨 10칸·낱개가 어디서 빠졌는지 보이게 */
+  .cell-gone-ten { fill: #E9F0FD; stroke: #BBD2F7; stroke-width: 1.6; stroke-dasharray: 4 3; }
+  .cell-gone-one { fill: #FEF3E0; stroke: #EFD3A2; stroke-width: 1.6; stroke-dasharray: 4 3; }
   .cell-ten { fill: var(--ten); }
   .cell-one { fill: var(--one); }
   .cell-ok-ten { fill: #12A76F; }
@@ -395,7 +398,7 @@
         var rx = Math.min(6, cw * 0.3);
         var gone = i >= remain;
         var cls;
-        if (gone) cls = 'cell-gone';
+        if (gone) cls = (i < 10 ? 'cell-gone-ten' : 'cell-gone-one');
         else if (isOk && showBarStrong) cls = (i < 10 ? 'cell-ok-ten' : 'cell-ok-one');
         else cls = (i < 10 ? 'cell-ten' : 'cell-one');
         var op = (showBarStrong ? 1 : 0.5);
