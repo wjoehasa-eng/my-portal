@@ -302,7 +302,7 @@
   var NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   /* 그림 좌표 (viewBox 400×156) */
-  var X0 = 22, X1 = 378, BAR_Y = 22, BAR_H = 44, AXIS = 86, H_BOX = 158;
+  var X0 = 22, X1 = 378, BAR_Y = 22, BAR_H = 44, AXIS = 92, H_BOX = 164;
   var HOP_CTRL = 84;     /* 점프 아치 깊이 */
   var BOOK_CTRL = 108;   /* 책 아치 깊이 */
 
@@ -495,7 +495,7 @@
     /* 책 그림: 위 13 · 아래 오른쪽 6 · 아래 왼쪽 □ */
     if (bookFig) {
       g.push('<path class="arch fadein" d="M' + X0 + ' ' + AXIS + ' Q ' + mid + ' ' + (AXIS - 104) + ' ' + X1 + ' ' + AXIS + '"/>');
-      g.push('<text class="arch-num fadein" x="' + mid + '" y="' + (AXIS - 20) + '">' + a + '</text>');
+      g.push('<text class="arch-num fadein" x="' + mid + '" y="' + (AXIS - 26) + '">' + a + '</text>');
 
       var xm = (X0 + X(A)) / 2;
       g.push('<path class="arch fadein" d="M' + X0 + ' ' + AXIS + ' Q ' + xm.toFixed(1) + ' ' + (AXIS + BOOK_CTRL) + ' ' + X(A).toFixed(1) + ' ' + AXIS + '"/>');
@@ -519,7 +519,7 @@
 
     var svg = $('stage');
     if (!svg) return;
-    var HB = (ph === 'p1' && !S.answered) ? 110 : H_BOX;
+    var HB = (ph === 'p1' && !S.answered) ? 116 : H_BOX;
     svg.setAttribute('viewBox', '0 0 400 ' + HB);
     svg.setAttribute('aria-label', '수 막대와 수직선, ' + a + ' 빼기 ' + S.b);
     svg.innerHTML = g.join('');
