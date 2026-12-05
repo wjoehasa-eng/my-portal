@@ -419,7 +419,7 @@
       '<circle class="sh" cx="41" cy="41" r="7"/></svg>';
   }
   function frame(cells, pad) {
-    var cols = Math.min(5, Math.max(1, cells.length));
+    var cols = pad ? 5 : Math.min(5, Math.max(1, cells.length));
     var total = pad ? 10 : cells.length;
     var out = '<div class="frame" style="grid-template-columns:repeat(' + cols + ',auto)">';
     for (var i = 0; i < total; i++) {
