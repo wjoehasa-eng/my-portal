@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#3b5bfd" />
 <meta name="color-scheme" content="light dark" />
 <title>내 전송함</title>
-<meta name="drop-version" content="1.4.4" />
+<meta name="drop-version" content="1.4.6" />
 <!-- 한글 글꼴: 스위트 SUITE Medium (포털과 같은 글씨) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="preload" as="font" type="font/woff2" crossorigin
@@ -18,6 +18,8 @@
 </style>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" />
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" />
+<link rel="icon" href="icon-192.png" sizes="192x192" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -44,6 +46,12 @@
   }
   button,input,textarea{font:inherit;color:inherit}
   button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+    /* 글자를 고를 때는 카드 본문(.it-body.txt) 안에서만 — 시각·버튼·안내 글자가 끌려 들어오지 않게 */
+  button,.btn,label.btn,.ibtn,.toggle,.listhead,.tip,.empty,header.top,h1,
+  .compose .row,.hintline,.it-top,.it-acts,.file,.chip{
+    -webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+  /* 글 입력칸은 늘 글자를 고를 수 있어야 합니다 */
+  textarea,input{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}
   .hidden{display:none !important}
 
   header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;
@@ -117,7 +125,9 @@
 
   .it{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);
     padding:11px 12px;margin-bottom:9px;animation:in .16s ease-out}
-  @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  /* 새로 온 카드만 살짝 나타납니다 — 이미 있던 카드는 다시 그려도 제자리에 그대로 */
+  .it.still{animation:none}
+  @keyframes in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
   .it-top{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--mut);font-weight:700}
   .pill{border:1px solid var(--line);border-radius:999px;padding:1px 7px;background:var(--soft);color:var(--acc)}
   .it-top .sp{flex:1}
@@ -126,17 +136,30 @@
   .it-top .tw .rel{font-size:11.5px;font-weight:700;white-space:nowrap}
   .it-top .tw .abs{font-size:10.5px;font-weight:650;letter-spacing:.2px;color:var(--mut);white-space:nowrap}
   .it-body{margin:7px 0 0;font-size:15px;word-break:break-word;white-space:pre-wrap}
-  .it-body.txt{cursor:pointer}
+  /* 본문 여백·테두리는 선택 모드와 상관없이 늘 같은 자리 — 켜고 끌 때 글이 튀지 않습니다.
+     (켜질 때 바뀌는 것은 배경색과 점선 색뿐이라 글자 위치·카드 높이가 0px 도 움직이지 않습니다) */
+  .it-body.txt{cursor:pointer;padding:6px 8px;margin:4px -8px 0;border-radius:8px;
+    outline:1px dashed transparent;outline-offset:0;
+    -webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;
+    transition:background-color .15s ease,outline-color .15s ease}
   .it-body.txt:active{opacity:.6}
+  /* 선택 모드 — 글의 일부만 길게 눌러 골라 복사 (모바일) */
+  .it.selecting{border-color:color-mix(in srgb,var(--line) 60%,var(--acc))}
+  .it.selecting .it-body.txt{cursor:text;-webkit-touch-callout:default;
+    background:color-mix(in srgb,var(--soft) 55%,transparent);
+    outline-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+  .it.selecting .it-body.txt:active{opacity:1}
   .file{display:flex;align-items:center;gap:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--soft)}
   .file .ic{font-size:22px;line-height:1}
   .file .meta{flex:1;min-width:0}
   .file .nm{font-size:13.5px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .file .sz{font-size:11.5px;color:var(--mut);font-weight:650}
-  .it-acts{display:flex;gap:6px;margin-top:9px}
-  .it-acts .btn{height:34px;font-size:12.5px;border-radius:10px;padding:0 11px}
-  .it-acts .sp{flex:1}
+  .it-acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .it-acts .btn{height:34px;font-size:12.5px;border-radius:10px;padding:0 11px;flex:0 1 auto;min-width:0}
+  .it-acts .sp{flex:1 1 auto;min-width:0}
   .it-acts .del{color:var(--danger)}
+  .it-acts .btn.active{border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:var(--soft);
+    color:var(--acc);font-weight:850}
   .empty{text-align:center;color:var(--mut);font-size:13.5px;padding:26px 10px;line-height:1.6}
 
   /* 연결 화면 */
@@ -247,12 +270,14 @@
   /* ---------------------------------------------------------------- 상태 */
   var state = {
     url: '', rt: '', demo: false, items: [], sheetItems: [], rtMap: {}, deletedIds: {}, busy: 0, auto: true,
+    selecting: {},        /* 카드별 「선택하여 복사」 모드 — 켜 두면 누를 때 전체 복사가 되지 않습니다 */
     files: [],            /* 보내기 전에 모아 둔 파일 */
     blobCache: {},        /* fileId → objectURL */
     maxBytes: 12 * 1024 * 1024,
     seen: {}, polling: null, rtSource: null, sending: false,
     driveOk: null,        /* 백엔드가 알려 주는 '드라이브 저장 가능' 여부(모르면 null) */
-    background: false
+    background: false,
+    pendingPaint: false   /* 고르는 중이라 미뤄 둔 목록 그리기 — 고르기가 끝나면 그립니다 */
   };
 
   var $ = function (s) { return document.querySelector(s); };
@@ -266,6 +291,43 @@
     if (cls) e.className = cls;
     if (html !== undefined) e.innerHTML = html;
     return e;
+  }
+
+  /* ---------------------------------------------------------------- 글자 선택 */
+  /* 모바일에서 선택 손잡이를 끌다가 화면이 다시 그려지면 선택이 풀리고 화면이 튑니다.
+     그래서 ① 고른 글을 잡아 두고 ② 다시 그리기를 미루고 ③ 단추를 누르는 순간에도 선택이 살아 있게 합니다. */
+  var selSnapshot = '';       /* 마지막으로 잡아 둔 선택 글 — 단추를 누르는 순간 선택이 풀려도 살아납니다 */
+  var noFlushUntil = 0;       /* 복사 직후 잠깐은 목록을 다시 그리지 않습니다 */
+  function readSel() {
+    try { return window.getSelection ? String(window.getSelection()).trim() : ''; } catch (e) { return ''; }
+  }
+  function anySelecting() {
+    for (var k in state.selecting) { if (state.selecting[k]) return true; }
+    return false;
+  }
+  /** 지금 글자를 고르는 중인가 — 고른 범위가 있거나 「선택 중」 카드가 있으면 true */
+  function selectingNow() { return !!readSel() || anySelecting(); }
+
+  /** 복사하는 사이 브라우저가 선택을 풀어도, 끝난 뒤 원래대로 되돌려 둡니다. */
+  function saveRanges() {
+    try {
+      var s = window.getSelection();
+      if (!s || !s.rangeCount) return null;
+      var out = [];
+      for (var i = 0; i < s.rangeCount; i++) out.push(s.getRangeAt(i).cloneRange());
+      return out;
+    } catch (e) { return null; }
+  }
+  function restoreRanges(ranges) {
+    if (!ranges || !ranges.length || readSel()) return;   /* 선택이 살아 있으면 건드리지 않습니다 */
+    try {
+      var s = window.getSelection();
+      if (!s) return;
+      s.removeAllRanges();
+      ranges.forEach(function (r) {
+        try { if (document.contains(r.startContainer) && document.contains(r.endContainer)) s.addRange(r); } catch (e) {}
+      });
+    } catch (e) {}
   }
 
   /* ---------------------------------------------------------------- 토스트 */
@@ -776,7 +838,9 @@
     }
     navigator.clipboard.readText().then(function (t) {
       if (!t) { toast('클립보드가 비어 있어요.'); return; }
-      $('#txt').value = t;
+      /* 이미 적어 둔 글이 있으면 덮어쓰지 않고 아래에 붙입니다. */
+      var cur = String($('#txt').value || '');
+      $('#txt').value = cur.trim() ? cur.replace(/\s+$/, '') + '\n' + t : t;
       $('#txt').focus();
       sendText();
     }).catch(function () {
@@ -811,16 +875,60 @@
     }).catch(function () { pasteTextAndSend(); });
   }
 
-  function paint() {
+  /** 목록의 지문 — 내용이 그대로인데 다시 그리면 카드가 통째로 지워져 글자 선택이 풀리고 화면이 튑니다. */
+  var lastSig = null;
+  var shownIds = {};          /* 지금 화면에 올라와 있는 카드 id — 새로 온 카드만 살짝 나타나게 */
+  function itemsSig() {
+    var out = [];
+    for (var i = 0; i < state.items.length; i++) {
+      var it = state.items[i] || {};
+      out.push(String(it.id || '') + '|' + String(it.at || '') + '|' + String(it.kind || '') + '|' +
+        String(it.text || '') + '|' + String(it.fileId || '') + '|' + String(it.fileName || '') + '|' + String(it.size || 0));
+    }
+    return out.join('\n');
+  }
+
+  function updateCount() {
+    var c = $('#cnt');
+    if (c) c.textContent = state.items.length ? state.items.length + '개' : '';
+  }
+
+  /** 미뤄 둔 목록 그리기를 지금 합니다 — 고른 글자가 없을 때만. */
+  function flushPendingPaint() {
+    if (!state.pendingPaint) return;
+    if (document.hidden) return;
+    if (readSel()) return;                       /* 아직 고르는 중 — 그대로 두고 기다립니다 */
+    if (Date.now() < noFlushUntil) { setTimeout(flushPendingPaint, 400); return; }
+    state.pendingPaint = false;
+    paint(true);
+  }
+
+  function paint(force) {
+    var sig = itemsSig();
+    if (force !== true) {
+      if (sig === lastSig) { updateCount(); return; }   /* 바뀐 것이 없으면 손대지 않습니다 */
+      if (selectingNow()) {                             /* 고르는 중 — 다음에 이어서 그립니다 */
+        state.pendingPaint = true;
+        return;
+      }
+    }
+    var first = lastSig === null;                /* 처음 그릴 때만 카드가 살짝 나타납니다 */
+    lastSig = sig;
+    state.pendingPaint = false;
     var box = $('#items');
     box.innerHTML = '';
-    $('#cnt').textContent = state.items.length ? state.items.length + '개' : '';
+    updateCount();
     if (!state.items.length) {
+      shownIds = {};
       box.appendChild(el('div', 'empty', '아직 보낸 것이 없어요.<br />위에 글을 붙여넣거나 📎 로 사진을,<br />캡처 화면은 Ctrl+V 로 붙여넣어 보세요.'));
       return;
     }
+    var nextIds = {};
     state.items.forEach(function (it) {
-      var card = el('div', 'it');
+      nextIds[it.id] = 1;
+      var isSel = !!state.selecting[it.id];
+      var card = el('div', 'it' + (isSel ? ' selecting' : '') + (!first && shownIds[it.id] ? ' still' : ''));
+      card.setAttribute('data-id', String(it.id));
       var top = el('div', 'it-top');
       top.appendChild(el('span', 'pill', esc(it.from || '웹')));
       top.appendChild(el('span', '', esc(kindLabel(it))));
@@ -847,7 +955,14 @@
       } else {
         var body = el('div', 'it-body txt', esc(it.text));
         if (it.kind === 'link') body.style.color = 'var(--acc)';
-        body.onclick = function () { copy(it); };
+        body.title = isSel ? '원하는 부분을 길게 눌러 선택한 뒤 「선택 부분」을 누르세요' : '누르면 전체 복사';
+        body.onclick = function () {
+          /* 선택 모드에서는 누르기가 전체 복사로 번지지 않게 합니다. */
+          if (state.selecting[it.id] || card.classList.contains('selecting')) return;
+          var s = window.getSelection ? String(window.getSelection()) : '';
+          if (s && s.trim()) return;
+          copy(it);
+        };
         card.appendChild(body);
       }
 
@@ -863,6 +978,32 @@
         var cp = el('button', 'btn', '📋 복사');
         cp.onclick = function () { copy(it); };
         acts.appendChild(cp);
+        var selCopy = null;
+        var sel = el('button', 'btn' + (isSel ? ' active' : ''), isSel ? '✓ 선택 중' : '✂️ 선택하여 복사');
+        sel.title = '글의 일부분만 길게 눌러 골라 복사합니다';
+        sel.onclick = function (e) {
+          if (e && e.stopPropagation) e.stopPropagation();
+          var on = !state.selecting[it.id];
+          if (on) state.selecting[it.id] = true;
+          else delete state.selecting[it.id];
+          card.classList.toggle('selecting', on);
+          sel.classList.toggle('active', on);
+          sel.textContent = on ? '✓ 선택 중' : '✂️ 선택하여 복사';
+          body.title = on ? '원하는 부분을 길게 눌러 선택한 뒤 「선택 부분」을 누르세요' : '누르면 전체 복사';
+          if (on) {
+            if (!selCopy) { selCopy = makeSelCopy(it); acts.insertBefore(selCopy, sel.nextSibling); }
+          } else {
+            if (selCopy && selCopy.parentNode) selCopy.parentNode.removeChild(selCopy);
+            selCopy = null;
+            clearSelection();                 /* 선택 모드를 끝낼 때만 선택을 풉니다 */
+            flushPendingPaint();              /* 고르는 동안 미뤄 둔 목록을 이제 그립니다 */
+          }
+        };
+        acts.appendChild(sel);
+        if (isSel) {
+          selCopy = makeSelCopy(it);
+          acts.appendChild(selCopy);
+        }
       }
       acts.appendChild(el('span', 'sp'));
       var del = el('button', 'btn del', '🗑');
@@ -872,6 +1013,29 @@
       card.appendChild(acts);
       box.appendChild(card);
     });
+    shownIds = nextIds;
+  }
+
+  /** 「선택 부분」 단추 — 모바일은 단추를 누르는 순간 초점이 옮겨가며 고른 범위를 풀어 버립니다.
+   *  그래서 손가락이 닿는 순간(pointerdown/touchstart)에 고른 글을 미리 잡아 두고,
+   *  마우스·터치의 기본 동작을 막아 선택이 풀리기 전에 복사합니다. */
+  function makeSelCopy(it) {
+    var b = el('button', 'btn', '📋 선택 부분');
+    b.title = '길게 눌러 고른 부분만 복사합니다';
+    function grab() { var s = readSel(); if (s) selSnapshot = s; }
+    b.addEventListener('pointerdown', grab, true);
+    b.addEventListener('touchstart', grab, { capture: true, passive: true });
+    b.addEventListener('mousedown', function (e) {
+      grab();
+      /* 초점이 단추로 옮겨가 선택이 풀리는 것을 막습니다 (선택이 있을 때만) */
+      if (readSel() && e && e.preventDefault) e.preventDefault();
+    });
+    b.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (e && e.preventDefault) e.preventDefault();
+      copySelection(it);
+    });
+    return b;
   }
 
   function kindLabel(it) {
@@ -890,6 +1054,31 @@
     }).catch(function () {
       toast('복사하지 못했어요. 길게 눌러 복사해 주세요.', { err: true });
     });
+  }
+
+  /** 선택 모드에서 길게 눌러 고른 부분만 복사합니다(모바일).
+   *  단추를 누를 때 선택이 이미 풀렸더라도, 손가락이 닿던 순간 잡아 둔 글을 씁니다. */
+  function copySelection(it) {
+    var live = readSel();
+    if (live) selSnapshot = live;
+    var s = live || selSnapshot;
+    if (!s) { toast('복사할 부분을 먼저 길게 눌러 선택해 주세요.'); return; }
+    var keep = saveRanges();
+    noFlushUntil = Date.now() + 800;        /* 복사하는 사이 목록을 다시 그리지 않습니다 */
+    copyText(s).then(function () {
+      toast('✅ 선택한 부분을 복사했어요');
+      restoreRanges(keep);                  /* 고른 범위는 그대로 두어 바로 이어서 고를 수 있게 */
+    }).catch(function () {
+      toast('복사하지 못했어요. 길게 눌러 나오는 「복사」를 눌러 주세요.', { err: true });
+      restoreRanges(keep);
+    }).then(function () { setTimeout(flushPendingPaint, 900); });
+  }
+
+  function clearSelection() {
+    try {
+      if (window.getSelection) window.getSelection().removeAllRanges();
+    } catch (e) {}
+    selSnapshot = '';
   }
 
   function copyText(t) {
@@ -1532,6 +1721,48 @@
       if (!document.hidden && state.url && !state.demo) load({ silent: true }).catch(function () {});
     });
   }
+
+  /* ---------------------------------------------------------------- 고르기 안정화 */
+  /** 화면에 올라온 카드의 「1분 전」 같은 상대 시간만 다시 씁니다 — 카드를 새로 그리지 않습니다. */
+  function refreshTimes() {
+    var box = $('#items');
+    if (!box || !box.children.length) return;
+    var byId = {};
+    state.items.forEach(function (it) { byId[String(it.id)] = it; });
+    Array.prototype.forEach.call(box.children, function (card) {
+      var id = card.getAttribute ? card.getAttribute('data-id') : '';
+      var it = id ? byId[id] : null;
+      if (!it) return;
+      var rel = card.querySelector('.tw .rel');
+      if (!rel) return;
+      var t = timeText(it.at);
+      if (rel.textContent !== t) rel.textContent = t;
+    });
+  }
+  setInterval(refreshTimes, 30000);
+
+  /* 고른 글은 풀리지 않게 잡아 두고, 고르기가 끝나면 미뤄 둔 목록을 이어서 그립니다. */
+  document.addEventListener('selectionchange', function () {
+    var s = readSel();
+    if (s) selSnapshot = s;
+    if (state.pendingPaint && !s) setTimeout(flushPendingPaint, 80);
+  });
+  /* 단추를 누르면 초점이 옮겨가며 고른 범위가 풀립니다 — 선택이 있을 때는 기본 동작을 막아 지킵니다.
+     (터치에서도 브라우저가 mousedown 을 보내므로 이 한 곳으로 같이 막힙니다)
+     · 단추·파일 고르기: 어디에 있든
+     · 목록 카드 안: 본문 글(.it-body.txt)을 빼고 — 시각·버튼·빈 자리를 눌러도 고른 글이 풀리지 않게 */
+  document.addEventListener('mousedown', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var s = readSel();
+    if (!s) return;
+    var onBtn = !!t.closest('button,label.btn');
+    var inList = !!t.closest('#items');
+    var inText = !!t.closest('.it-body.txt');
+    if (!onBtn && !(inList && !inText)) return;
+    selSnapshot = s;
+    if (e.preventDefault) e.preventDefault();
+  }, true);
 
   /* 서비스 워커 — 공유하기(POST)를 받아 두는 역할 */
   if ('serviceWorker' in navigator) {

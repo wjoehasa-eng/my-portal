@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#eef1f7" />
-<meta name="portal-version" content="3.7.7" />
+<meta name="portal-version" content="3.7.8" />
 <title>나만의 포털</title>
 <!-- 한글 글꼴: 스위트 SUITE Medium (화면 가독성 전용 · 살짝 둥글고 눈이 편한 서체) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -651,6 +651,7 @@
 <div id="ctxMenu" class="hidden" role="menu"></div>
 <div id="toasts"></div>
 <input type="file" id="fileInput" accept=".html,.htm,text/html" class="hidden" />
+<input type="file" id="fileRestore" accept=".json,application/json" class="hidden" />
 
 <script>
 (function () {
@@ -3325,6 +3326,7 @@
     html += '<a href="#" id="fRefresh">↻ 새로고침</a>';
     if (!state.demo) html += '<span class="sep">|</span><a href="#" id="fSheet">▦ 시트 열기</a>';
     html += '<span class="sep">|</span><a href="#" id="fImport">📥 북마크 가져오기</a>';
+    html += '<span class="sep">|</span><a href="#" id="fRestore" title="이 앱에서 내려받은 JSON 백업 파일로 포털 전체(링크·카테고리·배치)를 되돌립니다.">♻️ 백업 JSON 복원</a>';
     html += '<span class="sep">|</span><a href="#" id="fExport" title="지금 포털 전체(링크·카테고리·배치)를 JSON 파일로 내려받습니다. 연결 주소는 담지 않습니다.">⤓ JSON 백업</a>';
     html += '<span class="sep">|</span><a href="#" id="fDemo">?demo=1 데모</a>';
     if (!state.demo) html += '<span class="sep">|</span><a href="#" id="fConn">연결 주소</a>';
@@ -3332,6 +3334,7 @@
     $('#fRefresh').onclick = function (e) { e.preventDefault(); load({ silent: !!state.data }); };
     if ($('#fSheet')) $('#fSheet').onclick = function (e) { e.preventDefault(); openSheet(); };
     $('#fImport').onclick = function (e) { e.preventDefault(); pickFile(); };
+    $('#fRestore').onclick = function (e) { e.preventDefault(); pickRestoreFile(); };
     $('#fExport').onclick = function (e) { e.preventDefault(); exportJson(); };
     $('#fDemo').onclick = function (e) { e.preventDefault(); location.href = location.pathname + '?demo=1'; };
     if ($('#fConn')) $('#fConn').onclick = function (e) { e.preventDefault(); renderConnect(null, true); };
@@ -5252,6 +5255,7 @@
 
   /* ---------------------------------------------------------------- import */
   function pickFile() { $('#fileInput').value = ''; $('#fileInput').click(); }
+  function pickRestoreFile() { $('#fileRestore').value = ''; $('#fileRestore').click(); }
 
   var ROOT_FOLDERS = ['북마크바', '북마크 바', '즐겨찾기 모음', '즐겨찾기', '기타 북마크', 'bookmarks bar', 'bookmarks toolbar', 'favorites bar', 'other bookmarks'];
 
@@ -5453,6 +5457,74 @@
         renderAll();
         changed();
         toast(fresh.length + '개를 가져왔습니다' + (moved ? ' · 기존 ' + moved + '개도 폴더 구조에 맞춰 다시 배치' : ''));
+      };
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했습니다.', true); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  /* ---------------------------------------------------------------- 백업 JSON 복원
+     ⤓ JSON 백업으로 받은 파일을 다시 골라 지금 포털을 그 내용으로 되돌립니다.
+     { app:'my-portal', data:{…} } 묶음과 data 만 있는 파일 모두 받습니다. */
+  function restoreFlow(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var pack = null;
+      try { pack = JSON.parse(String(reader.result || '')); }
+      catch (e) { toast('JSON 파일을 읽지 못했습니다. 파일이 손상되지 않았는지 확인해 주세요.', true); return; }
+      var d = (pack && pack.app === 'my-portal' && pack.data) ? pack.data
+        : (pack && Array.isArray(pack.links) && Array.isArray(pack.cats) ? pack : null);
+      if (!d || !Array.isArray(d.links) || !Array.isArray(d.cats)) {
+        toast('이 포털의 백업 JSON이 아닙니다. ⤓ JSON 백업으로 받은 파일을 골라 주세요.', true);
+        return;
+      }
+      var restored = normalizeData({
+        portalTitle: d.title || '나만의 포털',
+        theme: d.theme,
+        cats: d.cats, links: d.links,
+        collapsed: d.collapsed, collapsedGroups: d.collapsedGroups
+      });
+      /* normalizeData가 읽지 않는 배치 목록은 백업 값을 그대로 되살립니다. */
+      if (Array.isArray(d.soloGroups)) restored.soloGroups = d.soloGroups.map(String).filter(Boolean);
+      if (Array.isArray(d.pinOrder)) restored.pinOrder = d.pinOrder.map(String).filter(Boolean);
+      if (Array.isArray(d.tabOrder)) restored.tabOrder = d.tabOrder.map(String);
+      if (Array.isArray(d.hiddenTabs)) restored.hiddenTabs = d.hiddenTabs.map(String);
+      if (Array.isArray(d.favZones)) restored.favZones = d.favZones.filter(function (z) { return z && typeof z === 'object'; });
+      if (d.defaultTab) restored.defaultTab = String(d.defaultTab);
+      syncBoard(restored);
+
+      var oldLinks = state.data ? state.data.links.length : 0;
+      var oldCats = state.data ? state.data.cats.length : 0;
+      var when = '';
+      if (pack && pack.exportedAt) {
+        var t = new Date(pack.exportedAt);
+        if (!isNaN(t.getTime())) when = t.getFullYear() + '.' + ('0' + (t.getMonth() + 1)).slice(-2) + '.' + ('0' + t.getDate()).slice(-2) + ' ' + ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+      }
+      var ver = (pack && pack.version) ? String(pack.version) : '';
+
+      openModal(
+        '<div class="sh-head"><h3>백업 JSON 복원</h3><button class="x" id="mX">✕</button></div>' +
+        '<p style="font-size:13.5px;margin:0 0 10px">이 백업에는 <b>링크 ' + restored.links.length + '개 · 카테고리 ' + restored.cats.length + '개</b>가 담겨 있습니다.' +
+          (when ? '<br><span style="color:var(--mut);font-size:12.5px">백업 시각 ' + esc(when) + (ver ? ' · 버전 ' + esc(ver) : '') + '</span>' : '') + '</p>' +
+        '<p class="imp-warn">⚠️ 지금 포털의 링크 ' + oldLinks + '개 · 카테고리 ' + oldCats + '개가 모두 지워지고 백업 내용으로 바뀝니다. ' +
+          '필요하면 먼저 <b>⤓ JSON 백업</b>으로 지금 상태를 받아 두세요.</p>' +
+        '<div class="sh-foot"><button class="btn" id="mCancel">취소</button>' +
+        '<button class="btn primary" id="rstGo">백업 내용으로 바꾸기</button></div>'
+      );
+      $('#mX').onclick = $('#mCancel').onclick = closeModal;
+      $('#rstGo').onclick = function () {
+        state.data = restored;
+        state.edit = false;
+        state.editDirty = false;
+        state.tab = '';
+        state.tabCollapsed = {};
+        state.tabCollapsedGroups = {};
+        persistCollapsed();
+        persistTabCollapsed();
+        closeModal();
+        renderAll();
+        changed();
+        toast('백업에서 복원했습니다 · 링크 ' + restored.links.length + '개 · 카테고리 ' + restored.cats.length + '개');
       };
     };
     reader.onerror = function () { toast('파일을 읽지 못했습니다.', true); };
@@ -6611,6 +6683,10 @@
     $('#fileInput').addEventListener('change', function () {
       var f = this.files && this.files[0];
       if (f) importFlow(f);
+    });
+    $('#fileRestore').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (f) restoreFlow(f);
     });
 
     $('#ovl').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
