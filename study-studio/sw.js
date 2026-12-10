@@ -7,7 +7,7 @@
  *  - 글꼴(Pretendard)만 다른 주소라서, 한 번 받은 뒤에는 캐시에서 씁니다.
  * 이 폴더 밖(다른 앱)은 건드리지 않습니다.
  */
-const CACHE = 'study-studio-v1';
+const CACHE = 'study-studio-v2';
 const SHELL = [
   './',
   './index.html',

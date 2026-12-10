@@ -401,6 +401,32 @@
         </div>
 
         <div id="boss-list" class="flex flex-col gap-3.5"></div>
+
+        <!-- 학습 게임 보관함 (지금까지 만든 학습 앱) -->
+        <div class="toss-card p-5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-[15px] font-bold text-toss-text flex items-center gap-1.5">
+              <span>🎮</span>
+              <span>학습 게임 보관함</span>
+            </h3>
+            <button id="btn-add-game" class="btn-press shrink-0 px-3 py-1.5 rounded-full bg-toss-blueLight text-toss-blue text-[12px] font-bold">+ 게임 추가</button>
+          </div>
+          <p class="text-[12.5px] text-toss-sub leading-relaxed mt-1">
+            지금까지 만든 학습 앱이 여기에 모여 있어요. 카드를 누르면 새 창에서 바로 열립니다.
+          </p>
+
+          <div id="game-add-form" class="hidden mt-3 p-3 rounded-[14px] bg-toss-bg flex flex-col gap-2">
+            <input id="input-game-title" type="text" placeholder="게임 이름 (예: 받아내림 쿠키 게임)" class="px-3 py-2.5 rounded-[10px] bg-white text-[13px] text-toss-text placeholder-toss-muted focus:outline-none focus:ring-1 focus:ring-toss-blue" />
+            <input id="input-game-url" type="url" inputmode="url" placeholder="주소 (https://...)" class="px-3 py-2.5 rounded-[10px] bg-white text-[13px] text-toss-text placeholder-toss-muted focus:outline-none focus:ring-1 focus:ring-toss-blue" />
+            <div class="flex gap-2">
+              <button id="btn-game-save" class="btn-press flex-1 py-2.5 rounded-[10px] bg-toss-blue text-white text-[13px] font-bold">저장</button>
+              <button id="btn-game-cancel" class="btn-press px-4 py-2.5 rounded-[10px] bg-white text-toss-sub text-[13px] font-bold">취소</button>
+            </div>
+          </div>
+
+          <div id="game-list" class="flex flex-col gap-2 mt-3"></div>
+          <p id="game-empty" class="hidden text-[12px] text-toss-muted mt-3">아직 담긴 게임이 없어요. 「+ 게임 추가」로 넣어 주세요.</p>
+        </div>
       </div>
 
       <!-- ==================== TAB 3: 리포트 & 설정 ==================== -->
@@ -444,11 +470,12 @@
               <span>🎨</span>
               <span>아이 기분 스티커</span>
             </h3>
-            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-toss-greenLight text-[#008A4F]">기기 전용</span>
+            <span id="sticker-scope-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-toss-greenLight text-[#008A4F]">기기 전용</span>
           </div>
           <p class="text-[12.5px] text-toss-sub leading-relaxed">
             3×3 스티커판 사진 <b>1장</b>을 올리면 9칸으로 잘라 아이 기분 선택에 씁니다.
-            사진은 <b>이 기기 브라우저 안에만</b> 저장되며 서버·클라우드·공개 저장소로 보내지 않습니다.
+            사진은 <b>이 기기</b>와, 자동 동기화를 켠 경우 <b>내 비공개 구글 시트</b>에만 저장되고
+            공개 저장소·다른 사람에게는 가지 않습니다.
           </p>
 
           <label id="sticker-upload-label" for="input-mood-sheet" class="btn-press mt-3 flex items-center justify-center gap-2 w-full py-3 rounded-[14px] bg-toss-blueLight text-toss-blue font-bold text-[13.5px] cursor-pointer">
@@ -505,6 +532,41 @@
           <h3 class="text-[15px] font-bold text-toss-text mb-1">반복되는 막힘 유형</h3>
           <p class="text-[12px] text-toss-muted mb-4">다음에 어떤 미니게임을 만들면 좋을지 한눈에 봐요</p>
           <div id="report-tags-chart" class="flex flex-col gap-3"></div>
+        </div>
+
+        <!-- ☁️ 아이패드·폰 자동 동기화 -->
+        <div class="toss-card p-5">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h3 class="text-[15px] font-bold text-toss-text flex items-center gap-1.5">
+              <span>☁️</span>
+              <span>아이패드·폰 자동 동기화</span>
+            </h3>
+            <span id="sync-badge" class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-toss-bg text-toss-muted">연결 안 됨</span>
+          </div>
+          <p class="text-[12.5px] text-toss-sub leading-relaxed">
+            내 구글 시트(<b>[비공개] 공부 스튜디오</b>)에 기록을 모아 두면 아이패드와 폰 어느 쪽에서 공부해도 같은 기록이 됩니다.
+            학습 기록·게임 소재·문제 사진·기분 스티커·게임 보관함이 함께 오갑니다.
+          </p>
+
+          <input id="input-sync-url" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" class="mt-3 w-full px-3.5 py-2.5 rounded-[12px] bg-toss-bg text-[12.5px] text-toss-text placeholder-toss-muted focus:outline-none focus:ring-2 focus:ring-toss-blue" />
+
+          <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+            <button id="btn-sync-save" class="btn-press py-3 rounded-[14px] bg-toss-blue text-white font-bold text-[13px]">저장하고 연결</button>
+            <button id="btn-sync-now" class="btn-press py-3 rounded-[14px] bg-toss-bg text-toss-text font-bold text-[13px]">지금 동기화</button>
+          </div>
+
+          <button id="btn-sync-link" class="btn-press mt-2 w-full py-3 rounded-[14px] bg-toss-blueLight text-toss-blue font-bold text-[13px]">
+            🔗 다른 기기 연결 링크 복사
+          </button>
+
+          <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-toss-border/70">
+            <span id="sync-status" class="text-[11.5px] font-semibold text-toss-muted">아직 연결하지 않았어요</span>
+            <button id="btn-sync-off" class="hidden btn-press shrink-0 text-[11.5px] font-bold text-toss-red py-1 px-1">연결 해제</button>
+          </div>
+          <p class="text-[11px] text-toss-muted leading-relaxed mt-2">
+            아이패드·폰에서 위 링크를 <b>한 번만</b> 열면 자동으로 연결돼요. 끊으려면 「연결 해제」를 누르세요.
+            (기록은 내 구글 계정에만 저장되고 밖으로 나가지 않아요)
+          </p>
         </div>
 
         <!-- Data Management -->
@@ -652,7 +714,7 @@
     ========================================================================= */
     // 기존에 쌓인 기록을 그대로 쓰기 위해 DB 이름은 그대로 둡니다.
     const DB_NAME = 'MathStudioDB';
-    const DB_VERSION = 2;
+    const DB_VERSION = 3;   // v3: 학습 게임 보관함(games) 저장소 추가
 
     // 국어·영어·쓰기·수리 등 전반적인 학습에서 막히는 유형
     const PROBLEM_TAGS = [
@@ -702,6 +764,15 @@
     const STICKER_TONES = ['neutral', 'happy', 'sad', 'happy', 'sad', 'sad', 'happy', 'happy', 'happy'];
     const STICKER_SIZE = 256;
 
+    // 학습 게임 보관함 기본 목록 (지우면 이 기기에서는 다시 생기지 않습니다)
+    const DEFAULT_GAMES = [
+      { id: 'g-split-minus', title: '앞수 가르기 뺄셈', url: 'https://wjoehasa-eng.github.io/my-portal/split-minus/', emoji: '🍦', order: 1 },
+      { id: 'g-cookie-minus', title: '쿠키 먹고 빼기!', url: 'https://wjoehasa-eng.github.io/my-portal/cookie-minus/', emoji: '🍪', order: 2 },
+      { id: 'g-box-minus', title: '사탕 빈칸 뺄셈', url: 'https://wjoehasa-eng.github.io/my-portal/box-minus/', emoji: '🍬', order: 3 },
+      { id: 'g-line-minus', title: '수직선 수막대 뺄셈', url: 'https://wjoehasa-eng.github.io/my-portal/line-minus/', emoji: '📏', order: 4 },
+      { id: 'g-monster-math', title: '괴물 격파! 수학 워밍업', url: 'https://wjoehasa-eng.github.io/monster-math-warmup/', emoji: '⚔️', order: 5 }
+    ];
+
     const appState = {
       // Settings (Timer OFF by default!)
       settings: {
@@ -721,8 +792,11 @@
       sessionYellowTimestamps: [],
       pendingEndType: 'complete', // 'stop' | 'complete' | 'yellow_stop'
 
-      // 기기 전용 기분 스티커 (3×3 사진에서 잘라 IndexedDB에만 저장)
+      // 기기 전용 기분 스티커 (3×3 사진에서 잘라 IndexedDB에 저장 · 시트 연결 시 기기끼리 공유)
       moodStickers: [],
+
+      // 학습 게임 보관함 (지금까지 만든 학습 앱)
+      games: [],
 
       // Capture Modal
       captureMode: 'PASS', // 'PASS' | 'STOP' | 'MANUAL'
@@ -759,6 +833,9 @@
             }
             if (!db.objectStoreNames.contains('customMoodStickers')) {
               db.createObjectStore('customMoodStickers', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('games')) {
+              db.createObjectStore('games', { keyPath: 'id' });
             }
           };
           req.onsuccess = (e) => {
@@ -1042,8 +1119,10 @@
     }
 
     async function saveSettings() {
+      appState.settings.updatedAt = Date.now();
       await DB.put('settings', appState.settings);
       applyTimerVisibility();
+      queueSync();
     }
 
     function applyTimerVisibility() {
@@ -1063,8 +1142,8 @@
           DB.getAll('sessions'),
           DB.getAll('bosses')
         ]);
-        appState.sessions = sessions.sort((a, b) => b.timestamp - a.timestamp);
-        appState.bosses = bosses.sort((a, b) => b.timestamp - a.timestamp);
+        appState.sessions = sessions.filter((r) => r && !r.deleted).sort((a, b) => b.timestamp - a.timestamp);
+        appState.bosses = bosses.filter((r) => r && !r.deleted).sort((a, b) => b.timestamp - a.timestamp);
 
         const hasUnchecked = appState.sessions.some((s) => !s.dadChecked);
         document.getElementById('dad-badge-dot').classList.toggle('hidden', !hasUnchecked);
@@ -1233,11 +1312,13 @@
         memo: memo || `${tags[0]} 관련 막힌 문제`,
         photoDataUrl: appState.capturePhotoDataUrl || '',
         status: 'collected',
-        gameUrl: ''
+        gameUrl: '',
+        updatedAt: Date.now()
       };
 
       await DB.put('bosses', boss);
       await refreshData();
+      queueSync();
       closeCaptureModal();
 
       if (appState.captureMode === 'PASS') {
@@ -1333,11 +1414,13 @@
         dadChecked: false,
         positives: [],
         warnings: [],
-        recoveries: []
+        recoveries: [],
+        updatedAt: Date.now()
       };
 
       await DB.put('sessions', session);
       await refreshData();
+      queueSync();
 
       document.getElementById('mood-step-select').classList.add('hidden');
       document.getElementById('mood-step-thanks').classList.remove('hidden');
@@ -1391,8 +1474,10 @@
 
       session[field] = arr;
       session.dadChecked = true;
+      session.updatedAt = Date.now();
       await DB.put('sessions', session);
       await refreshData();
+      queueSync();
       const fresh = appState.sessions.find((s) => s.id === session.id) || session;
       renderMirrorContent(fresh);
     }
@@ -1692,9 +1777,11 @@
           const boss = appState.bosses.find((x) => x.id === btn.dataset.bossId);
           if (!boss) return;
           boss.status = btn.dataset.status;
+          boss.updatedAt = Date.now();
           await DB.put('bosses', boss);
           await refreshData();
           renderLabTab();
+          queueSync();
           if (boss.status === 'defeated') showToast('🏆 통과 완료! 아이와 함께 성취감을 나눠보세요!');
         };
       });
@@ -1704,9 +1791,11 @@
           const boss = appState.bosses.find((x) => x.id === input.dataset.urlBoss);
           if (!boss) return;
           boss.gameUrl = input.value.trim();
+          boss.updatedAt = Date.now();
           await DB.put('bosses', boss);
           await refreshData();
           renderLabTab();
+          queueSync();
           showToast('게임 링크가 저장되었어요');
         };
       });
@@ -1727,11 +1816,14 @@
 
       listEl.querySelectorAll('.btn-del-boss').forEach((btn) => {
         btn.onclick = async () => {
-          const ok = await showConfirmModal('소재 카드를 삭제할까요?', '삭제된 사진과 메모는 복구할 수 없어요.');
+          const ok = await showConfirmModal('소재 카드를 삭제할까요?', '삭제된 사진과 메모는 복구할 수 없어요.', '삭제');
           if (!ok) return;
-          await DB.delete('bosses', btn.dataset.delBoss);
+          const boss = appState.bosses.find((x) => x.id === btn.dataset.delBoss) || { id: btn.dataset.delBoss };
+          // 시트에도 삭제 표시를 남겨 다른 기기에서 다시 살아나지 않게 합니다.
+          await DB.put('bosses', { ...boss, deleted: true, updatedAt: Date.now() });
           await refreshData();
           renderLabTab();
+          queueSync();
           showToast('삭제되었어요');
         };
       });
@@ -1954,7 +2046,8 @@
       await loadMoodStickers();
       renderStickerSection();
       renderMoodOptions();
-      showToast('🎨 스티커 9칸이 이 기기에만 저장되었어요');
+      showToast('🎨 스티커 9칸이 저장되었어요' + (SYNC.url ? ' · 다른 기기로도 함께 갑니다' : ' · 이 기기에만 저장'));
+      queueSync();
     }
 
     async function clearMoodStickers() {
@@ -1962,7 +2055,9 @@
       await loadMoodStickers();
       renderStickerSection();
       renderMoodOptions();
-      showToast('스티커를 지웠어요 · 공개용 기본 이모지로 돌아갑니다');
+      showToast(SYNC.url
+        ? '스티커를 지웠어요 · 다음 동기화 때 시트에 있는 스티커가 다시 채워집니다'
+        : '스티커를 지웠어요 · 기본 이모지로 돌아갑니다');
     }
 
     function renderStickerSection() {
@@ -1983,7 +2078,9 @@
       }
 
       uploadText.textContent = '스티커판 사진 바꾸기';
-      status.textContent = '9칸 저장됨 · 이 기기 전용';
+      status.textContent = '9칸 저장됨 · ' + (syncEndpoint() ? '내 시트와 동기화' : '이 기기 전용');
+      const scopeBadge = document.getElementById('sticker-scope-badge');
+      if (scopeBadge) scopeBadge.textContent = syncEndpoint() ? '내 기기 + 내 시트' : '기기 전용';
       resetBtn.classList.remove('hidden');
       preview.classList.remove('hidden');
       preview.innerHTML = appState.moodStickers.map((s) => {
@@ -2106,14 +2203,466 @@
     }
 
     /* =========================================================================
-       12. EVENT BINDINGS & INIT
+       13. 학습 게임 보관함 (지금까지 만든 학습 앱)
+       - 기본 5개는 저장소가 비어 있을 때 한 번만 채웁니다.
+       - 직접 추가·삭제할 수 있고, 목록은 구글 시트(games 탭)로도 동기화됩니다.
+    ========================================================================= */
+    async function loadGames() {
+      try {
+        const all = await DB.getAll('games');
+        if (all.length === 0) {
+          for (const g of DEFAULT_GAMES) {
+            await DB.put('games', { ...g, deleted: false, updatedAt: 0 });
+          }
+          appState.games = DEFAULT_GAMES.map((g) => ({ ...g, deleted: false, updatedAt: 0 }));
+          return;
+        }
+        appState.games = all
+          .filter((g) => g && !g.deleted)
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+      } catch (err) {
+        console.error('Games load error:', err);
+        appState.games = [];
+      }
+    }
+
+    function renderGames() {
+      const list = document.getElementById('game-list');
+      const empty = document.getElementById('game-empty');
+      if (!list || !empty) return;
+      if (!appState.games.length) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      list.innerHTML = appState.games.map((g) => `
+        <div class="flex items-center gap-2 py-2 px-3 rounded-[14px] bg-toss-bg border border-toss-border">
+          <a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="btn-press flex items-center gap-2 flex-1 min-w-0">
+            <span class="text-[20px] leading-none">${escapeHtml(g.emoji || '🎮')}</span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-[13px] font-bold text-toss-text leading-tight truncate">${escapeHtml(g.title)}</span>
+              <span class="block text-[10.5px] text-toss-muted">바로 열기 ↗</span>
+            </span>
+          </a>
+          <button data-del-game="${g.id}" class="btn-del-game btn-press shrink-0 text-[12px] font-bold text-toss-muted py-1 px-1">✕</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.btn-del-game').forEach((btn) => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delGame;
+          const game = appState.games.find((g) => g.id === id);
+          const ok = await showConfirmModal(
+            '보관함에서 뺄까요?',
+            '"' + (game ? game.title : '이 게임') + '" 카드가 사라집니다. 게임 자체는 그대로 있어요.',
+            '빼기'
+          );
+          if (!ok) return;
+          await DB.put('games', {
+            id,
+            title: game ? game.title : '',
+            url: game ? game.url : '',
+            emoji: game ? game.emoji : '',
+            order: game ? game.order : 0,
+            deleted: true,
+            updatedAt: Date.now()
+          });
+          await loadGames();
+          renderGames();
+          queueSync();
+          showToast('보관함에서 뺐어요');
+        };
+      });
+    }
+
+    async function addGameFromForm() {
+      const titleEl = document.getElementById('input-game-title');
+      const urlEl = document.getElementById('input-game-url');
+      const title = (titleEl.value || '').trim();
+      let url = (urlEl.value || '').trim();
+      if (!title) { showToast('게임 이름을 적어 주세요'); return; }
+      if (!url) { showToast('게임 주소를 적어 주세요'); return; }
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      const order = appState.games.reduce((m, g) => Math.max(m, g.order || 0), 0) + 1;
+      await DB.put('games', { id: uid(), title, url, emoji: '🎮', order, deleted: false, updatedAt: Date.now() });
+      await loadGames();
+      renderGames();
+      queueSync();
+      titleEl.value = '';
+      urlEl.value = '';
+      document.getElementById('game-add-form').classList.add('hidden');
+      showToast('게임을 보관함에 담았어요');
+    }
+
+    /* =========================================================================
+       14. ☁️ 구글 시트 양방향 동기화 (아이패드 ↔ 폰)
+       - 기록마다 id + updatedAt 으로 최신 것을 남깁니다.
+       - 삭제는 deleted 표시(묘비)로 보내 다른 기기에서 되살아나지 않게 합니다.
+       - 앱을 열 때 · 다시 앞으로 올 때 · 기록이 바뀔 때 잠잠히 동기화합니다.
+    ========================================================================= */
+    const SYNC = {
+      KEY_URL: 'ss_sync_url',
+      KEY_AT: 'ss_sync_at',
+      KEY_SENT: 'ss_photo_sent',
+      PHOTO_BUDGET: 40000,
+      url: '',
+      busy: false,
+      again: false,
+      timer: null,
+      lastAt: 0
+    };
+
+    function b64urlEncode(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function b64urlDecode(str) {
+      const s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+      const padded = s + '='.repeat((4 - (s.length % 4)) % 4);
+      const bin = atob(padded);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function normalizeSyncUrl(raw) {
+      const v = String(raw || '').trim();
+      if (!/^https?:\/\//i.test(v)) return '';
+      return v;
+    }
+
+    function syncEndpoint() {
+      if (SYNC.url) return SYNC.url;
+      try { return localStorage.getItem(SYNC.KEY_URL) || ''; } catch (err) { return ''; }
+    }
+
+    // #s=<연결 코드> 로 열렸으면 주소를 읽어 저장하고, 주소창에서는 바로 지웁니다.
+    function readSyncHash() {
+      const hash = location.hash || '';
+      if (hash.indexOf('#s=') !== 0) return false;
+      const raw = hash.slice(3);
+      let url = '';
+      try { url = raw.indexOf('http') === 0 ? raw : b64urlDecode(raw); } catch (err) { url = ''; }
+      url = normalizeSyncUrl(url);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+      if (!url) return false;
+      try { localStorage.setItem(SYNC.KEY_URL, url); } catch (err) {}
+      SYNC.url = url;
+      return true;
+    }
+
+    function setSyncBadge(kind) {
+      const badge = document.getElementById('sync-badge');
+      if (!badge) return;
+      const map = {
+        off: ['연결 안 됨', 'bg-toss-bg text-toss-muted'],
+        busy: ['동기화 중', 'bg-toss-blueLight text-toss-blue'],
+        ok: ['연결됨', 'bg-toss-greenLight text-[#008A4F]'],
+        err: ['확인 필요', 'bg-toss-redLight text-toss-red']
+      };
+      const m = map[kind] || map.off;
+      badge.textContent = m[0];
+      badge.className = 'shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ' + m[1];
+    }
+
+    function setSyncStatus(text, kind) {
+      const el = document.getElementById('sync-status');
+      if (el) el.textContent = text;
+      if (kind) setSyncBadge(kind);
+    }
+
+    function renderSyncSection() {
+      SYNC.url = syncEndpoint();
+      const input = document.getElementById('input-sync-url');
+      const offBtn = document.getElementById('btn-sync-off');
+      const linkBtn = document.getElementById('btn-sync-link');
+      const nowBtn = document.getElementById('btn-sync-now');
+      if (input) input.value = SYNC.url;
+      const on = Boolean(SYNC.url);
+      if (offBtn) offBtn.classList.toggle('hidden', !on);
+      if (linkBtn) linkBtn.classList.toggle('hidden', !on);
+      if (nowBtn) nowBtn.classList.toggle('hidden', !on);
+      const savedAt = Number(localStorage.getItem(SYNC.KEY_AT) || 0);
+      SYNC.lastAt = savedAt;
+      if (!on) {
+        setSyncStatus('아직 연결하지 않았어요', 'off');
+      } else if (savedAt) {
+        setSyncStatus('마지막 동기화 · ' + formatDateTime(savedAt), 'ok');
+      } else {
+        setSyncStatus('연결됨 · 아직 옮긴 기록이 없어요', 'ok');
+      }
+    }
+
+    async function syncCall(action, data, timeoutMs) {
+      const url = syncEndpoint();
+      if (!url) throw new Error('NO_URL');
+      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctl ? setTimeout(() => ctl.abort(), timeoutMs || 25000) : null;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, data: data || {} }),
+          redirect: 'follow',
+          cache: 'no-store',
+          signal: ctl ? ctl.signal : undefined
+        });
+        const text = await res.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (err) { json = null; }
+        if (!json || json.ok !== true) {
+          throw new Error((json && json.message) || ('HTTP ' + res.status));
+        }
+        return json;
+      } finally {
+        if (tid) clearTimeout(tid);
+      }
+    }
+
+    // 시트 한 칸(5만 자) 제한을 넘지 않게 사진을 줄입니다. (그래도 넘으면 서버가 나누어 저장)
+    function shrinkForSync(dataUrl) {
+      if (!dataUrl || dataUrl.length <= SYNC.PHOTO_BUDGET) return Promise.resolve(dataUrl || '');
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const steps = [[800, 0.7], [700, 0.66], [620, 0.62], [560, 0.58], [500, 0.54], [440, 0.5], [380, 0.46], [320, 0.42]];
+          let best = dataUrl;
+          for (let i = 0; i < steps.length; i += 1) {
+            const maxW = steps[i][0];
+            const q = steps[i][1];
+            let w = img.width || maxW;
+            let h = img.height || maxW;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const out = canvas.toDataURL('image/jpeg', q);
+            if (out.length <= SYNC.PHOTO_BUDGET) return resolve(out);
+            best = out;
+          }
+          resolve(best);
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function readPhotoSent() {
+      try { return JSON.parse(localStorage.getItem(SYNC.KEY_SENT) || '{}') || {}; } catch (err) { return {}; }
+    }
+
+    async function buildSyncPayload() {
+      const [sessions, bosses, stickers, games] = await Promise.all([
+        DB.getAll('sessions'),
+        DB.getAll('bosses'),
+        DB.getAll('customMoodStickers'),
+        DB.getAll('games')
+      ]);
+      const sent = readPhotoSent();
+      const nextSent = { ...sent };
+      const outBosses = [];
+      for (const b of bosses) {
+        const copy = { ...b, photoDataUrl: '' };
+        if (b.photoDataUrl && !b.deleted && sent[b.id] !== b.updatedAt) {
+          copy.photoDataUrl = await shrinkForSync(b.photoDataUrl);
+          nextSent[b.id] = b.updatedAt;
+        }
+        outBosses.push(copy);
+      }
+      return {
+        data: {
+          sessions: sessions,
+          bosses: outBosses,
+          stickers: stickers,
+          games: games,
+          settings: { ...appState.settings }
+        },
+        nextSent: nextSent
+      };
+    }
+
+    async function applyMerged(merged) {
+      let touched = false;
+      const m = merged || {};
+
+      const localSessions = await DB.getAll('sessions');
+      const sMap = new Map(localSessions.map((r) => [r.id, r]));
+      for (const r of m.sessions || []) {
+        if (!r || !r.id) continue;
+        const L = sMap.get(r.id);
+        if (r.deleted) {
+          if (L && (r.updatedAt || 0) >= (L.updatedAt || 0)) { await DB.delete('sessions', r.id); touched = true; }
+          continue;
+        }
+        if (!L || (r.updatedAt || 0) > (L.updatedAt || 0)) { await DB.put('sessions', r); touched = true; }
+      }
+
+      const localBosses = await DB.getAll('bosses');
+      const bMap = new Map(localBosses.map((r) => [r.id, r]));
+      for (const r of m.bosses || []) {
+        if (!r || !r.id) continue;
+        const L = bMap.get(r.id);
+        if (r.deleted) {
+          if (L && (r.updatedAt || 0) >= (L.updatedAt || 0)) { await DB.delete('bosses', r.id); touched = true; }
+          continue;
+        }
+        if (!L || (r.updatedAt || 0) > (L.updatedAt || 0)) { await DB.put('bosses', r); touched = true; }
+      }
+
+      if (Array.isArray(m.stickers)) {
+        const localStickers = await DB.getAll('customMoodStickers');
+        const stMap = new Map(localStickers.map((r) => [r.id, r]));
+        let changed = false;
+        for (const r of m.stickers) {
+          if (!r || !r.id) continue;
+          const L = stMap.get(r.id);
+          if (r.deleted) {
+            if (L && (r.updatedAt || 0) >= (L.updatedAt || 0)) { await DB.delete('customMoodStickers', r.id); changed = true; }
+            continue;
+          }
+          if (!L || (r.updatedAt || 0) > (L.updatedAt || 0)) { await DB.put('customMoodStickers', r); changed = true; }
+        }
+        if (changed) {
+          await loadMoodStickers();
+          renderStickerSection();
+          const moodView = document.getElementById('view-mood');
+          if (!moodView || moodView.classList.contains('hidden')) renderMoodOptions();
+        }
+      }
+
+      if (Array.isArray(m.games)) {
+        const localGames = await DB.getAll('games');
+        const gMap = new Map(localGames.map((r) => [r.id, r]));
+        let changed = false;
+        for (const r of m.games) {
+          if (!r || !r.id) continue;
+          const L = gMap.get(r.id);
+          if (r.deleted) {
+            if (L && (r.updatedAt || 0) >= (L.updatedAt || 0)) { await DB.delete('games', r.id); changed = true; }
+            continue;
+          }
+          if (!L || (r.updatedAt || 0) > (L.updatedAt || 0)) { await DB.put('games', r); changed = true; }
+        }
+        if (changed) {
+          await loadGames();
+          renderGames();
+        }
+      }
+
+      if (m.settings && m.settings.id) {
+        const cur = await DB.get('settings', 'app_settings');
+        if (!cur || (m.settings.updatedAt || 0) > (cur.updatedAt || 0)) {
+          const next = {
+            id: 'app_settings',
+            timerEnabled: Boolean(m.settings.timerEnabled),
+            timerMinutes: Number(m.settings.timerMinutes) || 10,
+            updatedAt: Number(m.settings.updatedAt) || 0
+          };
+          await DB.put('settings', next);
+          appState.settings = next;
+          if (!appState.isRunning) {
+            appState.remainingSec = next.timerMinutes * 60;
+            applyTimerVisibility();
+          }
+          touched = true;
+        }
+      }
+
+      if (touched) {
+        await refreshData();
+        renderReportTab();
+        renderLabTab();
+      }
+      return touched;
+    }
+
+    async function syncNow(opts) {
+      const manual = Boolean(opts && opts.manual);
+      if (!syncEndpoint()) {
+        if (manual) showToast('먼저 /exec 주소를 넣고 「저장하고 연결」을 눌러 주세요');
+        return false;
+      }
+      if (SYNC.busy) { SYNC.again = true; return false; }
+      SYNC.busy = true;
+      setSyncStatus('옮기는 중…', 'busy');
+      try {
+        const payload = await buildSyncPayload();
+        const res = await syncCall('push', payload.data);
+        try { localStorage.setItem(SYNC.KEY_SENT, JSON.stringify(payload.nextSent)); } catch (err) {}
+        await applyMerged(res.data || {});
+        SYNC.lastAt = Date.now();
+        try { localStorage.setItem(SYNC.KEY_AT, String(SYNC.lastAt)); } catch (err) {}
+        setSyncStatus('마지막 동기화 · ' + formatDateTime(SYNC.lastAt), 'ok');
+        if (manual) showToast('☁️ 동기화 완료');
+        return true;
+      } catch (err) {
+        console.error('Sync failed:', err);
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        if (manual) {
+          setSyncStatus(offline ? '오프라인 · 나중에 다시' : '동기화 실패 · 잠시 뒤 다시', 'err');
+          showToast(offline ? '인터넷 연결을 확인해 주세요' : '동기화에 실패했어요 · 주소와 배포 권한을 확인해 주세요');
+        } else {
+          setSyncBadge(SYNC.lastAt ? 'ok' : 'err');
+        }
+        return false;
+      } finally {
+        SYNC.busy = false;
+        if (SYNC.again) { SYNC.again = false; queueSync(400); }
+      }
+    }
+
+    // 기록이 바뀌면 잠시 모았다가 한 번만 보냅니다.
+    function queueSync(delay) {
+      if (!syncEndpoint()) return;
+      if (SYNC.timer) clearTimeout(SYNC.timer);
+      SYNC.timer = setTimeout(() => {
+        SYNC.timer = null;
+        syncNow();
+      }, typeof delay === 'number' ? delay : 1600);
+    }
+
+    function initSync(connectedFromLink) {
+      renderSyncSection();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        if (!syncEndpoint()) return;
+        if (Date.now() - (SYNC.lastAt || 0) < 60000) return;
+        syncNow();
+      });
+      window.addEventListener('online', () => {
+        if (syncEndpoint()) syncNow();
+      });
+
+      if (connectedFromLink) {
+        showToast('☁️ 이 기기가 자동으로 연결되었어요');
+        setSyncStatus('연결됨 · 첫 동기화 중…', 'busy');
+        setTimeout(() => { syncNow(); }, 600);
+        return;
+      }
+      if (syncEndpoint()) {
+        setTimeout(() => { syncNow(); }, 900);
+      }
+    }
+
+    /* =========================================================================
+       15. EVENT BINDINGS & INIT
     ========================================================================= */
     async function initApp() {
+      const connectedFromLink = readSyncHash();   // #s=... 링크로 열었으면 바로 연결
       try {
         await DB.init();
         await loadSettings();
         await refreshData();
         await loadMoodStickers();
+        await loadGames();
       } catch (err) {
         console.error('Init failed:', err);
         showToast('저장소 초기화 중 문제가 발생했어요');
@@ -2121,6 +2670,8 @@
       renderMoodOptions();
       renderYellowCardUI();
       renderStickerSection();
+      renderGames();
+      initSync(connectedFromLink);
 
       // Optional Compact Timer Controls
       document.getElementById('btn-timer-toggle').onclick = () => {
@@ -2191,7 +2742,9 @@
         }
       };
       document.getElementById('btn-reset-stickers').onclick = async () => {
-        const ok = await showConfirmModal('기분 스티커를 지울까요?', '이 기기에 저장된 스티커 그림 9장이 삭제되고 기본 이모지로 돌아갑니다.', '지우기');
+        const ok = await showConfirmModal('기분 스티커를 지울까요?', syncEndpoint()
+        ? '이 기기의 스티커 그림 9장이 지워집니다. 시트에 있는 스티커는 그대로라 다음 동기화 때 다시 채워져요.'
+        : '이 기기에 저장된 스티커 그림 9장이 삭제되고 기본 이모지로 돌아갑니다.', '지우기');
         if (!ok) return;
         await clearMoodStickers();
       };
@@ -2274,7 +2827,13 @@
       };
       document.getElementById('btn-seed-sample').onclick = seedSampleData;
       document.getElementById('btn-clear-all').onclick = async () => {
-        const ok = await showConfirmModal('모든 학습 데이터를 초기화할까요?', '저장된 학습 기록과 게임 소재가 모두 삭제됩니다. (기분 스티커는 그대로 남아요)', '초기화');
+        const ok = await showConfirmModal(
+          '모든 학습 데이터를 초기화할까요?',
+          SYNC.url
+            ? '이 기기에서 지웁니다. 시트에 보관된 기록은 다음 동기화 때 다시 돌아와요. (기분 스티커는 그대로 남아요)'
+            : '저장된 학습 기록과 게임 소재가 모두 삭제됩니다. (기분 스티커는 그대로 남아요)',
+          '초기화'
+        );
         if (!ok) return;
         await DB.clear('sessions');
         await DB.clear('bosses');
@@ -2282,6 +2841,53 @@
         await refreshData();
         renderReportTab();
         showToast('데이터가 초기화되었어요');
+      };
+
+      // 학습 게임 보관함
+      document.getElementById('btn-add-game').onclick = () => {
+        document.getElementById('game-add-form').classList.toggle('hidden');
+      };
+      document.getElementById('btn-game-cancel').onclick = () => {
+        document.getElementById('game-add-form').classList.add('hidden');
+      };
+      document.getElementById('btn-game-save').onclick = addGameFromForm;
+
+      // ☁️ 구글 시트 동기화
+      document.getElementById('btn-sync-save').onclick = () => {
+        const url = normalizeSyncUrl(document.getElementById('input-sync-url').value);
+        if (!url) {
+          showToast('https:// 로 시작하는 /exec 주소를 넣어 주세요');
+          return;
+        }
+        SYNC.url = url;
+        try { localStorage.setItem(SYNC.KEY_URL, url); } catch (err) {}
+        renderSyncSection();
+        showToast('연결했어요 · 기록을 옮겨 볼게요');
+        syncNow({ manual: true });
+      };
+      document.getElementById('btn-sync-now').onclick = () => syncNow({ manual: true });
+      document.getElementById('btn-sync-link').onclick = () => {
+        const url = syncEndpoint();
+        if (!url) { showToast('먼저 「저장하고 연결」을 눌러 주세요'); return; }
+        const link = location.origin + location.pathname + '#s=' + b64urlEncode(url);
+        if (copyTextToClipboard(link)) showToast('🔗 아이패드·폰에서 이 링크를 한 번만 열면 연결돼요');
+        else showToast('링크를 복사하지 못했어요 · 주소를 직접 붙여 넣어 주세요');
+      };
+      document.getElementById('btn-sync-off').onclick = async () => {
+        const ok = await showConfirmModal(
+          '이 기기의 자동 동기화를 끊을까요?',
+          '시트에 있는 기록과 이 기기의 기록은 그대로 남습니다. 다시 「저장하고 연결」을 누르면 이어집니다.',
+          '끊기'
+        );
+        if (!ok) return;
+        try {
+          localStorage.removeItem(SYNC.KEY_URL);
+          localStorage.removeItem(SYNC.KEY_SENT);
+        } catch (err) {}
+        SYNC.url = '';
+        SYNC.lastAt = 0;
+        renderSyncSection();
+        showToast('자동 동기화를 끊었어요');
       };
     }
 
