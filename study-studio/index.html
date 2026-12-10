@@ -1484,7 +1484,7 @@
       const pastWrap = document.getElementById('past-sessions-list');
       pastWrap.innerHTML = appState.sessions.slice(0, 10).map((s) => {
         const isSelected = s.id === session.id;
-        const needsHeal = (s.warnings && s.warnings.length > 0) || s.childMood === 'sad';
+        const needsHeal = (s.warnings && s.warnings.length > 0) || s.childMood === 'sad' || (s.yellowCards || 0) > 0;
         const healed = s.recoveries && s.recoveries.length >= 2;
         const endLabel = s.endedBy === 'yellow_stop' ? '옐로카드 스탑' : s.endedBy === 'stop' ? 'STOP 종료' : '마무리';
         return `
@@ -1529,8 +1529,10 @@
       const posCount = (session.positives || []).length;
       const recCount = (session.recoveries || []).length;
       const isSad = session.childMood === 'sad';
+      const yellowCount = session.yellowCards || 0;
 
-      const rawSeverity = Math.min(3.5, warnCount + (isSad ? 1.5 : 0));
+      // 아이가 누린 옐로카드도 아빠 목소리 신호이므로 마음 멍에 함께 계산합니다.
+      const rawSeverity = Math.min(3.5, warnCount + (isSad ? 1.5 : 0) + yellowCount * 0.9);
       const healingPower = recCount * 1.2;
       const remainingBruise = Math.max(0, rawSeverity - healingPower);
 
@@ -1783,7 +1785,7 @@
       document.getElementById('kpi-yellow-stops').textContent = `스탑 ${yellowStops}회`;
 
       // KPI 2: 관계 회복 완료율
-      const needRecovery = sessions.filter((s) => (s.warnings && s.warnings.length > 0) || s.childMood === 'sad');
+      const needRecovery = sessions.filter((s) => (s.warnings && s.warnings.length > 0) || s.childMood === 'sad' || (s.yellowCards || 0) > 0);
       const completedRecovery = needRecovery.filter((s) => s.recoveries && s.recoveries.length >= 2);
       document.getElementById('kpi-recovery-rate').textContent =
         needRecovery.length > 0 ? `${Math.round((completedRecovery.length / needRecovery.length) * 100)}%` : '100%';
