@@ -7,7 +7,7 @@ CDN을 쓰지 않기 때문에 인터넷이 없어도 화면 모양이 그대로
 아래 명령으로 `styles.css`를 다시 만들어 주세요. 그러지 않으면 새 클래스가 화면에 적용되지 않습니다.
 
 ```bash
-cd study-studio/_build
+cd study-studio/build
 npm install tailwindcss@3.4.17
 npx tailwindcss -c tailwind.config.js -i src.css -o ../styles.css --minify
 ```
