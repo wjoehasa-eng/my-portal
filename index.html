@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#eef1f7" />
-<meta name="portal-version" content="3.7.8" />
+<meta name="theme-color" content="#eef1f8" />
+<meta name="portal-version" content="3.7.9" />
 <title>나만의 포털</title>
 <!-- 한글 글꼴: 스위트 SUITE Medium (화면 가독성 전용 · 살짝 둥글고 눈이 편한 서체) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -558,8 +558,6 @@
     .tools{order:2;margin-left:auto;gap:5px}
     .searchbox{order:3;flex-basis:100%;max-width:none;height:44px}
     .brand h1{max-width:170px;font-size:16px}
-    .pins-label{display:none}
-    .pinbar{margin:14px 0 0}
     .board{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:13px}
     .editbar{top:0;position:static;margin:12px 0 0}
     .eb-in{flex-wrap:wrap;gap:8px}
@@ -572,16 +570,12 @@
     .ph h2{font-size:15px}
     .add-mini{opacity:.75}
   }
-  @media (max-width:480px){
-    .status{display:none}
-    .brand h1{max-width:132px;font-size:15px}
-    .tools{gap:4px}
-    .icon-btn{width:36px;height:36px}
-    .btn{height:36px;padding:0 11px}
-  }
   @media (max-width:720px){
+    .brand h1{max-width:150px;font-size:16px}
+    .status{padding:0 6px}
+    .board{grid-template-columns:1fr;gap:12px}
     .lk,.solo{height:auto}
-    .lk .ctools button,.solo .ctools button{width:20px;height:20px;font-size:10px}
+    .lk .ctools button,.solo .ctools button{width:24px;height:24px;font-size:11px}
     .plist{--tw:86px}
     .solo-strip,.grp-body{--tw:90px}
     .lk .ico,.solo .ico{width:52px;height:52px;border-radius:16px}
@@ -589,31 +583,17 @@
     .lk .nm,.solo .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.22;min-height:2.44em}
     .ph h2{font-size:14.5px}
     .ph{min-height:40px}
-  }
-  @media (max-width:720px){
-    .top-in{height:auto;padding:9px 0;flex-wrap:wrap;gap:8px}
-    .brand{order:1}
-    .tools{order:2;margin-left:auto;gap:5px}
-    .searchbox{order:3;flex-basis:100%;max-width:none;height:44px}
-    .brand h1{max-width:150px;font-size:16px}
-    .status{padding:0 6px}
-    .status .txt{display:none}
-    .editbar{top:0;position:static;margin:12px 0 0}
-    .eb-in{flex-wrap:wrap;gap:8px}
-    .eb-ico{display:none}
-    .eb-txt{flex-basis:100%;order:1}
-    .eb-act{order:2;width:100%;margin-top:2px}
-    .eb-act .btn{flex:1}
-    .board{grid-template-columns:1fr;gap:12px}
-    .pin{height:54px;font-size:14.5px;padding:0 16px 0 13px}
-    .pin .pi{font-size:20px}
-    .pins-label{display:none}
-    .pinbar{margin:14px 0 0}
     .card-lg{padding:24px 18px;border-radius:18px}
     .cat-grip{opacity:.5}
     .add-mini{opacity:1}
     .row2{grid-template-columns:1fr}
-    .ctools button{width:34px;height:34px;font-size:14px}
+  }
+  @media (max-width:480px){
+    .status{display:none}
+    .brand h1{max-width:132px;font-size:15px}
+    .tools{gap:4px}
+    .icon-btn{width:36px;height:36px}
+    .btn{height:36px;padding:0 11px}
   }
 </style>
 </head>
@@ -688,7 +668,18 @@
      단독 카드로 놓입니다. 최상위 순서(카테고리 카드 + 단독 카드가 섞인 순서)는
      data.board 에 토큰('c:카테고리이름' / 's:주소') 목록으로 보관합니다. */
   function normKey(u) { return String(u || '').trim().replace(/\/+$/, ''); }
-  function soloToken(l) { return 's:' + normKey(l && l.url); }
+  function soloToken(l, d) {
+    if (!l) return '';
+    var base = normKey(l.url);
+    if (!base) return '';
+    var arr = ((d || state.data) && (d || state.data).links) || [];
+    var n = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] === l) break;
+      if (isSolo(arr[i]) && normKey(arr[i].url) === base) n++;
+    }
+    return 's:' + base + (n ? ' #' + n : '');
+  }
   function isSolo(l) { return !!l && !String(l.cat || '').trim(); }
 
   /* 단독 페이지 영역의 폴더 목록(빈 폴더·순서)을 담는 자리.
@@ -763,24 +754,27 @@
   /** data.board = [단독 페이지 토큰…, 카테고리 토큰…] 을 실제 데이터에 맞춰 정리합니다. */
   function syncBoard(d) {
     if (!d) return [];
-    var soloByKey = {}, soloSeen = {}, out = [];
+    var soloByTok = {}, soloSeen = {}, out = [];
     (d.links || []).forEach(function (l) {
       if (!isSolo(l)) return;
-      var k = normKey(l.url);
-      if (k && !soloByKey[k]) soloByKey[k] = 1;
+      var tok = soloToken(l, d);
+      if (tok && !soloByTok[tok]) soloByTok[tok] = 1;
     });
     (Array.isArray(d.board) ? d.board : []).forEach(function (tok) {
-      tok = String(tok || '');
+      tok = String(tok || '').trim();
       if (tok.indexOf('s:') !== 0) return;
-      var k = normKey(tok.slice(2));
-      if (!soloByKey[k] || soloSeen[k]) return;
-      soloSeen[k] = 1; out.push('s:' + k);
+      var raw = tok.slice(2);
+      var m = /^(.*?) #(\d+)$/.exec(raw);
+      var idx = m ? parseInt(m[2], 10) : 0;
+      var normTok = 's:' + normKey(m ? m[1] : raw) + (idx ? ' #' + idx : '');
+      if (!soloByTok[normTok] || soloSeen[normTok]) return;
+      soloSeen[normTok] = 1; out.push(normTok);
     });
     (d.links || []).forEach(function (l) {
       if (!isSolo(l)) return;
-      var k = normKey(l.url);
-      if (!k || soloSeen[k]) return;
-      soloSeen[k] = 1; out.push('s:' + k);
+      var tok = soloToken(l, d);
+      if (!tok || soloSeen[tok]) return;
+      soloSeen[tok] = 1; out.push(tok);
     });
     (d.cats || []).forEach(function (c) { if (c && c.name) out.push('c:' + c.name); });
     d.board = out;
@@ -796,11 +790,19 @@
     syncBoard(d);
   }
 
-  function soloLinkByKey(key) {
-    key = normKey(key);
-    var arr = (state.data && state.data.links) || [];
+  function soloLinkByKey(key, d) {
+    var raw = String(key || '').trim();
+    var n = 0, m = /^(.*?) #(\d+)$/.exec(raw);
+    if (m) { raw = m[1]; n = parseInt(m[2], 10); }
+    var base = normKey(raw);
+    if (!base) return null;
+    var arr = ((d || state.data) && (d || state.data).links) || [];
+    var count = 0;
     for (var i = 0; i < arr.length; i++) {
-      if (isSolo(arr[i]) && normKey(arr[i].url) === key) return arr[i];
+      if (isSolo(arr[i]) && normKey(arr[i].url) === base) {
+        if (count === n) return arr[i];
+        count++;
+      }
     }
     return null;
   }
@@ -1222,6 +1224,7 @@
 
   /* ---------------------------------------------------------------- remote */
   var queue = Promise.resolve();
+  var jsonpSeq = 0;
 
   function jsonp(params) {
     var run = queue.then(function () { return jsonpRaw(params); });
@@ -1231,7 +1234,7 @@
 
   function jsonpRaw(params) {
     return new Promise(function (resolve, reject) {
-      var name = '__portalCb';
+      var name = '__portalCb_' + (++jsonpSeq) + '_' + Date.now().toString(36);
       var q = [];
       Object.keys(params).forEach(function (k) {
         if (params[k] === undefined || params[k] === null) return;
@@ -1322,8 +1325,12 @@
 
   function sameLinks(data, payload) {
     if (!data || !data.links) return false;
-    var a = data.links.map(function (l) { return [l.category, l.name, l.url, l.pin ? 'Y' : 'N'].join('|'); });
-    var b = (payload.links || []).map(function (l) { return [l.c, l.n, l.u, l.p].join('|'); });
+    var a = data.links.map(function (l) {
+      return [l.cat || '', state.backendOld ? '' : (l.group || ''), l.name || '', l.icon || '', l.url || '', l.desc || '', l.pin ? 'Y' : 'N'].join('|');
+    });
+    var b = (payload.links || []).map(function (l) {
+      return [l.c || '', state.backendOld ? '' : (l.g || ''), l.n || '', l.i || '', l.u || '', l.d || '', l.p || 'N'].join('|');
+    });
     if (a.length !== b.length) return false;
     for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
     return true;
@@ -1383,9 +1390,18 @@
   }, 550);
 
   /* ---------------------------------------------------------------- boot */
+  function syncThemeColor(theme) {
+    var meta = $('meta[name="theme-color"]');
+    if (!meta) return;
+    var t = theme || document.documentElement.getAttribute('data-theme') || 'auto';
+    var dark = t === 'dark' || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    meta.setAttribute('content', dark ? '#080b11' : '#eef1f8');
+  }
+
   function boot() {
     var ltheme = lsGet(LS.theme);
     if (ltheme) document.documentElement.setAttribute('data-theme', ltheme);
+    syncThemeColor(ltheme || 'auto');
 
     var qs = location.search.replace(/^\?/, '');
     var params = {};
@@ -1979,6 +1995,7 @@
     document.title = d.title || '나만의 포털';
     $('#portalTitle').textContent = d.title || '나만의 포털';
     document.documentElement.setAttribute('data-theme', d.theme || 'auto');
+    syncThemeColor(d.theme || 'auto');
     document.body.classList.remove('disconnected');
     document.body.classList.toggle('editing', !!state.edit);
     $('#btnEdit').classList.toggle('hidden', !!state.edit);
@@ -2169,6 +2186,8 @@
       state.data.hiddenTabs = [];
       vis = visibleTabKeys();
     }
+    /* 편집 모드에서는 '전체' 탭을 숨겨 둔 상태여도 전체 보드를 편집할 수 있게 허용합니다. */
+    if (state.edit && (state.tab || '') === '') return vis;
     if (vis.indexOf(state.tab || '') < 0) state.tab = vis.length ? vis[0] : '';
     return vis;
   }
@@ -2271,6 +2290,7 @@
   function tabsHtml() {
     var tab = state.tab || '';
     var vis = visibleTabKeys();
+    if (state.edit && vis.indexOf('') < 0) vis = [''].concat(vis);
     var nHidden = (state.data.hiddenTabs || []).length;
     var h = '<div class="tabsbar"><div class="tabs" id="tabs" role="tablist">';
     vis.forEach(function (k) { h += tabBtn(k, tabLabel(k), tab === k); });
@@ -3365,9 +3385,12 @@
         links: d.links.map(function (l) {
           return { cat: l.cat, group: l.group || '', name: l.name, icon: l.icon, url: l.url, desc: l.desc, pin: !!l.pin };
         }),
+        board: (syncBoard(d) || []).slice(),
         pinOrder: d.pinOrder || [], soloGroups: d.soloGroups || [], favZones: d.favZones || [],
+        groupColors: d.groupColors || {}, groupNoTitle: d.groupNoTitle || [],
         collapsed: d.collapsed || [], collapsedGroups: d.collapsedGroups || [],
-        tabOrder: d.tabOrder || [], hiddenTabs: d.hiddenTabs || []
+        tabOrder: d.tabOrder || [], hiddenTabs: d.hiddenTabs || [],
+        defaultTab: d.defaultTab !== undefined ? d.defaultTab : null
       }
     };
     var blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
@@ -3478,26 +3501,39 @@
     state.edit = false;
     state.editDirty = false;
     state.snapshot = null;
+    if (!dirty && state.remote) {
+      state.data = state.remote;
+      state.remote = null;
+      writeCache(state.data);
+    }
     renderAll();
-    if (dirty) { state.dirty = true; doSave(); }
+    if (dirty) { state.remote = null; state.dirty = true; doSave(); }
     else { state.save = 'idle'; paintStatus(); toast('바뀐 내용이 없습니다'); }
   }
 
   function cancelEdit() {
-    if (state.snapshot) {
+    if (state.remote) {
+      state.data = state.remote;
+      state.remote = null;
+      writeCache(state.data);
+    } else if (state.snapshot) {
       state.data.cats = state.snapshot.cats;
       state.data.links = state.snapshot.links;
       if (state.snapshot.board) state.data.board = state.snapshot.board.slice();
       state.data.title = state.snapshot.title;
       state.data.theme = state.snapshot.theme;
-      /* 탭 순서·숨김, 즐겨찾기, 단독 폴더, 접힘도 편집 전으로 */
+      /* 탭 순서·숨김, 즐겨찾기, 단독 폴더, 구역 색, 접힘도 편집 전으로 */
       if (Array.isArray(state.snapshot.tabOrder)) state.data.tabOrder = state.snapshot.tabOrder.slice();
       if (Array.isArray(state.snapshot.hiddenTabs)) state.data.hiddenTabs = state.snapshot.hiddenTabs.slice();
+      if (state.snapshot.defaultTab !== undefined) state.data.defaultTab = state.snapshot.defaultTab;
       if (Array.isArray(state.snapshot.pinOrder)) state.data.pinOrder = state.snapshot.pinOrder.slice();
       state.data.favZones = clone(state.snapshot.favZones || []);
+      state.data.groupColors = clone(state.snapshot.groupColors || {});
+      state.data.groupNoTitle = (state.snapshot.groupNoTitle || []).slice();
       if (Array.isArray(state.snapshot.soloGroups)) state.data.soloGroups = state.snapshot.soloGroups.slice();
       if (Array.isArray(state.snapshot.collapsed)) state.data.collapsed = state.snapshot.collapsed.slice();
       if (Array.isArray(state.snapshot.collapsedGroups)) state.data.collapsedGroups = state.snapshot.collapsedGroups.slice();
+      normalizeTabState(state.data);
       syncBoard(state.data);
     }
     state.edit = false;
@@ -3956,6 +3992,7 @@
       cats: clone(state.data.cats),
       links: clone(state.data.links),
       board: (syncBoard(state.data) || []).slice(),
+      soloGroups: (state.data.soloGroups || []).slice(),
       collapsed: (state.data.collapsed || []).slice(),
       collapsedGroups: (state.data.collapsedGroups || []).slice(),
       groupColors: clone(state.data.groupColors || {}),
@@ -3989,6 +4026,7 @@
       state.data.cats = snap.cats;
       state.data.links = snap.links;
       if (snap.board) state.data.board = snap.board.slice();
+      if (snap.soloGroups) state.data.soloGroups = snap.soloGroups.slice();
       state.data.collapsed = snap.collapsed;
       state.data.collapsedGroups = snap.collapsedGroups;
       if (snap.groupColors) state.data.groupColors = snap.groupColors;
@@ -4037,25 +4075,20 @@
     var wasSolo = isSolo(l);
     var sameGroup = wasSolo && (l.group || '') === group;
     var d = state.data;
-    var solos = soloTokens(d);
-    var tok = soloToken(l);
-    var cur = solos.indexOf(tok);
-    if (cur >= 0) solos.splice(cur, 1);   /* index는 원본을 뺀 같은 폴더 목록 기준 */
+    var refs = soloTokens(d).map(function (t) { return soloLinkByKey(String(t).slice(2), d); }).filter(Boolean);
+    var cur = wasSolo ? refs.indexOf(l) : -1;
+    if (cur >= 0) refs.splice(cur, 1);   /* index는 원본을 뺀 같은 폴더 목록 기준 */
     l.cat = '';
     l.group = group;
     if (group) ensureGroup('', group);
-    var bucket = [];
-    solos.forEach(function (t) {
-      var x = soloLinkByKey(String(t).slice(2));
-      if (x && (x.group || '') === group) bucket.push(t);
-    });
+    var bucket = refs.filter(function (x) { return (x.group || '') === group; });
     var target = (index === null || index === undefined) ? bucket.length : Math.max(0, Math.min(index, bucket.length));
     var pos;
-    if (target < bucket.length) pos = solos.indexOf(bucket[target]);
-    else if (bucket.length) pos = solos.indexOf(bucket[bucket.length - 1]) + 1;
-    else pos = solos.length;
-    solos.splice(pos, 0, tok);
-    setSoloTokens(d, solos);
+    if (target < bucket.length) pos = refs.indexOf(bucket[target]);
+    else if (bucket.length) pos = refs.indexOf(bucket[bucket.length - 1]) + 1;
+    else pos = refs.length;
+    refs.splice(pos, 0, l);
+    setSoloTokens(d, refs.map(function (x) { return soloToken(x, d); }));
     syncBoard(d);
     var where = group ? '‘' + group.split('/').join(' › ') + '’ 폴더' : '단독 페이지';
     if (sameGroup && cur === pos) return { ok: false, moved: true };
@@ -4176,18 +4209,17 @@
   function setLinkCat(link, cat, group, atSoloIndex) {
     if (!link) return;
     var d = state.data;
-    var solos = soloTokens(d);
-    var tok = soloToken(link);
-    var i = solos.indexOf(tok);
-    if (i >= 0) solos.splice(i, 1);
+    var refs = soloTokens(d).map(function (t) { return soloLinkByKey(String(t).slice(2), d); }).filter(Boolean);
+    var i = refs.indexOf(link);
+    if (i >= 0) refs.splice(i, 1);
     link.cat = cat || '';
     link.group = group || '';
     if (!link.cat && link.group) ensureGroup('', link.group);
     if (!link.cat) {
-      var at = (atSoloIndex === null || atSoloIndex === undefined) ? solos.length : Math.max(0, Math.min(atSoloIndex, solos.length));
-      solos.splice(at, 0, tok);
+      var at = (atSoloIndex === null || atSoloIndex === undefined) ? refs.length : Math.max(0, Math.min(atSoloIndex, refs.length));
+      refs.splice(at, 0, link);
     }
-    setSoloTokens(d, solos);
+    setSoloTokens(d, refs.map(function (x) { return soloToken(x, d); }));
   }
 
   /** 우클릭 메뉴: 카테고리 안 링크를 단독 페이지로 빼기. */
@@ -4250,8 +4282,14 @@
       if (kc !== fromCat) return true;
       return !pathUnder(String(k).slice(i + 1), g);
     });
-    /* 공간 색·제목 숨김도 옮겨간 자리를 따라갑니다. */
+    /* 공간 색·제목 숨김과 즐겨찾기 토큰도 옮겨간 자리를 따라갑니다. */
     moveStyleKeys(fromCat, g, toCat, newPath);
+    var oldPinTok = pinFolderToken(fromCat, g), newPinTok = pinFolderToken(toCat, newPath);
+    remapPinTokens(function (t) {
+      if (t === oldPinTok) return newPinTok;
+      if (t.indexOf(oldPinTok + '/') === 0) return newPinTok + t.slice(oldPinTok.length);
+      return t;
+    });
 
     if (sameName) {
       mapped.forEach(function (x) {
@@ -4296,6 +4334,25 @@
     delete state.tabCollapsed[fromName];
     delete state.tabCollapsedGroups[fromName];
     persistTabCollapsed();
+    /* 내부 폴더의 공간 색·제목 숨김과 즐겨찾기 토큰도 새 경로로 옮깁니다. */
+    (function () {
+      var m = groupColorsStore(), arr = groupNoTitleStore(), pre = fromName + '»';
+      Object.keys(m).forEach(function (k) {
+        if (k.indexOf(pre) !== 0) return;
+        var v = m[k]; delete m[k];
+        m[gkey(toName, fromName + '/' + k.slice(pre.length))] = v;
+      });
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i].indexOf(pre) === 0) arr[i] = gkey(toName, fromName + '/' + arr[i].slice(pre.length));
+      }
+      var oldCatPin = pinCatToken(fromName), newFoldPin = pinFolderToken(toName, fromName);
+      var oldFoldPre = pinFolderToken(fromName, '');
+      remapPinTokens(function (t) {
+        if (t === oldCatPin) return newFoldPin;
+        if (t.indexOf(oldFoldPre) === 0) return newFoldPin + '/' + t.slice(oldFoldPre.length);
+        return t;
+      });
+    })();
     return { n: links.length, inner: inner, merged: merged };
   }
 
@@ -4330,6 +4387,12 @@
       return !pathUnder(String(k).slice(i + 1), g);
     });
     promoteStyleKeys(cat, g, name);
+    var oldFoldTok = pinFolderToken(cat, g), newCatTok = pinCatToken(name);
+    remapPinTokens(function (t) {
+      if (t === oldFoldTok) return newCatTok;
+      if (t.indexOf(oldFoldTok + '/') === 0) return pinFolderToken(name, t.slice(oldFoldTok.length + 1));
+      return t;
+    });
     return { n: links.length, merged: merged };
   }
 
@@ -4487,7 +4550,7 @@
       { ic: '📌', label: isFolderPinned(cat, g) ? '폴더 즐겨찾기 해제' : '이 폴더 즐겨찾기', fn: function () { toggleFolderPin(cat, g); } },
       '-',
       { ic: '↗', label: '모두 새 탭에서 열기', fn: function () { openAllLinks(state.data.links.filter(function (l) { return (l.cat || '') === (cat || '') && pathUnder(l.group || '', g); }), '“' + leafOf(g) + '”'); } },
-      { ic: '✏️', label: '이름 바꾸기', fn: function () { var h = $('.grp[data-cat="' + cssEsc(cat) + '"][data-group="' + cssEsc(g) + '"] .gname'); if (h) inlineEditName(h, g, function (v) { if (renameGroupTo(cat, g, v)) { renderAll(); changed(); } }); } },
+      { ic: '✏️', label: '이름 바꾸기', fn: function () { var h = $('.grp[data-cat="' + cssEsc(cat) + '"][data-group="' + cssEsc(g) + '"] .gname'); if (h) inlineEditName(h, leafOf(g), function (v) { if (renameGroupTo(cat, g, v)) { renderAll(); changed(); } }); } },
       { ic: collapsed ? '▾' : '▸', label: collapsed ? '펼치기' : '접기', fn: function () { toggleGroup(cat, g); } },
       '-',
       { ic: '🗑', label: '폴더 삭제', danger: true, fn: function () { removeGroup(cat, g); } }
@@ -5490,7 +5553,18 @@
       if (Array.isArray(d.tabOrder)) restored.tabOrder = d.tabOrder.map(String);
       if (Array.isArray(d.hiddenTabs)) restored.hiddenTabs = d.hiddenTabs.map(String);
       if (Array.isArray(d.favZones)) restored.favZones = d.favZones.filter(function (z) { return z && typeof z === 'object'; });
-      if (d.defaultTab) restored.defaultTab = String(d.defaultTab);
+      if (d.groupColors && typeof d.groupColors === 'object' && !Array.isArray(d.groupColors)) {
+        Object.keys(d.groupColors).forEach(function (k) {
+          var v = String(d.groupColors[k] || '');
+          if (k && v && zonePresetOf(v).id === v) restored.groupColors[k] = v;
+        });
+      }
+      if (Array.isArray(d.groupNoTitle)) {
+        restored.groupNoTitle = d.groupNoTitle.map(String).filter(Boolean);
+      }
+      if (d.board) restored.board = parseBoardTokens(d.board);
+      if (d.defaultTab !== undefined && d.defaultTab !== null) restored.defaultTab = String(d.defaultTab);
+      normalizeTabState(restored);
       syncBoard(restored);
 
       var oldLinks = state.data ? state.data.links.length : 0;
@@ -6321,8 +6395,16 @@
       toast('테마: ' + (next === 'auto' ? '자동' : next === 'light' ? '밝게' : '어둡게'));
     };
 
+    if (window.matchMedia) {
+      var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mqDark.addEventListener) mqDark.addEventListener('change', function () { syncThemeColor(); });
+    }
+
     $('#btnMenu').onclick = function (e) {
       e.stopPropagation();
+      var existing = document.getElementById('menuPop');
+      if (existing) { existing.remove(); return; }
+      closeCtx();
       var m = document.createElement('div');
       m.className = 'menu-pop';
       m.id = 'menuPop';
@@ -6413,6 +6495,7 @@
         var k = tabEl.dataset.tab || '';
         state.tab = (k === state.tab) ? '' : k;
         renderBoard();
+        updateFoldBtn();
         return;
       }
 
@@ -6589,7 +6672,7 @@
           });
           return;
         }
-        inlineEditName(gn, grp.dataset.group, function (v) {
+        inlineEditName(gn, leafOf(grp.dataset.group), function (v) {
           if (renameGroupTo(grp.dataset.cat, grp.dataset.group, v)) { renderAll(); changed(); toast('“' + v + '”로 바꿨습니다'); }
         });
       }
@@ -6698,8 +6781,11 @@
   }
 
   /* ---------------------------------------------------------------- start */
-  document.addEventListener('DOMContentLoaded', function () { bind(); boot(); });
-  if (document.readyState !== 'loading') { bind(); boot(); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { bind(); boot(); }, { once: true });
+  } else {
+    bind(); boot();
+  }
 })();
 </script>
 <!-- 📨 전송함(폰과 주고받기): 포털 본체와 분리된 작은 모듈. index.html 을 건드리지 않습니다. -->
