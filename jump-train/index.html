@@ -48,7 +48,8 @@
 
       /* 철길 칸 크기 */
       --cell-w: 64px;
-      --track-pad: 40px;
+      /* 철길 왼쪽 여백: 기관차가 0번 눈금 바깥에 설 수 있을 만큼 */
+      --track-pad: 44px;
     }
 
     body[data-step="2"] {
@@ -228,6 +229,8 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      line-height: 1.18;
+      word-break: keep-all;
     }
 
     .mode-tab.active {
@@ -412,7 +415,7 @@
     /* 레일 및 침목 */
     .rail-bed {
       position: absolute;
-      left: var(--track-pad);
+      left: calc(var(--track-pad) - var(--cell-w) * 0.6);
       right: var(--track-pad);
       top: 140px;
       height: 18px;
@@ -428,7 +431,7 @@
 
     .rail-line {
       position: absolute;
-      left: var(--track-pad);
+      left: calc(var(--track-pad) - var(--cell-w) * 0.6);
       right: var(--track-pad);
       top: 145px;
       height: 7px;
@@ -548,7 +551,8 @@
       white-space: nowrap;
     }
 
-    /* 객차 컨테이너 */
+    /* 객차 컨테이너: 내부 슬롯이 철길 칸과 1px 안으로 일치하도록
+       border·padding·gap을 레이아웃에 쓰지 않는다 */
     .train-car {
       position: absolute;
       bottom: 4px;
@@ -556,9 +560,10 @@
       border-radius: 16px 16px 10px 10px;
       display: flex;
       align-items: stretch;
-      padding: 6px 4px 12px;
-      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.14), 0 6px 12px rgba(15, 23, 42, 0.14);
-      border: 3px solid rgba(255, 255, 255, 0.55);
+      padding: 0;
+      gap: 0;
+      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.14), inset 0 0 0 3px rgba(255, 255, 255, 0.5),
+                  0 6px 12px rgba(15, 23, 42, 0.14);
       pointer-events: auto;
       cursor: pointer;
       transition: transform 0.2s, filter 0.2s;
@@ -576,16 +581,16 @@
       background: var(--accent-alt);
     }
 
-    /* 연결 고리 (Coupler) */
+    /* 연결 고리 (Coupler): 앞 객차·기관차까지 닿게 */
     .train-car::before {
       content: '';
       position: absolute;
-      left: -10px;
-      bottom: 20px;
-      width: 10px;
-      height: 8px;
+      left: calc(var(--cell-w) * -0.55);
+      bottom: 22px;
+      width: calc(var(--cell-w) * 0.55);
+      height: 7px;
       background: #475569;
-      border-radius: 3px;
+      border-radius: 4px;
       z-index: -1;
     }
 
@@ -626,9 +631,10 @@
       box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
     }
 
-    /* 객차 내부 칸(창문) */
+    /* 객차 내부 칸(창문): 철길 한 칸과 같은 폭(cell-w)으로 정확히 */ 
     .car-slot {
-      flex: 1;
+      flex: 0 0 var(--cell-w);
+      width: var(--cell-w);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -695,10 +701,11 @@
       box-shadow: 0 0 18px rgba(250, 204, 21, 0.95);
     }
 
-    /* 유령 객차 (2단계: 다음 역 맞히기) */
+    /* 유령 객차 (2단계: 다음 도착 맞히기) */
     .train-car.ghost {
       background: rgba(255, 255, 255, 0.55);
-      border: 3px dashed var(--accent);
+      outline: 3px dashed var(--accent);
+      outline-offset: -3px;
       box-shadow: 0 4px 14px rgba(59, 130, 246, 0.12);
       animation: ghostFloat 1.8s ease-in-out infinite;
     }
@@ -716,7 +723,7 @@
       font-size: 1.55rem;
     }
 
-    /* 빈 역 객차 (3단계: 빈 역 채우기) */
+    /* 빈 칸 객차 (3단계: 빈 칸 채우기) */
     .train-car.missing-target {
       outline: 4px solid #FACC15;
       outline-offset: 2px;
@@ -728,6 +735,19 @@
       color: #D97706;
       border-color: #F59E0B;
       animation: pulseQuestion 1.2s ease-in-out infinite;
+    }
+
+    /* 방금 칸칵 들어간 숫자 */
+    .slot-land.just-filled {
+      animation: snapIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: #DCFCE7;
+      color: #15803D;
+      border-color: #22C55E;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.6);
+    }
+
+    .slot-land.just-filled::after {
+      color: #22C55E;
     }
 
     .train-car.hint-hide-pass .slot-pass {
@@ -1008,6 +1028,12 @@
       50% { transform: scale(1.1); }
     }
 
+    @keyframes snapIn {
+      0% { transform: scale(1.9) rotate(-9deg); opacity: 0.2; }
+      55% { transform: scale(0.92) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
     @keyframes gentleShake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-7px); }
@@ -1033,7 +1059,7 @@
     @media (max-width: 640px) {
       :root {
         --cell-w: 58px;
-        --track-pad: 26px;
+        --track-pad: 40px;
       }
       .brand-title { font-size: 1.35rem; }
       .step-btn { padding: 8px 12px; font-size: 0.95rem; }
@@ -1071,8 +1097,8 @@
       <!-- 3단계 학습 모드 탭 -->
       <nav class="mode-tabs" role="tablist">
         <button class="mode-tab active" data-mode="1" onclick="selectMode(1)">1단계 · 붙여보기</button>
-        <button class="mode-tab" data-mode="2" onclick="selectMode(2)">2단계 · 다음 역 맞히기</button>
-        <button class="mode-tab" data-mode="3" onclick="selectMode(3)">3단계 · 빈 역 채우기</button>
+        <button class="mode-tab" data-mode="2" onclick="selectMode(2)">2단계 · 다음 도착 맞히기</button>
+        <button class="mode-tab" data-mode="3" onclick="selectMode(3)">3단계 · 빈 칸 채우기</button>
       </nav>
 
       <!-- 보조 설정 칩 -->
@@ -1136,7 +1162,7 @@
       <h2 class="celebration-title" id="celebTitle">멋진 기차 완성!</h2>
       <p class="celebration-desc" id="celebDesc">3씩 커지는 규칙을 정말 잘 찾았어요!</p>
       <div class="sub-btn-row">
-        <button class="toy-btn btn-secondary" onclick="closeCelebration(false)">🔄 한 번 더 하기</button>
+        <button class="toy-btn btn-secondary" id="celebAgainBtn" onclick="closeCelebration(false)">🔄 한 번 더 하기</button>
         <button class="toy-btn btn-primary-big" style="max-width:190px; padding:12px 18px; font-size:1.1rem;" id="celebNextBtn" onclick="closeCelebration(true)">다음 단계로 ▶</button>
       </div>
     </div>
@@ -1147,7 +1173,9 @@
        1. 전역 상태 관리
        ========================================================= */
     const MAX_TRACK = 30;
-    const TARGET_CARS_QUIZ = 5;
+    const TARGET_CARS_QUIZ = 5;      // 2단계: 맞히는 문제 수
+    const MODE3_MAX_CARS = 7;        // 3단계: 기차 길이(최대 7량, MAX_TRACK 범위 내)
+    const MODE3_BLANK_WANT = 3;      // 3단계: 빈 칸 목표 개수
 
     const STEP_INFO = {
       2: { name: '노랑', emoji: '🟡' },
@@ -1157,7 +1185,7 @@
 
     const state = {
       step: 3,               // 2, 3, 4
-      mode: 1,               // 1: 붙여보기, 2: 다음 역 맞히기, 3: 빈 역 채우기
+      mode: 1,               // 1: 붙여보기, 2: 다음 도착 맞히기, 3: 빈 칸 채우기
       randomStart: false,    // false: 0부터, true: 1~6 랜덤
       startNum: 0,           // 현재 출발 역 번호
       cars: [],              // [{ start, end }]
@@ -1169,8 +1197,11 @@
       animTimers: [],
       // 2·3단계 퀴즈 상태
       quizChoices: [],
-      missingIndices: [],    // 3단계에서 비어 있는 객차 인덱스 배열
-      activeMissingIdx: null,
+      missingIndices: [],    // 3단계에서 비어 있는 객차 인덱스 배열(2~3곳)
+      activeMissingIdx: null,// 지금 채울 차례인 빈 칸
+      justFilledIdx: null,   // 방금 맞힌 객차(칸칵 애니메이션용)
+      mode3Total: 0,         // 이번 3단계 문제의 빈 칸 총 개수
+      finaleRunning: false,  // 3단계 다 채운 뒤 전체 리듬 재생 중
       feedbackText: ''
     };
 
@@ -1261,6 +1292,30 @@
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + 0.22);
+      } catch (e) {}
+    }
+
+    // 빈 칸에 숫자가 '칸칵' 들어가는 소리
+    function playSnapSound() {
+      if (!state.soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        [[0, 760, 0.09], [0.05, 520, 0.13]].forEach(function (pair) {
+          const off = pair[0], freq = pair[1], vol = pair[2];
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now + off);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + off + 0.035);
+          gain.gain.setValueAtTime(vol, now + off);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.07);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + off);
+          osc.stop(now + off + 0.08);
+        });
       } catch (e) {}
     }
 
@@ -1442,11 +1497,14 @@
         chunkCounter.textContent = `${state.step}칸 객차 ${state.cars.length}개째`;
       } else if (state.mode === 2) {
         const curEnd = getCurrentEnd();
-        guideText.textContent = `${curEnd} 다음부터 ${state.step}칸을 가면 어느 역에 도착할까요?`;
+        guideText.textContent = `${curEnd}에서 ${state.step}칸 더 가면 몇 번에 설까요?`;
         chunkCounter.textContent = `도전 ${Math.min(state.cars.length + 1, TARGET_CARS_QUIZ)} / ${TARGET_CARS_QUIZ}`;
       } else {
-        guideText.textContent = `비어 있는 [ ? ] 역에는 어떤 숫자가 들어가야 할까요?`;
-        chunkCounter.textContent = `빈 역 ${state.missingIndices.length}개 남음`;
+        const left = state.missingIndices.length;
+        guideText.textContent = left > 0
+          ? `기차의 [ ? ] 빈 칸 ${left}개, 숨은 숫자를 찾아보세요!`
+          : `기차가 다 찼어요! ${state.step}씩 커지는 리듬을 들어보세요!`;
+        chunkCounter.textContent = left > 0 ? `빈 칸 ${left}개 남음` : '빈 칸 0개 · 완성!';
       }
     }
 
@@ -1474,7 +1532,8 @@
       // 2) 기관차 배치 (startNum 위치)
       const loco = document.createElement('div');
       loco.className = 'locomotive';
-      loco.style.left = `calc(${state.startNum} * var(--cell-w))`;
+      // 기관차는 출발 눈금의 수직선 바깥(왼쪽)에 서고, 앞끝이 그 눈금에 닿는다
+      loco.style.left = `calc(${state.startNum} * var(--cell-w) - var(--cell-w) * 0.55)`;
       loco.innerHTML = `
         <div class="loco-badge">출발 ${state.startNum}</div>
         ${getLocomotiveSVG()}
@@ -1489,6 +1548,7 @@
           isGhost: false,
           isMissing,
           isActiveMissing,
+          justFilled: (state.justFilledIdx === idx && !isMissing),
           hidePassNums: hideHints && isMissing
         });
         trainLayer.appendChild(carEl);
@@ -1517,11 +1577,13 @@
       if (opts.isGhost) carEl.classList.add('ghost');
       if (opts.isActiveMissing) carEl.classList.add('missing-target');
       if (opts.hidePassNums) carEl.classList.add('hint-hide-pass');
+      if (opts.isActiveMissing && !opts.isGhost) carEl.dataset.active = 'true';
 
       // 물리적 위치: car.start + 1 칸부터 car.end 칸까지 정확히 step 칸 덮음
+      // (각 슬롯 중심 = 해당 역 눈금 중심)
       const leftIndex = car.start + 1;
-      carEl.style.left = `calc(${leftIndex} * var(--cell-w) + 3px)`;
-      carEl.style.width = `calc(${state.step} * var(--cell-w) - 6px)`;
+      carEl.style.left = `calc(${leftIndex} * var(--cell-w))`;
+      carEl.style.width = `calc(${state.step} * var(--cell-w))`;
       carEl.id = opts.isGhost ? 'ghostCar' : `car-${idx}`;
 
       // 상단 [+N] 배지
@@ -1540,6 +1602,7 @@
         if (isLand) {
           const landBox = document.createElement('div');
           landBox.className = 'slot-land';
+          if (opts.justFilled) landBox.classList.add('just-filled');
           landBox.textContent = opts.isMissing ? '?' : num;
           slot.appendChild(landBox);
         } else {
@@ -1637,11 +1700,11 @@
         panel.appendChild(subRow);
 
       } else if (state.mode === 2) {
-        // 2단계: 다음 역 맞히기
+        // 2단계: 다음 도착 맞히기
         const feedback = document.createElement('div');
         feedback.className = 'feedback-msg';
         feedback.id = 'feedbackMsg';
-        feedback.textContent = state.feedbackText || '유령 객차가 도착할 역 숫자를 골라보세요!';
+        feedback.textContent = state.feedbackText || '유령 객차가 몇 번에 도착할지 골라보세요!';
         panel.appendChild(feedback);
 
         const grid = document.createElement('div');
@@ -1664,12 +1727,26 @@
         panel.appendChild(subRow);
 
       } else {
-        // 3단계: 빈 역 채우기
+        // 3단계: 빈 칸 채우기
         const feedback = document.createElement('div');
         feedback.className = 'feedback-msg';
         feedback.id = 'feedbackMsg';
-        feedback.textContent = state.feedbackText || '반짝이는 [ ? ] 역에 들어갈 숫자를 찾아보세요!';
+        const allFilled = state.missingIndices.length === 0;
+        feedback.textContent = state.feedbackText || (allFilled
+          ? `🎉 빈 칸을 다 채웠어요!`
+          : '숨은 숫자를 찾아 [ ? ] 빈 칸을 채워보세요!');
         panel.appendChild(feedback);
+
+        if (allFilled) {
+          const doneRow = document.createElement('div');
+          doneRow.className = 'sub-btn-row';
+          doneRow.innerHTML = `
+            <button class="toy-btn btn-hint" onclick="replayMode3Rhythm()">▶ 전체 리듬 다시 듣기</button>
+            <button class="toy-btn btn-secondary" onclick="resetCurrentMode()">🔄 새 기차 받기</button>
+          `;
+          panel.appendChild(doneRow);
+          return;
+        }
 
         const grid = document.createElement('div');
         grid.className = 'choices-grid';
@@ -1686,18 +1763,21 @@
         subRow.className = 'sub-btn-row';
         subRow.innerHTML = `
           <button class="toy-btn btn-hint" onclick="triggerCurrentHint()">💡 힌트: 하나씩 세어보기</button>
-          <button class="toy-btn btn-secondary" onclick="resetCurrentMode()">⏭ 다음 문제</button>
+          <button class="toy-btn btn-secondary" onclick="resetCurrentMode()">⏭ 다른 기차 받기</button>
         `;
         panel.appendChild(subRow);
       }
     }
 
+    // 화면·CSS 바뀜에 흔들리지 않게 실제 DOM 위치로 스크롤한다
     function scrollToStation(stationNum) {
       const viewport = document.getElementById('trackViewport');
-      if (!viewport) return;
-      const cellW = getCellWidth();
-      const pad = window.innerWidth <= 640 ? 26 : 40;
-      const targetX = pad + stationNum * cellW + cellW / 2;
+      const world = document.getElementById('trackWorld');
+      const cell = document.getElementById(`station-${stationNum}`);
+      if (!viewport || !world || !cell) return;
+      const worldRect = world.getBoundingClientRect();
+      const cellRect = cell.getBoundingClientRect();
+      const targetX = (cellRect.left - worldRect.left) + cellRect.width / 2;
       const desiredScrollLeft = Math.max(0, targetX - viewport.clientWidth / 2);
       viewport.scrollTo({ left: desiredScrollLeft, behavior: 'smooth' });
     }
@@ -1929,7 +2009,7 @@
       return arr;
     }
 
-    // [2단계] 다음 역 맞히기 정답 처리
+    // [2단계] 다음 도착 맞히기 정답 처리
     function handleMode2Answer(selectedNum, btnEl) {
       initAudio();
       clearAnimations();
@@ -1956,7 +2036,7 @@
           setTimeout(() => {
             playFanfareSound();
             showCelebration(
-              '다음 역 맞히기 성공!',
+              '다음 도착 맞히기 성공!',
               `${state.step}씩 커지는 규칙을 완벽하게 찾았어요!`,
               true
             );
@@ -1967,77 +2047,178 @@
         void btnEl.offsetWidth;
         btnEl.classList.add('wrong-shake');
         playGentleOopsSound();
-        state.feedbackText = `아깝다! ${curEnd} 다음부터 ${state.step}칸을 세어볼까?`;
+        state.feedbackText = `아깝다! ${curEnd}에서 ${state.step}칸 더 세어볼까?`;
         const fb = document.getElementById('feedbackMsg');
         if (fb) fb.textContent = state.feedbackText;
-        speakKorean(`아깝다! ${curEnd} 다음부터 세어볼까?`, false);
+        speakKorean(`아깝다! ${curEnd}에서 ${state.step}칸 더 세어볼까?`, false);
       }
     }
 
-    // [3단계] 빈 역 채우기 문제 준비
-    function setupMode3Problem() {
-      state.cars = [];
+    // [3단계] 빈 칸 채우기 문제 준비
+    //  - 기차는 최대 7량(MAX_TRACK 범위 안에서 끝까지)
+    //  - 첫 1량은 힌트로 남기고, 나머지 중 3곳(가용하면 2곳)을 숨은 숫자로 뚫기
+    function buildCarChain(maxCars) {
+      const chain = [];
       let cur = state.startNum;
-      for (let i = 0; i < TARGET_CARS_QUIZ; i++) {
+      for (let i = 0; i < maxCars; i++) {
         if (cur + state.step > MAX_TRACK) break;
-        state.cars.push({ start: cur, end: cur + state.step });
+        chain.push({ start: cur, end: cur + state.step });
         cur += state.step;
       }
+      return chain;
+    }
 
-      // 중간 객차(인덱스 1 ~ 마지막-1) 중 1곳 비우기
+    // 서로 붙지 않게 골고루 고르기(가능한 조합 중 하나를 랜덤 선택)
+    function pickMissingIndices(carCount, want) {
       const pool = [];
-      for (let i = 1; i < state.cars.length; i++) {
-        pool.push(i);
-      }
-      const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
-      state.missingIndices = [chosenIdx];
-      state.activeMissingIdx = chosenIdx;
+      for (let i = 1; i < carCount; i++) pool.push(i);
+      if (pool.length === 0) return [];
+
+      const target = Math.min(want, pool.length);
+      const combos = [];
+      (function build(startAt, acc) {
+        if (acc.length === target) { combos.push(acc.slice()); return; }
+        for (let i = startAt; i < pool.length; i++) {
+          const v = pool[i];
+          if (acc.length && v - acc[acc.length - 1] <= 1) continue;
+          acc.push(v);
+          build(i + 1, acc);
+          acc.pop();
+        }
+      })(0, []);
+
+      if (combos.length) return combos[Math.floor(Math.random() * combos.length)];
+      // 객차가 너무 적어 붙지 않게 고를 수 없으면 있는 만큼 채운다
+      return pool.slice(0, target);
+    }
+
+    function setupMode3Problem() {
+      state.cars = buildCarChain(MODE3_MAX_CARS);
+      state.justFilledIdx = null;
+      state.missingIndices = pickMissingIndices(state.cars.length, MODE3_BLANK_WANT);
+      state.mode3Total = state.missingIndices.length;
+      state.activeMissingIdx = state.missingIndices.length ? state.missingIndices[0] : null;
       state.feedbackText = '';
       prepareMode3Choices();
     }
 
     function prepareMode3Choices() {
-      if (state.activeMissingIdx === null || !state.cars[state.activeMissingIdx]) return;
+      if (state.activeMissingIdx === null || !state.cars[state.activeMissingIdx]) {
+        state.quizChoices = [];
+        return;
+      }
       const targetCar = state.cars[state.activeMissingIdx];
       state.quizChoices = generateChoices(targetCar.end);
     }
 
+    // 3단계 다 채운 뒤: 0 → 3 → 6 … 기차 전체 리듬을 한 번 쭓 훑고 축하
+    function playWholeTrainRhythm(endNum, onDone) {
+      clearAnimations();
+      state.isAnimating = true;
+      state.finaleRunning = true;
+      const beat = Math.min(getBeatMs(), 330);
+      let elapsed = 220;
+
+      state.cars.forEach(function (car, carIdx) {
+        const carEl = document.getElementById(`car-${carIdx}`);
+        if (!carEl) return;
+        const slots = Array.from(carEl.querySelectorAll('.car-slot'));
+        slots.forEach(function (slot, sIdx) {
+          const num = Number(slot.dataset.num);
+          const isLand = (sIdx === slots.length - 1);
+          const t = setTimeout(function () {
+            document.querySelectorAll('.active-pass, .active-land').forEach(function (el) {
+              el.classList.remove('active-pass', 'active-land');
+            });
+            document.querySelectorAll('.station-cell.pulse').forEach(function (el) { el.classList.remove('pulse'); });
+            scrollToStation(num);
+            const stEl = document.getElementById(`station-${num}`);
+            if (stEl) stEl.classList.add('pulse');
+            if (isLand) {
+              slot.classList.add('active-land');
+              playDingSound(carIdx);
+              speakKorean(num, false);
+            } else {
+              slot.classList.add('active-pass');
+              playTokSound();
+              speakKorean(num, true);
+            }
+          }, elapsed);
+          state.animTimers.push(t);
+          elapsed += isLand ? beat + 170 : beat;
+        });
+      });
+
+      const finishT = setTimeout(function () {
+        document.querySelectorAll('.active-pass, .active-land').forEach(function (el) {
+          el.classList.remove('active-pass', 'active-land');
+        });
+        document.querySelectorAll('.station-cell.pulse').forEach(function (el) { el.classList.remove('pulse'); });
+        state.isAnimating = false;
+        state.finaleRunning = false;
+        scrollToStation(endNum);
+        if (onDone) onDone();
+      }, elapsed + 160);
+      state.animTimers.push(finishT);
+    }
+
+    // '전체 리듬 다시 듣기' 버튼
+    function replayMode3Rhythm() {
+      initAudio();
+      if (state.finaleRunning || state.cars.length === 0) return;
+      playWholeTrainRhythm(state.cars[state.cars.length - 1].end, null);
+    }
+
     function handleMode3Answer(selectedNum, btnEl) {
+      const idx = state.activeMissingIdx;
+      if (idx === null || state.finaleRunning) return;
       initAudio();
       clearAnimations();
-      const idx = state.activeMissingIdx;
-      if (idx === null) return;
       const targetCar = state.cars[idx];
 
       if (selectedNum === targetCar.end) {
         btnEl.classList.add('correct');
         state.missingIndices = state.missingIndices.filter(i => i !== idx);
-        state.activeMissingIdx = state.missingIndices.length > 0 ? state.missingIndices[0] : null;
-        state.feedbackText = `🌟 딩동댕! 빈 역은 ${targetCar.end}이었어요!`;
-        playDingSound(idx);
-        speakKorean(`정답! ${targetCar.end}`, false);
+        state.justFilledIdx = idx;
+        const left = state.missingIndices.length;
+        state.activeMissingIdx = left > 0 ? state.missingIndices[0] : null;
+        state.feedbackText = left > 0
+          ? `🌟 칸칵! ${targetCar.end}이(가) 들어갔어요. 빈 칸 ${left}개 남았어요!`
+          : `🌟 칸칵! ${targetCar.end}까지 맞혔어요. 이제 기차가 다 찼어요!`;
+        playSnapSound();
+        setTimeout(function () { playDingSound(idx); }, 110);
+        speakKorean(left > 0 ? `정답! ${targetCar.end}. 빈 칸 ${left}개 남았어` : `정답! ${targetCar.end}. 다 했어요!`, false);
         spawnConfetti();
+        if (left > 0) prepareMode3Choices();
         renderAll(targetCar.end);
 
-        if (state.missingIndices.length === 0) {
-          setTimeout(() => {
-            playFanfareSound();
-            showCelebration(
-              '빈 역 채우기 대성공!',
-              `중간에 숨은 숫자까지 스스로 찾아냈어요! 정말 대단해요!`,
-              false
-            );
-          }, 650);
+        // 칸칵 애니메이션은 한 번만
+        setTimeout(function () { state.justFilledIdx = null; }, 900);
+
+        if (left === 0) {
+          const endNum = state.cars[state.cars.length - 1].end;
+          setTimeout(function () {
+            state.feedbackText = '';
+            renderActionPanel();
+            playWholeTrainRhythm(endNum, function () {
+              playFanfareSound();
+              showCelebration(
+                '빈 칸 채우기 대성공!',
+                `${state.step}씩 커지는 기차를 완성했어요! 숨은 숫자 ${state.mode3Total}개를 모두 찾았어요!`,
+                false
+              );
+            });
+          }, 700);
         }
       } else {
         btnEl.classList.remove('wrong-shake');
         void btnEl.offsetWidth;
         btnEl.classList.add('wrong-shake');
         playGentleOopsSound();
-        state.feedbackText = `아깝다! ${targetCar.start} 다음부터 ${state.step}칸을 세어볼까?`;
+        state.feedbackText = `아깝다! ${targetCar.start}에서 ${state.step}칸 더 세어볼까?`;
         const fb = document.getElementById('feedbackMsg');
         if (fb) fb.textContent = state.feedbackText;
-        speakKorean(`아깝다! ${targetCar.start} 다음부터 세어볼까?`, false);
+        speakKorean(`아깝다! ${targetCar.start}에서 ${state.step}칸 더 세어볼까?`, false);
       }
     }
 
@@ -2107,6 +2288,8 @@
 
     function resetCurrentMode() {
       clearAnimations();
+      state.finaleRunning = false;
+      state.justFilledIdx = null;
       state.startNum = state.randomStart ? (Math.floor(Math.random() * 6) + 1) : 0;
       state.cars = [];
       state.missingIndices = [];
@@ -2133,6 +2316,10 @@
       document.getElementById('celebDesc').textContent = desc;
       const nextBtn = document.getElementById('celebNextBtn');
       nextBtn.style.display = hasNextMode ? 'inline-flex' : 'none';
+      const againBtn = document.getElementById('celebAgainBtn');
+      againBtn.textContent = (state.mode === 3 && state.missingIndices.length === 0)
+        ? '🚂 완성한 기차 보기'
+        : '🔄 한 번 더 하기';
       document.getElementById('celebrationOverlay').classList.add('show');
     }
 
@@ -2140,9 +2327,14 @@
       document.getElementById('celebrationOverlay').classList.remove('show');
       if (goNextMode && state.mode < 3) {
         selectMode(state.mode + 1);
-      } else {
-        resetCurrentMode();
+        return;
       }
+      // 3단계를 다 채웠으면 완성한 기차를 그대로 보여준다(아이가 전체 리듬을 다시 볼 수 있게)
+      if (state.mode === 3 && state.missingIndices.length === 0) {
+        renderAll();
+        return;
+      }
+      resetCurrentMode();
     }
 
     function spawnConfetti() {
