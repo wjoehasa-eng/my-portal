@@ -129,8 +129,8 @@
     position: absolute; bottom: 0; transform: translateX(-50%);
     font-size: 21px; font-weight: 900; min-width: 40px; text-align: center; line-height: 1.1;
   }
-  .splitnums .s-ten { left: 23%; }
-  .splitnums .s-one { left: 77%; }
+  .splitnums .s-one { left: 23%; }
+  .splitnums .s-ten { left: 77%; }
   .s-ten { color: #C2410C; }
   .s-one { color: var(--one); }
 
@@ -421,7 +421,7 @@
           <path d="M150 3 C150 24 96 20 66 43" vector-effect="non-scaling-stroke" />
           <path d="M150 3 C150 24 204 20 234 43" vector-effect="non-scaling-stroke" />
         </svg>
-        <div class="splitnums"><span class="s-ten" id="sTen">10</span><span class="s-one" id="sOne">4</span></div>
+        <div class="splitnums"><span class="s-one" id="sOne">4</span><span class="s-ten" id="sTen">10</span></div>
       </div>
 
       <div class="eq-line l2">
@@ -454,13 +454,13 @@
           <div class="ten-box" id="tenBox"></div>
         </div>
         <div class="bottom-row">
-          <div class="tray" id="tray">
-            <div class="zone-head"><span class="label">낱개</span></div>
-            <div class="tray-items" id="trayItems"></div>
-          </div>
           <div class="seat" id="seat">
             <div class="zone-head"><span class="label">⏸ 기다려</span></div>
             <div class="seat-items" id="seatItems"></div>
+          </div>
+          <div class="tray" id="tray">
+            <div class="zone-head"><span class="label">낱개</span></div>
+            <div class="tray-items" id="trayItems"></div>
           </div>
         </div>
       </div>
@@ -494,7 +494,7 @@
             <path d="M150 3 C150 24 96 20 66 43" vector-effect="non-scaling-stroke" />
             <path d="M150 3 C150 24 204 20 234 43" vector-effect="non-scaling-stroke" />
           </svg>
-          <div class="splitnums"><span class="s-ten">10</span><span class="s-one" id="qOne">4</span></div>
+          <div class="splitnums"><span class="s-one" id="qOne">4</span><span class="s-ten">10</span></div>
         </div>
         <div class="eq-line" style="opacity:1;visibility:visible">
           <span class="chip ten">10</span>
@@ -517,13 +517,13 @@
     <button class="hint-toggle" id="hintBtn" type="button">그림 힌트 끄기</button>
     <div class="card hint-pic" id="hintPic">
       <div class="hint-inner">
-        <div class="hint-group ten">
-          <div class="hint-ten" id="hintTen"></div>
-          <div class="hint-lab">10개 상자</div>
-        </div>
         <div class="hint-group ones">
           <div class="hint-ones" id="hintOnes"></div>
           <div class="hint-lab" id="hintLab">낱개</div>
+        </div>
+        <div class="hint-group ten">
+          <div class="hint-ten" id="hintTen"></div>
+          <div class="hint-lab">10개 상자</div>
         </div>
       </div>
       <div class="hint-cap" id="hintCap"></div>
@@ -940,13 +940,13 @@ function renderCoach() {
 
   if (step === 0) {
     emoji.textContent = '🐻';
-    text.innerHTML = '<b>' + A + '</b>' + josa(A, '을', '를') + ' <b>10</b>과 <b>' + ones + '</b>로 갈라 볼까? ' + A + josa(A, '을', '를') + ' 콕 눌러 봐!';
-    act.appendChild(bigBtn('① ' + A + josa(A, '을', '를') + ' 10과 ' + ones + '로 가르기', 'ten', splitNow));
+    text.innerHTML = '<b>' + A + '</b>' + josa(A, '을', '를') + ' <b>' + ones + '</b>' + josa(ones, '과', '와') + ' <b>10</b>으로 갈라 볼까? ' + A + josa(A, '을', '를') + ' 콕 눌러 봐!';
+    act.appendChild(bigBtn('① ' + A + josa(A, '을', '를') + ' ' + ones + josa(ones, '과', '와') + ' 10으로 가르기', 'ten', splitNow));
 
   } else if (step === 1) {
     coach.classList.add('warm');
     emoji.textContent = '✨';
-    text.innerHTML = '짠! <b>10개 상자</b>와 <b>낱개 ' + ones + '개</b>로 갈라졌어. 낱개 ' + ones + '개는 잠깐 옆에서 기다리자!';
+    text.innerHTML = '짠! <b>낱개 ' + ones + '개</b>와 <b>10개 상자</b>로 갈라졌어. 낱개 ' + ones + '개는 잠깐 왼쪽에서 기다리자!';
     act.appendChild(bigBtn('② 낱개 ' + ones + '개 보내기', 'wait', startSend));
 
   } else if (step === 2) {
@@ -1253,8 +1253,8 @@ function renderHint() {
     o.classList.add('mi');
     row.appendChild(o);
   }
-  $('hintLab').textContent = '＋ 낱개 ' + ones + '개';
-  $('hintCap').textContent = '10개 중 ' + b + '개를 ✕ 하면 몇 개 남을까? 그리고 ' + ones + '개를 더하면?';
+  $('hintLab').textContent = '낱개 ' + ones + '개';
+  $('hintCap').textContent = '낱개 ' + ones + '개는 두고, 10개 중 ' + b + '개를 ✕ 하면 몇 개 남을까? 그리고 ' + ones + '개를 더하면?';
 }
 
 function renderKeypad() {
