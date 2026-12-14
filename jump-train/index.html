@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#F4F9FF" />
+  <title>덩어리 기차 — 2, 3, 4 뛰어세기 놀이</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       1. 디자인 토큰 및 테마 변수
+       ========================================================= */
+    :root {
+      --bg-sky: #F4F9FF;
+      --bg-card: #FFFFFF;
+      --text-main: #2D3446;
+      --text-sub: #64748B;
+      --border-soft: #E2E8F0;
+
+      /* 현재 선택된 간격 테마 (기본: +3 파랑) */
+      --accent: #3B82F6;
+      --accent-dark: #2563EB;
+      --accent-light: #DBEAFE;
+      --accent-alt: #60A5FA;
+      --accent-text: #FFFFFF;
+
+      /* 객차 고유 색상 */
+      --c2-main: #F59E0B;
+      --c2-dark: #D97706;
+      --c2-light: #FEF3C7;
+      --c2-alt: #FBBF24;
+
+      --c3-main: #3B82F6;
+      --c3-dark: #2563EB;
+      --c3-light: #DBEAFE;
+      --c3-alt: #60A5FA;
+
+      --c4-main: #EF4444;
+      --c4-dark: #DC2626;
+      --c4-light: #FEE2E2;
+      --c4-alt: #F87171;
+
+      /* 철길 칸 크기 */
+      --cell-w: 64px;
+      --track-pad: 40px;
+    }
+
+    body[data-step="2"] {
+      --accent: var(--c2-main);
+      --accent-dark: var(--c2-dark);
+      --accent-light: var(--c2-light);
+      --accent-alt: var(--c2-alt);
+    }
+    body[data-step="3"] {
+      --accent: var(--c3-main);
+      --accent-dark: var(--c3-dark);
+      --accent-light: var(--c3-light);
+      --accent-alt: var(--c3-alt);
+    }
+    body[data-step="4"] {
+      --accent: var(--c4-main);
+      --accent-dark: var(--c4-dark);
+      --accent-light: var(--c4-light);
+      --accent-alt: var(--c4-alt);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #EAF4FF 0%, #F8FAFC 55%, #EFF6EE 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .font-jua {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================
+       2. 상단 컨트롤 영역
+       ========================================================= */
+    .app-wrapper {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .top-panel {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 24px rgba(30, 41, 59, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.06);
+      transition: background 0.25s;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    /* 간격 선택 버튼 (+2, +3, +4) */
+    .step-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s;
+      color: #fff;
+      opacity: 0.62;
+    }
+
+    .step-btn[data-step="2"] {
+      background: var(--c2-main);
+      box-shadow: 0 4px 0 var(--c2-dark);
+    }
+    .step-btn[data-step="3"] {
+      background: var(--c3-main);
+      box-shadow: 0 4px 0 var(--c3-dark);
+    }
+    .step-btn[data-step="4"] {
+      background: var(--c4-main);
+      box-shadow: 0 4px 0 var(--c4-dark);
+    }
+
+    .step-btn.active {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.03);
+      outline: 3px solid rgba(45, 52, 70, 0.18);
+    }
+
+    .step-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    /* 3단계 학습 모드 탭 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #F1F5F9;
+      padding: 6px;
+      border-radius: 18px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      border-radius: 14px;
+      padding: 10px 8px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1rem;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mode-tab.active {
+      background: #FFFFFF;
+      color: var(--accent-dark);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 보조 설정 칩 */
+    .settings-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      border: 1.5px solid var(--border-soft);
+      background: #F8FAFC;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      background: #EEF2F6;
+    }
+
+    .chip-btn.on {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .chip-btn.hidden {
+      display: none;
+    }
+
+    /* =========================================================
+       3. 중앙 메인 무대: 0~30 기차 철길
+       ========================================================= */
+    .stage-card {
+      background: var(--bg-card);
+      border-radius: 28px;
+      padding: 16px 0 18px;
+      box-shadow: 0 10px 30px rgba(30, 41, 59, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-status-row {
+      padding: 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .guide-bubble {
+      background: var(--accent-light);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.25s;
+    }
+
+    .chunk-counter {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.05rem;
+      color: var(--accent-dark);
+      background: #F8FAFC;
+      border: 2px solid var(--accent-light);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* 가로 스크롤 철길 뷰포트 */
+    .track-viewport {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      padding: 16px 0 14px;
+      background: linear-gradient(180deg, #E8F4FD 0%, #F5FAFF 62%, #E2F1DC 62%, #D4E9CB 100%);
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* 스크롤바 부드럽게 스타일링 */
+    .track-viewport::-webkit-scrollbar {
+      height: 10px;
+    }
+    .track-viewport::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 999px;
+    }
+    .track-viewport::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 999px;
+    }
+
+    .track-world {
+      position: relative;
+      height: 215px;
+      /* 31개 칸(0~30) * cell-w + 좌우 여백 */
+      width: calc(31 * var(--cell-w) + var(--track-pad) * 2);
+    }
+
+    /* 배경 구름 장식 */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      height: 22px;
+      pointer-events: none;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+    }
+    .cloud::before { width: 26px; height: 26px; top: -12px; left: 10px; }
+    .cloud::after { width: 20px; height: 20px; top: -8px; right: 12px; }
+
+    /* 10, 20, 30 황금 마일스톤 아치 */
+    .milestone {
+      position: absolute;
+      top: 10px;
+      width: var(--cell-w);
+      height: 148px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .milestone-flag {
+      background: linear-gradient(135deg, #FDE047, #F59E0B);
+      color: #78350F;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.88rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+      border: 2px solid #FFFBEB;
+      white-space: nowrap;
+    }
+
+    .milestone-pole {
+      width: 4px;
+      flex: 1;
+      background: repeating-linear-gradient(
+        180deg,
+        #F59E0B 0px,
+        #F59E0B 6px,
+        #FEF08A 6px,
+        #FEF08A 12px
+      );
+      border-radius: 4px;
+      opacity: 0.85;
+    }
+
+    /* 레일 및 침목 */
+    .rail-bed {
+      position: absolute;
+      left: var(--track-pad);
+      right: var(--track-pad);
+      top: 140px;
+      height: 18px;
+      background: repeating-linear-gradient(
+        90deg,
+        #8D6E63 0px,
+        #8D6E63 10px,
+        transparent 10px,
+        transparent 22px
+      );
+      z-index: 2;
+    }
+
+    .rail-line {
+      position: absolute;
+      left: var(--track-pad);
+      right: var(--track-pad);
+      top: 145px;
+      height: 7px;
+      background: linear-gradient(180deg, #94A3B8, #475569);
+      border-radius: 4px;
+      z-index: 3;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    /* 0~30 철길 역 눈금 */
+    .stations-layer {
+      position: absolute;
+      left: var(--track-pad);
+      top: 158px;
+      display: flex;
+      z-index: 4;
+    }
+
+    .station-cell {
+      width: var(--cell-w);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .station-tick {
+      width: 3px;
+      height: 8px;
+      background: #94A3B8;
+      border-radius: 2px;
+      margin-bottom: 4px;
+    }
+
+    .station-cell.is-ten .station-tick {
+      height: 12px;
+      width: 4px;
+      background: #D97706;
+    }
+
+    .station-num {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.02rem;
+      color: #475569;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .station-cell.is-ten .station-num {
+      background: #FEF3C7;
+      color: #B45309;
+      border: 2px solid #F59E0B;
+      font-size: 1.08rem;
+    }
+
+    .station-cell.hint-hidden .station-num {
+      opacity: 0.08;
+      transform: scale(0.85);
+    }
+
+    .station-cell.is-start .station-num,
+    .station-cell.is-landed .station-num {
+      opacity: 1 !important;
+      transform: scale(1.08);
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent-dark);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .station-cell.pulse .station-num {
+      transform: scale(1.28);
+      background: #FACC15;
+      color: #78350F;
+    }
+
+    /* =========================================================
+       4. 기관차 & 기차 객차 (물리적 덩어리)
+       ========================================================= */
+    .train-layer {
+      position: absolute;
+      left: var(--track-pad);
+      top: 46px;
+      height: 102px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* 기관차 */
+    .locomotive {
+      position: absolute;
+      bottom: 2px;
+      width: var(--cell-w);
+      height: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 8;
+    }
+
+    .loco-badge {
+      position: absolute;
+      top: -18px;
+      background: #334155;
+      color: #fff;
+      font-family: 'Jua', sans-serif;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 객차 컨테이너 */
+    .train-car {
+      position: absolute;
+      bottom: 4px;
+      height: 76px;
+      border-radius: 16px 16px 10px 10px;
+      display: flex;
+      align-items: stretch;
+      padding: 6px 4px 12px;
+      box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.14), 0 6px 12px rgba(15, 23, 42, 0.14);
+      border: 3px solid rgba(255, 255, 255, 0.55);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.2s, filter 0.2s;
+      animation: carSnapIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .train-car:hover {
+      transform: translateY(-2px);
+    }
+
+    .train-car.even {
+      background: var(--accent);
+    }
+    .train-car.odd {
+      background: var(--accent-alt);
+    }
+
+    /* 연결 고리 (Coupler) */
+    .train-car::before {
+      content: '';
+      position: absolute;
+      left: -10px;
+      bottom: 20px;
+      width: 10px;
+      height: 8px;
+      background: #475569;
+      border-radius: 3px;
+      z-index: -1;
+    }
+
+    /* 객차 위 [+N] 배지 */
+    .car-step-badge {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FFFFFF;
+      color: var(--accent-dark);
+      border: 2px solid var(--accent);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.8rem;
+      padding: 1px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+    }
+
+    /* 바퀴 */
+    .car-wheels {
+      position: absolute;
+      bottom: -8px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .wheel {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #334155;
+      border: 3px solid #CBD5E1;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 객차 내부 칸(창문) */
+    .car-slot {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* 지나가는 칸: 은은한 작은 창문 */
+    .slot-pass {
+      width: 34px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.34);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      color: rgba(255, 255, 255, 0.92);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s, background 0.18s, box-shadow 0.18s;
+    }
+
+    /* 도착 칸: 별 모양 + 크고 선명한 숫자 */
+    .slot-land {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--accent-dark);
+      font-family: 'Jua', sans-serif;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      border: 2.5px solid #FEF08A;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .slot-land::after {
+      content: '★';
+      position: absolute;
+      top: -9px;
+      right: -7px;
+      font-size: 0.95rem;
+      color: #FACC15;
+      text-shadow: 0 1px 2px rgba(180, 83, 9, 0.65);
+    }
+
+    /* 리듬 반짝임 애니메이션 */
+    .car-slot.active-pass .slot-pass {
+      transform: scale(1.25);
+      background: #FEF08A;
+      color: #78350F;
+      border-color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(254, 240, 138, 0.95);
+    }
+
+    .car-slot.active-land .slot-land {
+      transform: scale(1.25) rotate(-4deg);
+      background: #FEF08A;
+      color: #92400E;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.95);
+    }
+
+    /* 유령 객차 (2단계: 다음 역 맞히기) */
+    .train-car.ghost {
+      background: rgba(255, 255, 255, 0.55);
+      border: 3px dashed var(--accent);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.12);
+      animation: ghostFloat 1.8s ease-in-out infinite;
+    }
+
+    .train-car.ghost .slot-pass {
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px dashed var(--accent-alt);
+      color: var(--accent-dark);
+    }
+
+    .train-car.ghost .slot-land {
+      background: #FEF9C3;
+      border: 3px dashed #F59E0B;
+      color: #B45309;
+      font-size: 1.55rem;
+    }
+
+    /* 빈 역 객차 (3단계: 빈 역 채우기) */
+    .train-car.missing-target {
+      outline: 4px solid #FACC15;
+      outline-offset: 2px;
+      z-index: 9;
+    }
+
+    .train-car.missing-target .slot-land {
+      background: #FEF9C3;
+      color: #D97706;
+      border-color: #F59E0B;
+      animation: pulseQuestion 1.2s ease-in-out infinite;
+    }
+
+    .train-car.hint-hide-pass .slot-pass {
+      color: transparent;
+    }
+    .train-car.hint-hide-pass .car-slot.active-pass .slot-pass {
+      color: #78350F;
+    }
+
+    /* 수열 리본 */
+    .sequence-ribbon-wrap {
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .sequence-ribbon {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      flex-wrap: nowrap;
+    }
+
+    .seq-pill {
+      font-family: 'Jua', sans-serif;
+      font-size: 1rem;
+      padding: 4px 12px;
+      border-radius: 12px;
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .seq-pill.start {
+      background: #E2E8F0;
+      color: #334155;
+    }
+
+    .seq-pill.unknown {
+      background: #FEF3C7;
+      color: #B45309;
+      border: 2px dashed #F59E0B;
+    }
+
+    .seq-arrow {
+      color: #94A3B8;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    /* =========================================================
+       5. 하단 인터랙션 영역 (모드별 버튼 & 보기 카드)
+       ========================================================= */
+    .action-panel {
+      background: var(--bg-card);
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow: 0 8px 24px rgba(30, 41, 59, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* 장난감 스타일 3D 버튼 */
+    .toy-btn {
+      border: none;
+      border-radius: 20px;
+      font-family: 'Jua', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+    }
+
+    .toy-btn:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .toy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary-big {
+      width: 100%;
+      max-width: 420px;
+      padding: 18px 24px;
+      font-size: 1.5rem;
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 7px 0 var(--accent-dark), 0 10px 20px rgba(0, 0, 0, 0.12);
+    }
+    .btn-primary-big:active:not(:disabled) {
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .sub-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      padding: 12px 18px;
+      font-size: 1.05rem;
+      background: #F1F5F9;
+      color: var(--text-main);
+      box-shadow: 0 4px 0 #CBD5E1;
+    }
+    .btn-secondary:active:not(:disabled) {
+      box-shadow: 0 1px 0 #CBD5E1;
+    }
+
+    .btn-hint {
+      padding: 12px 20px;
+      font-size: 1.05rem;
+      background: #FEF3C7;
+      color: #92400E;
+      box-shadow: 0 4px 0 #F59E0B;
+    }
+    .btn-hint:active:not(:disabled) {
+      box-shadow: 0 1px 0 #F59E0B;
+    }
+
+    /* 퀴즈 보기 카드 4개 */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .choice-card {
+      border: 3px solid var(--accent-light);
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: 22px;
+      padding: 18px 8px;
+      font-family: 'Jua', sans-serif;
+      font-size: 2rem;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #CBD5E1;
+      transition: transform 0.12s, box-shadow 0.12s, background 0.15s;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .choice-card:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #CBD5E1;
+    }
+
+    .choice-card.correct {
+      background: #DCFCE7;
+      border-color: #22C55E;
+      color: #15803D;
+      box-shadow: 0 6px 0 #16A34A;
+    }
+
+    .choice-card.wrong-shake {
+      animation: gentleShake 0.42s ease-in-out;
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+      color: #991B1B;
+    }
+
+    .feedback-msg {
+      min-height: 28px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* =========================================================
+       6. 축하 모달 & 파티클
+       ========================================================= */
+    .celebration-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .celebration-overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .celebration-card {
+      background: #FFFFFF;
+      border-radius: 30px;
+      padding: 28px 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      border: 4px solid #FDE047;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .celebration-emoji {
+      font-size: 3.6rem;
+      margin-bottom: 8px;
+    }
+
+    .celebration-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.8rem;
+      margin: 0 0 8px;
+      color: var(--text-main);
+    }
+
+    .celebration-desc {
+      font-size: 1rem;
+      color: var(--text-sub);
+      margin: 0 0 20px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      animation: confettiFall 1.1s ease-out forwards;
+    }
+
+    /* =========================================================
+       7. 애니메이션 & 반응형
+       ========================================================= */
+    @keyframes carSnapIn {
+      0% { transform: translateY(-22px) scale(0.85); opacity: 0; }
+      70% { transform: translateY(3px) scale(1.03); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes ghostFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes pulseQuestion {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(220px) rotate(540deg) scale(0.6); opacity: 0; }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --cell-w: 58px;
+        --track-pad: 26px;
+      }
+      .brand-title { font-size: 1.35rem; }
+      .step-btn { padding: 8px 12px; font-size: 0.95rem; }
+      .mode-tab { font-size: 0.9rem; padding: 9px 4px; }
+      .choices-grid { grid-template-columns: repeat(2, 1fr); }
+      .choice-card { padding: 14px 8px; font-size: 1.75rem; }
+      .btn-primary-big { font-size: 1.3rem; padding: 15px 18px; }
+    }
+  </style>
+</head>
+<body data-step="3">
+
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <div class="app-wrapper">
+    <!-- 1. 상단 컨트롤 바 -->
+    <header class="top-panel">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-icon" id="brandIcon">🚂</div>
+          <div>
+            <h1 class="brand-title font-jua">덩어리 기차</h1>
+            <div class="brand-sub">똑같은 칸을 찰칵! 2·3·4 뛰어세기</div>
+          </div>
+        </div>
+
+        <!-- 간격 선택 버튼 -->
+        <div class="step-selector" role="group" aria-label="객차 크기 선택">
+          <button class="step-btn" data-step="2" onclick="selectStep(2)">🟡 +2 노랑 객차</button>
+          <button class="step-btn active" data-step="3" onclick="selectStep(3)">🔵 +3 파랑 객차</button>
+          <button class="step-btn" data-step="4" onclick="selectStep(4)">🔴 +4 빨강 객차</button>
+        </div>
+      </div>
+
+      <!-- 3단계 학습 모드 탭 -->
+      <nav class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="1" onclick="selectMode(1)">1단계 · 붙여보기</button>
+        <button class="mode-tab" data-mode="2" onclick="selectMode(2)">2단계 · 다음 역 맞히기</button>
+        <button class="mode-tab" data-mode="3" onclick="selectMode(3)">3단계 · 빈 역 채우기</button>
+      </nav>
+
+      <!-- 보조 설정 칩 -->
+      <div class="settings-bar">
+        <button class="chip-btn" id="chipStart" onclick="toggleStartMode()">🚩 0부터 시작</button>
+        <button class="chip-btn on" id="chipSound" onclick="toggleSound()">🔊 소리 켜짐</button>
+        <button class="chip-btn on" id="chipVoice" onclick="toggleVoice()">🗣️ 읽어주기 켜짐</button>
+        <button class="chip-btn" id="chipSpeed" onclick="toggleSpeed()">🐢 속도: 천천히</button>
+        <button class="chip-btn on hidden" id="chipTrackHint" onclick="toggleTrackHint()">👀 철길 숫자: 켜짐</button>
+      </div>
+    </header>
+
+    <!-- 2. 중앙 메인 무대: 0~30 기차 철길 -->
+    <main class="stage-card">
+      <div class="stage-status-row">
+        <div class="guide-bubble" id="guideBubble">
+          <span>✨</span>
+          <span id="guideText">아래 큰 버튼을 눌러 3칸 파랑 객차를 붙여보세요!</span>
+        </div>
+        <div class="chunk-counter" id="chunkCounter">3칸 객차 0개째</div>
+      </div>
+
+      <div class="track-viewport" id="trackViewport">
+        <div class="track-world" id="trackWorld">
+          <!-- 구름 장식 -->
+          <div class="cloud" style="top:18px; left:120px; width:72px;"></div>
+          <div class="cloud" style="top:28px; left:480px; width:64px;"></div>
+          <div class="cloud" style="top:16px; left:920px; width:82px;"></div>
+          <div class="cloud" style="top:26px; left:1420px; width:70px;"></div>
+          <div class="cloud" style="top:18px; left:1800px; width:76px;"></div>
+
+          <!-- 10, 20, 30 황금 마일스톤 -->
+          <div id="milestonesLayer"></div>
+
+          <!-- 레일과 침목 -->
+          <div class="rail-bed"></div>
+          <div class="rail-line"></div>
+
+          <!-- 기관차 & 객차 레이어 -->
+          <div class="train-layer" id="trainLayer"></div>
+
+          <!-- 0~30 역 눈금 -->
+          <div class="stations-layer" id="stationsLayer"></div>
+        </div>
+      </div>
+
+      <!-- 실시간 수열 리본 -->
+      <div class="sequence-ribbon-wrap">
+        <div class="sequence-ribbon" id="sequenceRibbon"></div>
+      </div>
+    </main>
+
+    <!-- 3. 하단 인터랙션 패널 -->
+    <section class="action-panel" id="actionPanel"></section>
+  </div>
+
+  <!-- 축하 모달 -->
+  <div class="celebration-overlay" id="celebrationOverlay">
+    <div class="celebration-card">
+      <div class="celebration-emoji">🎉🚂✨</div>
+      <h2 class="celebration-title" id="celebTitle">멋진 기차 완성!</h2>
+      <p class="celebration-desc" id="celebDesc">3씩 커지는 규칙을 정말 잘 찾았어요!</p>
+      <div class="sub-btn-row">
+        <button class="toy-btn btn-secondary" onclick="closeCelebration(false)">🔄 한 번 더 하기</button>
+        <button class="toy-btn btn-primary-big" style="max-width:190px; padding:12px 18px; font-size:1.1rem;" id="celebNextBtn" onclick="closeCelebration(true)">다음 단계로 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. 전역 상태 관리
+       ========================================================= */
+    const MAX_TRACK = 30;
+    const TARGET_CARS_QUIZ = 5;
+
+    const STEP_INFO = {
+      2: { name: '노랑', emoji: '🟡' },
+      3: { name: '파랑', emoji: '🔵' },
+      4: { name: '빨강', emoji: '🔴' }
+    };
+
+    const state = {
+      step: 3,               // 2, 3, 4
+      mode: 1,               // 1: 붙여보기, 2: 다음 역 맞히기, 3: 빈 역 채우기
+      randomStart: false,    // false: 0부터, true: 1~6 랜덤
+      startNum: 0,           // 현재 출발 역 번호
+      cars: [],              // [{ start, end }]
+      soundOn: true,
+      voiceOn: true,
+      slowSpeed: true,       // true: 천천히(520ms), false: 보통(340ms)
+      showTrackNums: true,   // 2·3단계 철길 숫자 힌트
+      isAnimating: false,
+      animTimers: [],
+      // 2·3단계 퀴즈 상태
+      quizChoices: [],
+      missingIndices: [],    // 3단계에서 비어 있는 객차 인덱스 배열
+      activeMissingIdx: null,
+      feedbackText: ''
+    };
+
+    /* =========================================================
+       2. Web Audio API (외부 파일 없는 순수 합성음) & Web Speech API
+       ========================================================= */
+    let audioCtx = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        // 오디오 미지원 환경 무시
+      }
+    }
+
+    // 지나가는 칸: 아주 작고 부드러운 '톡' (속삭임 리듬)
+    function playTokSound() {
+      if (!state.soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch (e) {}
+    }
+
+    // 도착 칸: 맑고 경쾌한 마림바/벨 '딩동!'
+    function playDingSound(stepIndex = 0) {
+      if (!state.soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        // 펜타토닉 스케일로 올라갈수록 기분 좋은 음정
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+        const baseFreq = scale[stepIndex % scale.length];
+
+        [baseFreq, baseFreq * 1.5].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          const t = now + idx * 0.04;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.1, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    // 오답 시 부드러운 '통' 소리 (불쾌한 부저음 금지)
+    function playGentleOopsSound() {
+      if (!state.soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } catch (e) {}
+    }
+
+    // 완성 축하 팡파레
+    function playFanfareSound() {
+      if (!state.soundOn) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const now = audioCtx.currentTime + i * 0.11;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        });
+      } catch (e) {}
+    }
+
+    // 한국어 음성 발화 (Web Speech API)
+    function speakKorean(text, isWhisper = false) {
+      if (!state.voiceOn) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = 'ko-KR';
+        utter.volume = isWhisper ? 0.35 : 1.0;
+        utter.rate = isWhisper ? 1.15 : 0.98;
+        utter.pitch = isWhisper ? 0.95 : 1.15;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function clearAnimations() {
+      state.animTimers.forEach(t => clearTimeout(t));
+      state.animTimers = [];
+      state.isAnimating = false;
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      document.querySelectorAll('.active-pass, .active-land').forEach(el => {
+        el.classList.remove('active-pass', 'active-land');
+      });
+      document.querySelectorAll('.station-cell.pulse').forEach(el => {
+        el.classList.remove('pulse');
+      });
+    }
+
+    /* =========================================================
+       3. 초기 철길 및 마일스톤 생성
+       ========================================================= */
+    function getCellWidth() {
+      return window.innerWidth <= 640 ? 58 : 64;
+    }
+
+    function buildStaticTrack() {
+      const stationsLayer = document.getElementById('stationsLayer');
+      const milestonesLayer = document.getElementById('milestonesLayer');
+      stationsLayer.innerHTML = '';
+      milestonesLayer.innerHTML = '';
+
+      for (let i = 0; i <= MAX_TRACK; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'station-cell' + (i > 0 && i % 10 === 0 ? ' is-ten' : '');
+        cell.id = `station-${i}`;
+        cell.innerHTML = `
+          <div class="station-tick"></div>
+          <div class="station-num">${i}</div>
+        `;
+        stationsLayer.appendChild(cell);
+
+        if (i === 10 || i === 20 || i === 30) {
+          const ms = document.createElement('div');
+          ms.className = 'milestone';
+          ms.style.left = `calc(var(--track-pad) + ${i} * var(--cell-w))`;
+          ms.innerHTML = `
+            <div class="milestone-flag">🏁 ${i}역</div>
+            <div class="milestone-pole"></div>
+          `;
+          milestonesLayer.appendChild(ms);
+        }
+      }
+    }
+
+    /* =========================================================
+       4. 기관차 SVG 생성
+       ========================================================= */
+    function getLocomotiveSVG() {
+      return `
+        <svg width="62" height="68" viewBox="0 0 64 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 굴뚝 연기 -->
+          <circle cx="48" cy="10" r="5" fill="#CBD5E1" opacity="0.8"/>
+          <circle cx="40" cy="6" r="4" fill="#E2E8F0" opacity="0.8"/>
+          <!-- 굴뚝 -->
+          <rect x="44" y="16" width="10" height="16" rx="3" fill="#475569"/>
+          <rect x="42" y="14" width="14" height="5" rx="2" fill="#334155"/>
+          <!-- 몸통 -->
+          <rect x="8" y="28" width="48" height="28" rx="8" fill="#334155"/>
+          <!-- 운전실 -->
+          <rect x="8" y="16" width="24" height="22" rx="6" fill="#1E293B"/>
+          <rect x="13" y="21" width="14" height="12" rx="3" fill="#BAE6FD"/>
+          <!-- 앞범퍼 -->
+          <path d="M54 44 L62 54 L54 54 Z" fill="#F59E0B"/>
+          <!-- 헤드라이트 -->
+          <circle cx="56" cy="36" r="4" fill="#FEF08A"/>
+          <!-- 바퀴 -->
+          <circle cx="20" cy="58" r="8" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <circle cx="44" cy="58" r="8" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================
+       5. 화면 렌더링 (기차, 철길 하이라이트, 수열 리본, 하단 패널)
+       ========================================================= */
+    function getCurrentEnd() {
+      if (state.cars.length === 0) return state.startNum;
+      return state.cars[state.cars.length - 1].end;
+    }
+
+    function renderAll(scrollTargetNum = null) {
+      updateTopControls();
+      renderTrainAndStations();
+      renderSequenceRibbon();
+      renderActionPanel();
+
+      if (scrollTargetNum !== null) {
+        scrollToStation(scrollTargetNum);
+      }
+    }
+
+    function updateTopControls() {
+      document.body.setAttribute('data-step', state.step);
+
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === state.step);
+      });
+
+      document.querySelectorAll('.mode-tab').forEach(tab => {
+        tab.classList.toggle('active', Number(tab.dataset.mode) === state.mode);
+      });
+
+      const chipStart = document.getElementById('chipStart');
+      chipStart.textContent = state.randomStart ? `🚩 ${state.startNum}부터 시작 (랜덤)` : '🚩 0부터 시작';
+      chipStart.classList.toggle('on', state.randomStart);
+
+      const chipSound = document.getElementById('chipSound');
+      chipSound.textContent = state.soundOn ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+      chipSound.classList.toggle('on', state.soundOn);
+
+      const chipVoice = document.getElementById('chipVoice');
+      chipVoice.textContent = state.voiceOn ? '🗣️ 읽어주기 켜짐' : '🗣️ 읽어주기 꺼짐';
+      chipVoice.classList.toggle('on', state.voiceOn);
+
+      const chipSpeed = document.getElementById('chipSpeed');
+      chipSpeed.textContent = state.slowSpeed ? '🐢 속도: 천천히' : '🐇 속도: 보통';
+      chipSpeed.classList.toggle('on', !state.slowSpeed);
+
+      const chipTrackHint = document.getElementById('chipTrackHint');
+      chipTrackHint.classList.toggle('hidden', state.mode === 1);
+      chipTrackHint.textContent = state.showTrackNums ? '👀 철길 숫자: 켜짐' : '🙈 철길 숫자: 숨김';
+      chipTrackHint.classList.toggle('on', state.showTrackNums);
+
+      // 상단 안내 문구 & 객차 카운터
+      const stepName = STEP_INFO[state.step].name;
+      const guideText = document.getElementById('guideText');
+      const chunkCounter = document.getElementById('chunkCounter');
+
+      if (state.mode === 1) {
+        guideText.textContent = `아래 큰 버튼을 눌러 ${state.step}칸 ${stepName} 객차를 붙여보세요!`;
+        chunkCounter.textContent = `${state.step}칸 객차 ${state.cars.length}개째`;
+      } else if (state.mode === 2) {
+        const curEnd = getCurrentEnd();
+        guideText.textContent = `${curEnd} 다음부터 ${state.step}칸을 가면 어느 역에 도착할까요?`;
+        chunkCounter.textContent = `도전 ${Math.min(state.cars.length + 1, TARGET_CARS_QUIZ)} / ${TARGET_CARS_QUIZ}`;
+      } else {
+        guideText.textContent = `비어 있는 [ ? ] 역에는 어떤 숫자가 들어가야 할까요?`;
+        chunkCounter.textContent = `빈 역 ${state.missingIndices.length}개 남음`;
+      }
+    }
+
+    function renderTrainAndStations() {
+      const trainLayer = document.getElementById('trainLayer');
+      trainLayer.innerHTML = '';
+
+      // 1) 철길 역 번호 상태 초기화
+      const hideHints = (state.mode !== 1 && !state.showTrackNums);
+      const landedSet = new Set();
+      state.cars.forEach((car, idx) => {
+        if (!state.missingIndices.includes(idx)) {
+          landedSet.add(car.end);
+        }
+      });
+
+      for (let i = 0; i <= MAX_TRACK; i++) {
+        const cell = document.getElementById(`station-${i}`);
+        if (!cell) continue;
+        cell.classList.toggle('is-start', i === state.startNum);
+        cell.classList.toggle('is-landed', landedSet.has(i));
+        cell.classList.toggle('hint-hidden', hideHints && i !== state.startNum && !landedSet.has(i));
+      }
+
+      // 2) 기관차 배치 (startNum 위치)
+      const loco = document.createElement('div');
+      loco.className = 'locomotive';
+      loco.style.left = `calc(${state.startNum} * var(--cell-w))`;
+      loco.innerHTML = `
+        <div class="loco-badge">출발 ${state.startNum}</div>
+        ${getLocomotiveSVG()}
+      `;
+      trainLayer.appendChild(loco);
+
+      // 3) 연결된 객차들 배치
+      state.cars.forEach((car, idx) => {
+        const isMissing = state.missingIndices.includes(idx);
+        const isActiveMissing = (state.mode === 3 && state.activeMissingIdx === idx);
+        const carEl = createCarElement(car, idx, {
+          isGhost: false,
+          isMissing,
+          isActiveMissing,
+          hidePassNums: hideHints && isMissing
+        });
+        trainLayer.appendChild(carEl);
+      });
+
+      // 4) 2단계: 유령 객차 배치
+      if (state.mode === 2) {
+        const curEnd = getCurrentEnd();
+        if (curEnd + state.step <= MAX_TRACK && state.cars.length < TARGET_CARS_QUIZ) {
+          const ghostCar = { start: curEnd, end: curEnd + state.step };
+          const ghostEl = createCarElement(ghostCar, state.cars.length, {
+            isGhost: true,
+            isMissing: true,
+            isActiveMissing: false,
+            hidePassNums: hideHints
+          });
+          trainLayer.appendChild(ghostEl);
+        }
+      }
+    }
+
+    function createCarElement(car, idx, opts) {
+      const carEl = document.createElement('div');
+      const shadeClass = idx % 2 === 0 ? 'even' : 'odd';
+      carEl.className = `train-car ${shadeClass}`;
+      if (opts.isGhost) carEl.classList.add('ghost');
+      if (opts.isActiveMissing) carEl.classList.add('missing-target');
+      if (opts.hidePassNums) carEl.classList.add('hint-hide-pass');
+
+      // 물리적 위치: car.start + 1 칸부터 car.end 칸까지 정확히 step 칸 덮음
+      const leftIndex = car.start + 1;
+      carEl.style.left = `calc(${leftIndex} * var(--cell-w) + 3px)`;
+      carEl.style.width = `calc(${state.step} * var(--cell-w) - 6px)`;
+      carEl.id = opts.isGhost ? 'ghostCar' : `car-${idx}`;
+
+      // 상단 [+N] 배지
+      const badge = document.createElement('div');
+      badge.className = 'car-step-badge';
+      badge.textContent = `+${state.step}`;
+      carEl.appendChild(badge);
+
+      // 내부 칸(창문) 생성: 지나가는 칸(작은 창문) + 도착 칸(큰 별 숫자)
+      for (let num = car.start + 1; num <= car.end; num++) {
+        const isLand = (num === car.end);
+        const slot = document.createElement('div');
+        slot.className = 'car-slot';
+        slot.dataset.num = num;
+
+        if (isLand) {
+          const landBox = document.createElement('div');
+          landBox.className = 'slot-land';
+          landBox.textContent = opts.isMissing ? '?' : num;
+          slot.appendChild(landBox);
+        } else {
+          const passBox = document.createElement('div');
+          passBox.className = 'slot-pass';
+          passBox.textContent = num;
+          slot.appendChild(passBox);
+        }
+        carEl.appendChild(slot);
+      }
+
+      // 바퀴
+      const wheels = document.createElement('div');
+      wheels.className = 'car-wheels';
+      wheels.innerHTML = `<div class="wheel"></div><div class="wheel"></div>`;
+      carEl.appendChild(wheels);
+
+      // 객차 클릭 시 리듬 힌트 재생
+      carEl.addEventListener('click', () => {
+        initAudio();
+        if (opts.isGhost) {
+          playHintAnimation(car, carEl, true);
+        } else if (state.mode === 3 && opts.isMissing) {
+          state.activeMissingIdx = idx;
+          prepareMode3Choices();
+          renderAll();
+          const updatedEl = document.getElementById(`car-${idx}`);
+          if (updatedEl) playHintAnimation(car, updatedEl, true);
+        } else {
+          playCarRhythm(car, carEl, idx);
+        }
+      });
+
+      return carEl;
+    }
+
+    function renderSequenceRibbon() {
+      const ribbon = document.getElementById('sequenceRibbon');
+      ribbon.innerHTML = '';
+
+      const startPill = document.createElement('span');
+      startPill.className = 'seq-pill start';
+      startPill.textContent = state.startNum;
+      ribbon.appendChild(startPill);
+
+      state.cars.forEach((car, idx) => {
+        const arrow = document.createElement('span');
+        arrow.className = 'seq-arrow';
+        arrow.textContent = '→';
+        ribbon.appendChild(arrow);
+
+        const pill = document.createElement('span');
+        const isMissing = state.missingIndices.includes(idx);
+        pill.className = 'seq-pill' + (isMissing ? ' unknown' : '');
+        pill.textContent = isMissing ? '?' : car.end;
+        ribbon.appendChild(pill);
+      });
+
+      if (state.mode === 2 && state.cars.length < TARGET_CARS_QUIZ && getCurrentEnd() + state.step <= MAX_TRACK) {
+        const arrow = document.createElement('span');
+        arrow.className = 'seq-arrow';
+        arrow.textContent = '→';
+        ribbon.appendChild(arrow);
+
+        const qPill = document.createElement('span');
+        qPill.className = 'seq-pill unknown';
+        qPill.textContent = '?';
+        ribbon.appendChild(qPill);
+      }
+    }
+
+    function renderActionPanel() {
+      const panel = document.getElementById('actionPanel');
+      panel.innerHTML = '';
+
+      if (state.mode === 1) {
+        // 1단계: 붙여보기
+        const canAdd = getCurrentEnd() + state.step <= MAX_TRACK;
+        const mainBtn = document.createElement('button');
+        mainBtn.className = 'toy-btn btn-primary-big';
+        mainBtn.disabled = !canAdd;
+        mainBtn.innerHTML = canAdd
+          ? `🚃 +${state.step} 객차 붙이기!`
+          : `🏁 ${getCurrentEnd()}역까지 다 왔어요!`;
+        mainBtn.onclick = handleAttachCar;
+        panel.appendChild(mainBtn);
+
+        const subRow = document.createElement('div');
+        subRow.className = 'sub-btn-row';
+        subRow.innerHTML = `
+          <button class="toy-btn btn-secondary" onclick="handleRemoveCar()" ${state.cars.length === 0 ? 'disabled' : ''}>↩ 한 칸 빼기</button>
+          <button class="toy-btn btn-secondary" onclick="resetCurrentMode()">🔄 처음부터</button>
+          <button class="toy-btn btn-hint" onclick="replayAllRhythm()" ${state.cars.length === 0 ? 'disabled' : ''}>▶ 리듬 다시 듣기</button>
+        `;
+        panel.appendChild(subRow);
+
+      } else if (state.mode === 2) {
+        // 2단계: 다음 역 맞히기
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback-msg';
+        feedback.id = 'feedbackMsg';
+        feedback.textContent = state.feedbackText || '유령 객차가 도착할 역 숫자를 골라보세요!';
+        panel.appendChild(feedback);
+
+        const grid = document.createElement('div');
+        grid.className = 'choices-grid';
+        state.quizChoices.forEach(num => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-card';
+          btn.textContent = num;
+          btn.onclick = (e) => handleMode2Answer(num, e.currentTarget);
+          grid.appendChild(btn);
+        });
+        panel.appendChild(grid);
+
+        const subRow = document.createElement('div');
+        subRow.className = 'sub-btn-row';
+        subRow.innerHTML = `
+          <button class="toy-btn btn-hint" onclick="triggerCurrentHint()">💡 힌트: 하나씩 세어보기</button>
+          <button class="toy-btn btn-secondary" onclick="resetCurrentMode()">🔄 새 문제</button>
+        `;
+        panel.appendChild(subRow);
+
+      } else {
+        // 3단계: 빈 역 채우기
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback-msg';
+        feedback.id = 'feedbackMsg';
+        feedback.textContent = state.feedbackText || '반짝이는 [ ? ] 역에 들어갈 숫자를 찾아보세요!';
+        panel.appendChild(feedback);
+
+        const grid = document.createElement('div');
+        grid.className = 'choices-grid';
+        state.quizChoices.forEach(num => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-card';
+          btn.textContent = num;
+          btn.onclick = (e) => handleMode3Answer(num, e.currentTarget);
+          grid.appendChild(btn);
+        });
+        panel.appendChild(grid);
+
+        const subRow = document.createElement('div');
+        subRow.className = 'sub-btn-row';
+        subRow.innerHTML = `
+          <button class="toy-btn btn-hint" onclick="triggerCurrentHint()">💡 힌트: 하나씩 세어보기</button>
+          <button class="toy-btn btn-secondary" onclick="resetCurrentMode()">⏭ 다음 문제</button>
+        `;
+        panel.appendChild(subRow);
+      }
+    }
+
+    function scrollToStation(stationNum) {
+      const viewport = document.getElementById('trackViewport');
+      if (!viewport) return;
+      const cellW = getCellWidth();
+      const pad = window.innerWidth <= 640 ? 26 : 40;
+      const targetX = pad + stationNum * cellW + cellW / 2;
+      const desiredScrollLeft = Math.max(0, targetX - viewport.clientWidth / 2);
+      viewport.scrollTo({ left: desiredScrollLeft, behavior: 'smooth' });
+    }
+
+    /* =========================================================
+       6. 리듬 애니메이션 (속삭여 세기: 톡, 톡, 딩!)
+       ========================================================= */
+    function getBeatMs() {
+      return state.slowSpeed ? 520 : 340;
+    }
+
+    // 객차 하나를 톡, 톡, 딩! 리듬으로 재생
+    function playCarRhythm(car, carEl, carIndex, onComplete = null) {
+      clearAnimations();
+      state.isAnimating = true;
+      const beat = getBeatMs();
+      const slots = Array.from(carEl.querySelectorAll('.car-slot'));
+
+      slots.forEach((slot, i) => {
+        const num = Number(slot.dataset.num);
+        const isLand = (i === slots.length - 1);
+
+        const t = setTimeout(() => {
+          // 이전 하이라이트 정리
+          slots.forEach(s => s.classList.remove('active-pass', 'active-land'));
+          document.querySelectorAll('.station-cell.pulse').forEach(el => el.classList.remove('pulse'));
+
+          const stEl = document.getElementById(`station-${num}`);
+          if (stEl) stEl.classList.add('pulse');
+
+          if (isLand) {
+            slot.classList.add('active-land');
+            playDingSound(carIndex);
+            speakKorean(num, false);
+          } else {
+            slot.classList.add('active-pass');
+            playTokSound();
+            speakKorean(num, true);
+          }
+
+          if (isLand) {
+            const endTimer = setTimeout(() => {
+              slot.classList.remove('active-land');
+              if (stEl) stEl.classList.remove('pulse');
+              state.isAnimating = false;
+              if (onComplete) onComplete();
+            }, beat + 120);
+            state.animTimers.push(endTimer);
+          }
+        }, i * beat);
+
+        state.animTimers.push(t);
+      });
+    }
+
+    // 2·3단계 힌트: "6 다음부터! 7(톡), 8(톡), ?(딩)"
+    function playHintAnimation(car, carEl, isUnknownEnd = true) {
+      clearAnimations();
+      state.isAnimating = true;
+      const beat = getBeatMs();
+      const slots = Array.from(carEl.querySelectorAll('.car-slot'));
+
+      const fb = document.getElementById('feedbackMsg');
+      if (fb) {
+        fb.textContent = `👉 ${car.start} 다음부터 하나씩 세어봐요!`;
+      }
+      speakKorean(`${car.start} 다음부터`, false);
+
+      const startDelay = state.voiceOn ? 850 : 250;
+
+      slots.forEach((slot, i) => {
+        const num = Number(slot.dataset.num);
+        const isLand = (i === slots.length - 1);
+
+        const t = setTimeout(() => {
+          slots.forEach(s => s.classList.remove('active-pass', 'active-land'));
+          document.querySelectorAll('.station-cell.pulse').forEach(el => el.classList.remove('pulse'));
+
+          const stEl = document.getElementById(`station-${num}`);
+          if (stEl && !isLand) stEl.classList.add('pulse');
+
+          if (isLand) {
+            slot.classList.add('active-land');
+            playDingSound(2);
+            if (isUnknownEnd) {
+              speakKorean('몇일까요?', false);
+            } else {
+              speakKorean(num, false);
+            }
+            const endT = setTimeout(() => {
+              slot.classList.remove('active-land');
+              state.isAnimating = false;
+            }, beat + 150);
+            state.animTimers.push(endT);
+          } else {
+            slot.classList.add('active-pass');
+            playTokSound();
+            speakKorean(num, true);
+          }
+        }, startDelay + i * beat);
+
+        state.animTimers.push(t);
+      });
+    }
+
+    // 1단계: 처음부터 끝까지 모든 객차 리듬 다시 듣기
+    function replayAllRhythm() {
+      initAudio();
+      if (state.cars.length === 0) return;
+      clearAnimations();
+      state.isAnimating = true;
+
+      const beat = getBeatMs();
+      let elapsed = 0;
+
+      state.cars.forEach((car, carIdx) => {
+        const carEl = document.getElementById(`car-${carIdx}`);
+        if (!carEl) return;
+        const slots = Array.from(carEl.querySelectorAll('.car-slot'));
+
+        slots.forEach((slot, sIdx) => {
+          const num = Number(slot.dataset.num);
+          const isLand = (sIdx === slots.length - 1);
+
+          const t = setTimeout(() => {
+            document.querySelectorAll('.active-pass, .active-land').forEach(el => {
+              el.classList.remove('active-pass', 'active-land');
+            });
+            document.querySelectorAll('.station-cell.pulse').forEach(el => el.classList.remove('pulse'));
+
+            scrollToStation(num);
+            const stEl = document.getElementById(`station-${num}`);
+            if (stEl) stEl.classList.add('pulse');
+
+            if (isLand) {
+              slot.classList.add('active-land');
+              playDingSound(carIdx);
+              speakKorean(num, false);
+            } else {
+              slot.classList.add('active-pass');
+              playTokSound();
+              speakKorean(num, true);
+            }
+          }, elapsed);
+
+          state.animTimers.push(t);
+          elapsed += isLand ? beat + 180 : beat;
+        });
+      });
+
+      const finishT = setTimeout(() => {
+        document.querySelectorAll('.active-pass, .active-land').forEach(el => {
+          el.classList.remove('active-pass', 'active-land');
+        });
+        document.querySelectorAll('.station-cell.pulse').forEach(el => el.classList.remove('pulse'));
+        state.isAnimating = false;
+      }, elapsed + 100);
+      state.animTimers.push(finishT);
+    }
+
+    /* =========================================================
+       7. 모드별 인터랙션 로직
+       ========================================================= */
+    // [1단계] 객차 붙이기
+    function handleAttachCar() {
+      initAudio();
+      clearAnimations();
+      const curEnd = getCurrentEnd();
+      if (curEnd + state.step > MAX_TRACK) return;
+
+      const newCar = { start: curEnd, end: curEnd + state.step };
+      state.cars.push(newCar);
+      const newIdx = state.cars.length - 1;
+
+      renderAll(newCar.end);
+
+      const carEl = document.getElementById(`car-${newIdx}`);
+      if (carEl) {
+        playCarRhythm(newCar, carEl, newIdx);
+      }
+    }
+
+    // [1단계] 한 칸 빼기
+    function handleRemoveCar() {
+      initAudio();
+      clearAnimations();
+      if (state.cars.length === 0) return;
+      state.cars.pop();
+      playTokSound();
+      renderAll(getCurrentEnd());
+    }
+
+    // 보기 카드 4개 생성 (헷갈리기 쉬운 오답 포함)
+    function generateChoices(correctNum) {
+      const set = new Set([correctNum]);
+      // 7세가 흔히 하는 실수: 시작 숫자부터 세기(정답-1), 한 칸 더 가기(정답+1) 등
+      const candidates = [
+        correctNum - 1,
+        correctNum + 1,
+        correctNum - 2,
+        correctNum + 2,
+        correctNum + state.step,
+        correctNum - state.step
+      ].filter(n => n > 0 && n <= MAX_TRACK + 2 && n !== correctNum);
+
+      // 후보 섞기
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      for (const c of candidates) {
+        if (set.size >= 4) break;
+        set.add(c);
+      }
+
+      let fallback = 1;
+      while (set.size < 4) {
+        if (!set.has(fallback)) set.add(fallback);
+        fallback++;
+      }
+
+      // 오름차순 또는 랜덤 배치 -> 랜덤 배치로 위치 암기 방지
+      const arr = Array.from(set);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // [2단계] 다음 역 맞히기 정답 처리
+    function handleMode2Answer(selectedNum, btnEl) {
+      initAudio();
+      clearAnimations();
+      const curEnd = getCurrentEnd();
+      const correctNum = curEnd + state.step;
+
+      if (selectedNum === correctNum) {
+        btnEl.classList.add('correct');
+        const newCar = { start: curEnd, end: correctNum };
+        state.cars.push(newCar);
+        state.feedbackText = `🎉 정답! ${curEnd}에서 ${state.step}칸 가면 ${correctNum}이에요!`;
+        playDingSound(state.cars.length - 1);
+        speakKorean(`정답! ${correctNum}`, false);
+        spawnConfetti();
+
+        const isDone = (state.cars.length >= TARGET_CARS_QUIZ || correctNum + state.step > MAX_TRACK);
+        if (!isDone) {
+          state.quizChoices = generateChoices(correctNum + state.step);
+        }
+
+        renderAll(correctNum);
+
+        if (isDone) {
+          setTimeout(() => {
+            playFanfareSound();
+            showCelebration(
+              '다음 역 맞히기 성공!',
+              `${state.step}씩 커지는 규칙을 완벽하게 찾았어요!`,
+              true
+            );
+          }, 650);
+        }
+      } else {
+        btnEl.classList.remove('wrong-shake');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('wrong-shake');
+        playGentleOopsSound();
+        state.feedbackText = `아깝다! ${curEnd} 다음부터 ${state.step}칸을 세어볼까?`;
+        const fb = document.getElementById('feedbackMsg');
+        if (fb) fb.textContent = state.feedbackText;
+        speakKorean(`아깝다! ${curEnd} 다음부터 세어볼까?`, false);
+      }
+    }
+
+    // [3단계] 빈 역 채우기 문제 준비
+    function setupMode3Problem() {
+      state.cars = [];
+      let cur = state.startNum;
+      for (let i = 0; i < TARGET_CARS_QUIZ; i++) {
+        if (cur + state.step > MAX_TRACK) break;
+        state.cars.push({ start: cur, end: cur + state.step });
+        cur += state.step;
+      }
+
+      // 중간 객차(인덱스 1 ~ 마지막-1) 중 1곳 비우기
+      const pool = [];
+      for (let i = 1; i < state.cars.length; i++) {
+        pool.push(i);
+      }
+      const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+      state.missingIndices = [chosenIdx];
+      state.activeMissingIdx = chosenIdx;
+      state.feedbackText = '';
+      prepareMode3Choices();
+    }
+
+    function prepareMode3Choices() {
+      if (state.activeMissingIdx === null || !state.cars[state.activeMissingIdx]) return;
+      const targetCar = state.cars[state.activeMissingIdx];
+      state.quizChoices = generateChoices(targetCar.end);
+    }
+
+    function handleMode3Answer(selectedNum, btnEl) {
+      initAudio();
+      clearAnimations();
+      const idx = state.activeMissingIdx;
+      if (idx === null) return;
+      const targetCar = state.cars[idx];
+
+      if (selectedNum === targetCar.end) {
+        btnEl.classList.add('correct');
+        state.missingIndices = state.missingIndices.filter(i => i !== idx);
+        state.activeMissingIdx = state.missingIndices.length > 0 ? state.missingIndices[0] : null;
+        state.feedbackText = `🌟 딩동댕! 빈 역은 ${targetCar.end}이었어요!`;
+        playDingSound(idx);
+        speakKorean(`정답! ${targetCar.end}`, false);
+        spawnConfetti();
+        renderAll(targetCar.end);
+
+        if (state.missingIndices.length === 0) {
+          setTimeout(() => {
+            playFanfareSound();
+            showCelebration(
+              '빈 역 채우기 대성공!',
+              `중간에 숨은 숫자까지 스스로 찾아냈어요! 정말 대단해요!`,
+              false
+            );
+          }, 650);
+        }
+      } else {
+        btnEl.classList.remove('wrong-shake');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('wrong-shake');
+        playGentleOopsSound();
+        state.feedbackText = `아깝다! ${targetCar.start} 다음부터 ${state.step}칸을 세어볼까?`;
+        const fb = document.getElementById('feedbackMsg');
+        if (fb) fb.textContent = state.feedbackText;
+        speakKorean(`아깝다! ${targetCar.start} 다음부터 세어볼까?`, false);
+      }
+    }
+
+    function triggerCurrentHint() {
+      initAudio();
+      if (state.mode === 2) {
+        const ghostEl = document.getElementById('ghostCar');
+        const curEnd = getCurrentEnd();
+        if (ghostEl) {
+          scrollToStation(curEnd + state.step);
+          playHintAnimation({ start: curEnd, end: curEnd + state.step }, ghostEl, true);
+        }
+      } else if (state.mode === 3 && state.activeMissingIdx !== null) {
+        const car = state.cars[state.activeMissingIdx];
+        const carEl = document.getElementById(`car-${state.activeMissingIdx}`);
+        if (car && carEl) {
+          scrollToStation(car.end);
+          playHintAnimation(car, carEl, true);
+        }
+      }
+    }
+
+    /* =========================================================
+       8. 컨트롤 전환 & 축하 모달
+       ========================================================= */
+    function selectStep(newStep) {
+      initAudio();
+      state.step = newStep;
+      resetCurrentMode();
+    }
+
+    function selectMode(newMode) {
+      initAudio();
+      state.mode = newMode;
+      resetCurrentMode();
+    }
+
+    function toggleStartMode() {
+      initAudio();
+      state.randomStart = !state.randomStart;
+      resetCurrentMode();
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      if (state.soundOn) playTokSound();
+      updateTopControls();
+    }
+
+    function toggleVoice() {
+      state.voiceOn = !state.voiceOn;
+      if (!state.voiceOn && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      updateTopControls();
+    }
+
+    function toggleSpeed() {
+      state.slowSpeed = !state.slowSpeed;
+      updateTopControls();
+    }
+
+    function toggleTrackHint() {
+      state.showTrackNums = !state.showTrackNums;
+      renderAll();
+    }
+
+    function resetCurrentMode() {
+      clearAnimations();
+      state.startNum = state.randomStart ? (Math.floor(Math.random() * 6) + 1) : 0;
+      state.cars = [];
+      state.missingIndices = [];
+      state.activeMissingIdx = null;
+      state.feedbackText = '';
+
+      if (state.mode === 2) {
+        // 2단계: 1량만 예시로 붙여두고 시작하면 7세가 패턴을 더 쉽게 파악함
+        const firstCar = { start: state.startNum, end: state.startNum + state.step };
+        state.cars.push(firstCar);
+        state.quizChoices = generateChoices(firstCar.end + state.step);
+        renderAll(firstCar.end + state.step);
+      } else if (state.mode === 3) {
+        setupMode3Problem();
+        const focusNum = state.cars[state.activeMissingIdx]?.end ?? state.startNum;
+        renderAll(focusNum);
+      } else {
+        renderAll(state.startNum);
+      }
+    }
+
+    function showCelebration(title, desc, hasNextMode) {
+      document.getElementById('celebTitle').textContent = title;
+      document.getElementById('celebDesc').textContent = desc;
+      const nextBtn = document.getElementById('celebNextBtn');
+      nextBtn.style.display = hasNextMode ? 'inline-flex' : 'none';
+      document.getElementById('celebrationOverlay').classList.add('show');
+    }
+
+    function closeCelebration(goNextMode) {
+      document.getElementById('celebrationOverlay').classList.remove('show');
+      if (goNextMode && state.mode < 3) {
+        selectMode(state.mode + 1);
+      } else {
+        resetCurrentMode();
+      }
+    }
+
+    function spawnConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      const colors = ['#F59E0B', '#3B82F6', '#EF4444', '#10B981', '#A855F7', '#FACC15'];
+      for (let i = 0; i < 24; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = (20 + Math.random() * 60) + 'vw';
+        piece.style.top = (25 + Math.random() * 20) + 'vh';
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = (Math.random() * 0.25) + 's';
+        layer.appendChild(piece);
+        setTimeout(() => piece.remove(), 1400);
+      }
+    }
+
+    /* =========================================================
+       9. 앱 초기화
+       ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildStaticTrack();
+      resetCurrentMode();
+    });
+  </script>
+
+  <!-- PWA: 홈 화면에 추가하면 앱처럼 열립니다 -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
