@@ -586,19 +586,6 @@
       background: var(--accent-alt);
     }
 
-    /* 연결 고리 (Coupler): 앞 객차·기관차까지 닿게 */
-    .train-car::before {
-      content: '';
-      position: absolute;
-      left: calc(var(--cell-w) * -0.55);
-      bottom: 22px;
-      width: calc(var(--cell-w) * 0.55);
-      height: 7px;
-      background: #475569;
-      border-radius: 4px;
-      z-index: -1;
-    }
-
     /* 객차 위 [+N] 배지 */
     .car-step-badge {
       position: absolute;
