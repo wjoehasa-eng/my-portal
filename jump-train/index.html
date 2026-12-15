@@ -50,7 +50,7 @@
       --cell-w: 64px;
       /* 철길 왼쪽 여백: 기관차 한 량이 0번 눈금 바깥에 통째로 설 수 있게 */
       --track-pad: calc(var(--cell-w) + 14px);
-      /* 30번 눈금 뒤 오른쪽 꼬리 여백 */
+      /* 100번 눈금 뒤 오른쪽 꼬리 여백 */
       --track-tail: calc(var(--cell-w) * 0.5 + 12px);
     }
 
@@ -279,7 +279,7 @@
     }
 
     /* =========================================================
-       3. 중앙 메인 무대: 0~30 기차 철길
+       3. 중앙 메인 무대: 0~100 기차 철길
        ========================================================= */
     .stage-card {
       background: var(--bg-card);
@@ -354,8 +354,8 @@
     .track-world {
       position: relative;
       height: 215px;
-      /* 0~30 눈금(30칸) + 기관차 자리(왼쪽) + 오른쪽 꼬리 */
-      width: calc(30 * var(--cell-w) + var(--track-pad) + var(--track-tail));
+      /* 0~100 눈금(100칸) + 기관차 자리(왼쪽) + 오른쪽 꼬리 */
+      width: calc(100 * var(--cell-w) + var(--track-pad) + var(--track-tail));
     }
 
     /* 배경 구름 장식 */
@@ -375,7 +375,7 @@
     .cloud::before { width: 26px; height: 26px; top: -12px; left: 10px; }
     .cloud::after { width: 20px; height: 20px; top: -8px; right: 12px; }
 
-    /* 10, 20, 30 황금 마일스톤 아치 */
+    /* 10, 20, 30 … 100 황금 마일스톤 깃대 */
     .milestone {
       position: absolute;
       top: 10px;
@@ -444,7 +444,7 @@
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
     }
 
-    /* 0~30 철길 역 눈금
+    /* 0~100 철길 역 눈금
        눈금 n = n번 칸의 오른쪽 경계. 칸 n은 (n-1)~n 구간을 덮는다.
        칸 폭 트랙을 반 칸 왼쪽으로 밀어야 n번 눈금 중심이 n*cell-w 에 온다. */
     .stations-layer {
@@ -495,6 +495,14 @@
       color: #B45309;
       border: 2px solid #F59E0B;
       font-size: 1.08rem;
+    }
+
+    /* 100역: 세 자리 숫자도 원 안에 들어가게 조금 넓게 */
+    .station-cell.is-hundred .station-num {
+      width: 48px;
+      border-radius: 999px;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
     }
 
     .station-cell.hint-hidden .station-num {
@@ -1087,7 +1095,7 @@
           <div class="brand-icon" id="brandIcon">🚂</div>
           <div>
             <h1 class="brand-title font-jua">덩어리 기차</h1>
-            <div class="brand-sub">똑같은 칸을 찰칵! 2·3·4 뛰어세기</div>
+            <div class="brand-sub">똑같은 칸을 찰칵! 2·3·4 뛰어세기 · 100역까지</div>
           </div>
         </div>
 
@@ -1116,7 +1124,7 @@
       </div>
     </header>
 
-    <!-- 2. 중앙 메인 무대: 0~30 기차 철길 -->
+    <!-- 2. 중앙 메인 무대: 0~100 기차 철길 -->
     <main class="stage-card">
       <div class="stage-status-row">
         <div class="guide-bubble" id="guideBubble">
@@ -1128,14 +1136,10 @@
 
       <div class="track-viewport" id="trackViewport">
         <div class="track-world" id="trackWorld">
-          <!-- 구름 장식 -->
-          <div class="cloud" style="top:18px; left:120px; width:72px;"></div>
-          <div class="cloud" style="top:28px; left:480px; width:64px;"></div>
-          <div class="cloud" style="top:16px; left:920px; width:82px;"></div>
-          <div class="cloud" style="top:26px; left:1420px; width:70px;"></div>
-          <div class="cloud" style="top:18px; left:1800px; width:76px;"></div>
+          <!-- 구름 장식 (100칸 폭에 맞춰 스크립트가 깔아준다) -->
+          <div id="cloudLayer"></div>
 
-          <!-- 10, 20, 30 황금 마일스톤 -->
+          <!-- 10, 20, 30 … 100 황금 마일스톤 -->
           <div id="milestonesLayer"></div>
 
           <!-- 레일과 침목 -->
@@ -1145,7 +1149,7 @@
           <!-- 기관차 & 객차 레이어 -->
           <div class="train-layer" id="trainLayer"></div>
 
-          <!-- 0~30 역 눈금 -->
+          <!-- 0~100 역 눈금 -->
           <div class="stations-layer" id="stationsLayer"></div>
         </div>
       </div>
@@ -1177,10 +1181,12 @@
     /* =========================================================
        1. 전역 상태 관리
        ========================================================= */
-    const MAX_TRACK = 30;
+    const MAX_TRACK = 100;           // 철길 0~100역
     const TARGET_CARS_QUIZ = 5;      // 2단계: 맞히는 문제 수
+    const MODE2_CARS = TARGET_CARS_QUIZ + 1; // 2단계: 예시 1량 + 문제 5량
     const MODE3_MAX_CARS = 7;        // 3단계: 기차 길이(최대 7량, MAX_TRACK 범위 내)
     const MODE3_BLANK_WANT = 3;      // 3단계: 빈 칸 목표 개수
+    const MODE1_MIN_CARS = 5;        // 1단계 랜덤 출발: 최소 5량은 붙일 수 있는 지점
 
     const STEP_INFO = {
       2: { name: '노랑', emoji: '🟡' },
@@ -1390,17 +1396,24 @@
       stationsLayer.innerHTML = '';
       milestonesLayer.innerHTML = '';
 
+      // 0~100 눈금 101칸·깃대 10개는 조각에 모아 한 번에 붙인다
+      const stationFrag = document.createDocumentFragment();
+      const milestoneFrag = document.createDocumentFragment();
+
       for (let i = 0; i <= MAX_TRACK; i++) {
+        const isTen = (i > 0 && i % 10 === 0);
         const cell = document.createElement('div');
-        cell.className = 'station-cell' + (i > 0 && i % 10 === 0 ? ' is-ten' : '');
+        cell.className = 'station-cell'
+          + (isTen ? ' is-ten' : '')
+          + (i === MAX_TRACK ? ' is-hundred' : '');
         cell.id = `station-${i}`;
         cell.innerHTML = `
           <div class="station-tick"></div>
           <div class="station-num">${i}</div>
         `;
-        stationsLayer.appendChild(cell);
+        stationFrag.appendChild(cell);
 
-        if (i === 10 || i === 20 || i === 30) {
+        if (isTen) {
           const ms = document.createElement('div');
           ms.className = 'milestone';
           // 깃대가 i번 눈금 위에 서도록 반 칸 왼쪽에서 시작
@@ -1409,8 +1422,33 @@
             <div class="milestone-flag">🏁 ${i}역</div>
             <div class="milestone-pole"></div>
           `;
-          milestonesLayer.appendChild(ms);
+          milestoneFrag.appendChild(ms);
         }
+      }
+
+      stationsLayer.appendChild(stationFrag);
+      milestonesLayer.appendChild(milestoneFrag);
+      buildClouds();
+    }
+
+    // 100칸 폭(약 6400px)에 구름을 고르게 깔아 준다
+    function buildClouds() {
+      const layer = document.getElementById('cloudLayer');
+      if (!layer) return;
+      const cellW = getCellWidth();
+      const worldW = MAX_TRACK * cellW + (cellW + 14) + (cellW * 0.5 + 12);
+      const tops = [18, 27, 16, 30, 22];
+      const widths = [72, 62, 84, 68, 78];
+      layer.innerHTML = '';
+      let k = 0;
+      for (let x = 120; x < worldW - 140; x += 310 + (k % 3) * 36) {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud';
+        cloud.style.left = x + 'px';
+        cloud.style.top = tops[k % tops.length] + 'px';
+        cloud.style.width = widths[k % widths.length] + 'px';
+        layer.appendChild(cloud);
+        k++;
       }
     }
 
@@ -1472,7 +1510,9 @@
         tab.classList.toggle('active', Number(tab.dataset.mode) === state.mode);
       });
 
+      // 출발 지점 칩은 1단계 전용 — 2·3단계는 문제마다 100 범위 안 새 구간에서 출제
       const chipStart = document.getElementById('chipStart');
+      chipStart.style.display = state.mode === 1 ? '' : 'none';
       chipStart.textContent = state.randomStart ? `🚩 ${state.startNum}부터 시작 (랜덤)` : '🚩 0부터 시작';
       chipStart.classList.toggle('on', state.randomStart);
 
@@ -1677,6 +1717,12 @@
         qPill.textContent = '?';
         ribbon.appendChild(qPill);
       }
+
+      // 수열이 길어져도 방금 붙인 숫자가 보이게 리본을 끝으로 따라간다
+      const ribbonWrap = ribbon.parentElement;
+      if (ribbonWrap && ribbonWrap.scrollWidth > ribbonWrap.clientWidth) {
+        ribbonWrap.scrollLeft = ribbonWrap.scrollWidth;
+      }
     }
 
     function renderActionPanel() {
@@ -1784,7 +1830,9 @@
       const cellRect = cell.getBoundingClientRect();
       const targetX = (cellRect.left - worldRect.left) + cellRect.width / 2;
       const desiredScrollLeft = Math.max(0, targetX - viewport.clientWidth / 2);
-      viewport.scrollTo({ left: desiredScrollLeft, behavior: 'smooth' });
+      // 100칸(약 6400px)을 한 번에 건너뛸 때는 부드러운 이동이 오히려 굼떠서 바로 옮긴다
+      const farJump = Math.abs(desiredScrollLeft - viewport.scrollLeft) > viewport.clientWidth * 1.6;
+      viewport.scrollTo({ left: desiredScrollLeft, behavior: farJump ? 'instant' : 'smooth' });
     }
 
     /* =========================================================
@@ -1986,7 +2034,7 @@
         correctNum + 2,
         correctNum + state.step,
         correctNum - state.step
-      ].filter(n => n > 0 && n <= MAX_TRACK + 2 && n !== correctNum);
+      ].filter(n => n > 0 && n <= MAX_TRACK && n !== correctNum);
 
       // 후보 섞기
       for (let i = candidates.length - 1; i > 0; i--) {
@@ -1999,10 +2047,11 @@
         set.add(c);
       }
 
-      let fallback = 1;
-      while (set.size < 4) {
-        if (!set.has(fallback)) set.add(fallback);
-        fallback++;
+      // 100 근처에서도 오답이 4개 차도록 정답에서 가까운 수부터 채운다
+      for (let d = 3; set.size < 4 && d <= MAX_TRACK; d++) {
+        [correctNum - d, correctNum + d].forEach(v => {
+          if (set.size < 4 && v > 0 && v <= MAX_TRACK) set.add(v);
+        });
       }
 
       // 오름차순 또는 랜덤 배치 -> 랜덤 배치로 위치 암기 방지
@@ -2291,27 +2340,43 @@
       renderAll();
     }
 
+    // 100 범위 안에서 이번 판 출발 지점을 고른다.
+    // need량을 붙여도 100을 넘지 않는 지점만 후보로 두고, 같은 지점이 연달아 나오지 않게 한다.
+    function pickStartNum(needCars) {
+      const need = needCars || MODE1_MIN_CARS;
+      const maxStart = Math.max(0, MAX_TRACK - need * state.step);
+      const starts = [];
+      for (let s = 0; s <= maxStart; s += state.step) starts.push(s);
+      if (starts.length <= 1) return 0;
+      const others = starts.filter(s => s !== state.startNum);
+      const pool = others.length ? others : starts;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
     function resetCurrentMode() {
       clearAnimations();
       state.finaleRunning = false;
       state.justFilledIdx = null;
-      state.startNum = state.randomStart ? (Math.floor(Math.random() * 6) + 1) : 0;
       state.cars = [];
       state.missingIndices = [];
       state.activeMissingIdx = null;
       state.feedbackText = '';
 
       if (state.mode === 2) {
-        // 2단계: 1량만 예시로 붙여두고 시작하면 7세가 패턴을 더 쉽게 파악함
+        // 2단계: 100 범위 안 임의 구간에서 1량 예시 + 문제 5량
+        state.startNum = pickStartNum(MODE2_CARS);
         const firstCar = { start: state.startNum, end: state.startNum + state.step };
         state.cars.push(firstCar);
         state.quizChoices = generateChoices(firstCar.end + state.step);
         renderAll(firstCar.end + state.step);
       } else if (state.mode === 3) {
+        // 3단계: 7량이 100을 넘지 않는 임의 구간에서 출제
+        state.startNum = pickStartNum(MODE3_MAX_CARS);
         setupMode3Problem();
         const focusNum = state.cars[state.activeMissingIdx]?.end ?? state.startNum;
         renderAll(focusNum);
       } else {
+        state.startNum = state.randomStart ? pickStartNum(MODE1_MIN_CARS) : 0;
         renderAll(state.startNum);
       }
     }
