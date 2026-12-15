@@ -46,10 +46,12 @@
       --c4-light: #FEE2E2;
       --c4-alt: #F87171;
 
-      /* 철길 칸 크기 */
+      /* 철길 칸 크기 = 눈금 간격 */
       --cell-w: 64px;
-      /* 철길 왼쪽 여백: 기관차가 0번 눈금 바깥에 설 수 있을 만큼 */
-      --track-pad: 44px;
+      /* 철길 왼쪽 여백: 기관차 한 량이 0번 눈금 바깥에 통째로 설 수 있게 */
+      --track-pad: calc(var(--cell-w) + 14px);
+      /* 30번 눈금 뒤 오른쪽 꼬리 여백 */
+      --track-tail: calc(var(--cell-w) * 0.5 + 12px);
     }
 
     body[data-step="2"] {
@@ -352,8 +354,8 @@
     .track-world {
       position: relative;
       height: 215px;
-      /* 31개 칸(0~30) * cell-w + 좌우 여백 */
-      width: calc(31 * var(--cell-w) + var(--track-pad) * 2);
+      /* 0~30 눈금(30칸) + 기관차 자리(왼쪽) + 오른쪽 꼬리 */
+      width: calc(30 * var(--cell-w) + var(--track-pad) + var(--track-tail));
     }
 
     /* 배경 구름 장식 */
@@ -415,8 +417,9 @@
     /* 레일 및 침목 */
     .rail-bed {
       position: absolute;
-      left: calc(var(--track-pad) - var(--cell-w) * 0.6);
-      right: var(--track-pad);
+      /* 기관차 아래까지 깔리도록 왼쪽 한 칸 더 */
+      left: calc(var(--track-pad) - var(--cell-w));
+      right: var(--track-tail);
       top: 140px;
       height: 18px;
       background: repeating-linear-gradient(
@@ -431,8 +434,8 @@
 
     .rail-line {
       position: absolute;
-      left: calc(var(--track-pad) - var(--cell-w) * 0.6);
-      right: var(--track-pad);
+      left: calc(var(--track-pad) - var(--cell-w));
+      right: var(--track-tail);
       top: 145px;
       height: 7px;
       background: linear-gradient(180deg, #94A3B8, #475569);
@@ -441,10 +444,12 @@
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
     }
 
-    /* 0~30 철길 역 눈금 */
+    /* 0~30 철길 역 눈금
+       눈금 n = n번 칸의 오른쪽 경계. 칸 n은 (n-1)~n 구간을 덮는다.
+       칸 폭 트랙을 반 칸 왼쪽으로 밀어야 n번 눈금 중심이 n*cell-w 에 온다. */
     .stations-layer {
       position: absolute;
-      left: var(--track-pad);
+      left: calc(var(--track-pad) - var(--cell-w) / 2);
       top: 158px;
       display: flex;
       z-index: 4;
@@ -631,7 +636,7 @@
       box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
     }
 
-    /* 객차 내부 칸(창문): 철길 한 칸과 같은 폭(cell-w)으로 정확히 */ 
+    /* 객차 내부 칸(창문): 철길 한 칸과 같은 폭(cell-w)으로 정확히 */
     .car-slot {
       flex: 0 0 var(--cell-w);
       width: var(--cell-w);
@@ -639,6 +644,20 @@
       align-items: center;
       justify-content: center;
       position: relative;
+    }
+
+    /* 칸과 칸 사이 경계를 옅게 그어 한 칸씩 세기 쉽게 (레이아웃 폭은 건드리지 않음) */
+    .car-slot + .car-slot::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      margin-left: -1px;
+      background: rgba(255, 255, 255, 0.42);
+      border-radius: 2px;
+      pointer-events: none;
     }
 
     /* 지나가는 칸: 은은한 작은 창문 */
@@ -1059,7 +1078,6 @@
     @media (max-width: 640px) {
       :root {
         --cell-w: 58px;
-        --track-pad: 40px;
       }
       .brand-title { font-size: 1.35rem; }
       .step-btn { padding: 8px 12px; font-size: 0.95rem; }
@@ -1398,7 +1416,8 @@
         if (i === 10 || i === 20 || i === 30) {
           const ms = document.createElement('div');
           ms.className = 'milestone';
-          ms.style.left = `calc(var(--track-pad) + ${i} * var(--cell-w))`;
+          // 깃대가 i번 눈금 위에 서도록 반 칸 왼쪽에서 시작
+          ms.style.left = `calc(var(--track-pad) + ${i} * var(--cell-w) - var(--cell-w) / 2)`;
           ms.innerHTML = `
             <div class="milestone-flag">🏁 ${i}역</div>
             <div class="milestone-pole"></div>
@@ -1532,8 +1551,8 @@
       // 2) 기관차 배치 (startNum 위치)
       const loco = document.createElement('div');
       loco.className = 'locomotive';
-      // 기관차는 출발 눈금의 수직선 바깥(왼쪽)에 서고, 앞끝이 그 눈금에 닿는다
-      loco.style.left = `calc(${state.startNum} * var(--cell-w) - var(--cell-w) * 0.55)`;
+      // 기관차는 출발 눈금의 왼쪽 바깥에 통째로 서고, 앞끝은 눈금보다 2px 뒤에 멈춘다
+      loco.style.left = `calc(${state.startNum} * var(--cell-w) - var(--cell-w) - 2px)`;
       loco.innerHTML = `
         <div class="loco-badge">출발 ${state.startNum}</div>
         ${getLocomotiveSVG()}
@@ -1579,10 +1598,9 @@
       if (opts.hidePassNums) carEl.classList.add('hint-hide-pass');
       if (opts.isActiveMissing && !opts.isGhost) carEl.dataset.active = 'true';
 
-      // 물리적 위치: car.start + 1 칸부터 car.end 칸까지 정확히 step 칸 덮음
-      // (각 슬롯 중심 = 해당 역 눈금 중심)
-      const leftIndex = car.start + 1;
-      carEl.style.left = `calc(${leftIndex} * var(--cell-w))`;
+      // 물리적 위치: car.start 눈금에서 car.end 눈금까지 정확히 step 칸을 덮는다.
+      // 칸 k는 (k-1)~k 눈금 구간 → 객차의 오른쪽 끝 = car.end 눈금 = #station-{car.end} 중심
+      carEl.style.left = `calc(${car.start} * var(--cell-w))`;
       carEl.style.width = `calc(${state.step} * var(--cell-w))`;
       carEl.id = opts.isGhost ? 'ghostCar' : `car-${idx}`;
 
