@@ -155,7 +155,6 @@
     0%, 100% { box-shadow: 0 0 0 0 rgba(47,107,246,0.25); }
     50% { box-shadow: 0 0 0 8px rgba(47,107,246,0); }
   }
-  /* 아직 안 나온 줄은 자리를 차지하지 않고, 단계가 되면 위에서 쏙 내려옵니다 */
   .eq-card .splitwrap, .eq-card .eq-line { display: none; }
   .eq-card.s1 .splitwrap { display: flex; animation: fadeUp .32s ease both; }
   .eq-card.s2 .eq-line.l2 { display: flex; animation: fadeUp .32s ease both; }
@@ -188,24 +187,28 @@
   .unified .item { background: #FFF8EF; border-color: #F2E4CE; }
   .unified .item:nth-child(n+11) { background: #F2F7FF; border-color: #D9E7FF; }
 
-  .ten-zone { background: var(--tenBg); border: 3px solid var(--tenLine); border-radius: 18px; padding: 8px; }
+  .ten-zone { background: var(--tenBg); border: 3px solid var(--tenLine); border-radius: 18px; padding: 8px; transition: box-shadow .2s, border-color .2s; }
+  .ten-zone.want { border-color: var(--ten); box-shadow: 0 0 0 4px rgba(255,138,61,0.16); }
   .ten-zone .zone-head .label { color: #B4501B; }
   .ten-box { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; max-width: 460px; margin: 0 auto; }
   .ten-box .item { background: #fff; border-color: #FBDCBE; }
-  .ten-box .item.clickable { cursor: pointer; }
+  .ten-box .item.clickable { cursor: pointer; touch-action: manipulation; }
   .ten-box .item.clickable:hover { transform: scale(1.05); }
   .ten-box .item.clickable:active { transform: scale(0.9); }
-  .ten-box .item.alive.clickable { animation: tapPulse 1.4s infinite; border-color: var(--ten); }
+  .ten-box .item.alive.clickable { animation: tapPulseOrange 1.4s infinite; border-color: var(--ten); }
+  @keyframes tapPulseOrange {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,138,61,0.34); }
+    50% { box-shadow: 0 0 0 7px rgba(255,138,61,0); }
+  }
   .ten-box .item.gone { background: transparent; border-style: dashed; border-color: #EBD5BE; }
   .ten-box .item.gone .ico,
   .ten-box .item.gone .ball { opacity: 0.13; filter: grayscale(1); }
   .unified .item .ball { width: 70%; height: 70%; }
   .ten-box .item.gone::after {
-    content: '✕'; position: absolute; font-size: 15px; font-weight: 900; color: var(--warn);
+    content: '✕'; position: absolute; font-size: 16px; font-weight: 900; color: var(--warn);
   }
-  .ten-box .item.left { border-color: var(--ok); background: var(--okBg); animation: leftPop .5s ease; }
+  .ten-box .item.left { border-color: var(--ok); background: var(--okBg); animation: leftPop .45s ease; }
   @keyframes leftPop { 0% { transform: scale(0.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
-  /* 기다려에서 10개 상자 빈칸으로 돌아온 낱개 — 보라 테두리로 구분 */
   .ten-box .item.returned {
     border-color: var(--wait); border-style: solid; background: var(--waitBg);
     box-shadow: 0 0 0 2px rgba(139,92,246,0.16); animation: backPop .5s ease;
@@ -292,6 +295,17 @@
   .win-sub { font-size: 17px; font-weight: 900; }
 
   /* ── 퀴즈 ───────────────────────────── */
+  .level-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: #E8EEF9; padding: 4px; border-radius: 14px;
+  }
+  .lvl-btn {
+    border: none; background: transparent; border-radius: 11px; padding: 9px 6px;
+    font-size: 13px; font-weight: 800; color: #5D6B88; cursor: pointer; font-family: inherit;
+    touch-action: manipulation;
+  }
+  .lvl-btn.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(31,42,68,0.09); }
+
   .quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 3px; }
   .qprog { font-size: 13px; font-weight: 900; color: var(--muted); }
   .badge { font-size: 13px; font-weight: 900; border-radius: 999px; padding: 4px 10px; }
@@ -306,22 +320,29 @@
     box-shadow: 0 8px 22px rgba(151, 111, 47, 0.18);
   }
   .fence-in {
-    background: #FFFDF6; border-radius: 11px; padding: 12px 10px;
+    background: #FFFDF6; border-radius: 11px; padding: 14px 10px;
     border: 2px dashed #E6D6B4;
   }
-  .qmain { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: clamp(28px, 8.6vw, 36px); font-weight: 900; }
+  .qmain { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: clamp(30px, 9vw, 38px); font-weight: 900; }
   .qmain .op { color: #A98C5A; font-size: 0.72em; }
   .qmain .b { color: var(--warn); }
   .fence .splitwrap { height: 38px; }
   .fence .splitnums span { font-size: 19px; }
   .fence .eq-line { font-size: clamp(20px, 6.2vw, 25px); }
-  .fence .blank { min-width: 40px; height: 36px; border-radius: 10px; }
+  .fence .blank { min-width: 42px; height: 38px; border-radius: 10px; }
+  .qmain .blank { min-width: 48px; height: 42px; font-size: 0.78em; }
+  .q-subnote {
+    text-align: center; font-size: 12.5px; font-weight: 800; color: #8A7852;
+    margin-top: 8px;
+  }
 
+  .hint-bar { display: flex; gap: 6px; flex-wrap: wrap; }
   .hint-toggle {
-    align-self: flex-start; border: 2px solid var(--line); background: #fff; color: #46536E;
-    border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 800;
+    border: 2px solid var(--line); background: #fff; color: #46536E;
+    border-radius: 999px; padding: 8px 13px; font-size: 13px; font-weight: 800;
     font-family: inherit; cursor: pointer; touch-action: manipulation;
   }
+  .hint-toggle.on { background: #FFF3E7; border-color: var(--tenLine); color: #C2410C; }
   .hint-pic { display: flex; flex-direction: column; gap: 8px; background: #FFFCF4; border-color: #F0E4CB; }
   .hint-group { display: flex; flex-direction: column; gap: 5px; padding: 7px; border-radius: 13px; }
   .hint-group.ten { background: var(--tenBg); border: 2px solid var(--tenLine); }
@@ -402,7 +423,7 @@
       <div class="steps" id="steps">
         <span class="step" data-i="1">① 가르기</span>
         <span class="step" data-i="2">② 보내기</span>
-        <span class="step" data-i="3">③ 빼기</span>
+        <span class="step" data-i="3">③ 직접 빼기</span>
         <span class="step" data-i="4">④ 합치기</span>
       </div>
     </div>
@@ -476,6 +497,11 @@
 
   <!-- ══════════ 혼자 풀기 ══════════ -->
   <section id="quizView" style="display:none;flex-direction:column;gap:10px;">
+    <div class="level-switch">
+      <button class="lvl-btn active" id="lvl1Btn" type="button">🌱 1단계 · 식 보며 풀기</button>
+      <button class="lvl-btn" id="lvl2Btn" type="button">🚀 2단계 · 식 숨기고 풀기</button>
+    </div>
+
     <div class="quiz-head">
       <span class="qprog" id="qProg">1 / 10</span>
       <span class="badge star" id="qStars">⭐ 0</span>
@@ -488,33 +514,44 @@
           <span id="qA">14</span>
           <span class="op">−</span>
           <span class="b" id="qB">8</span>
+          <span class="op" id="qEqOp" hidden>=</span>
+          <span class="blank" id="qDirectAns" hidden>?</span>
         </div>
-        <div class="splitwrap">
-          <svg class="branches" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M150 3 C150 24 96 20 66 43" vector-effect="non-scaling-stroke" />
-            <path d="M150 3 C150 24 204 20 234 43" vector-effect="non-scaling-stroke" />
-          </svg>
-          <div class="splitnums"><span class="s-one" id="qOne">4</span><span class="s-ten">10</span></div>
+
+        <div id="qScaffold">
+          <div class="splitwrap">
+            <svg class="branches" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M150 3 C150 24 96 20 66 43" vector-effect="non-scaling-stroke" />
+              <path d="M150 3 C150 24 204 20 234 43" vector-effect="non-scaling-stroke" />
+            </svg>
+            <div class="splitnums"><span class="s-one" id="qOne">4</span><span class="s-ten">10</span></div>
+          </div>
+          <div class="eq-line" style="opacity:1;visibility:visible">
+            <span class="chip ten">10</span>
+            <span class="op">−</span>
+            <span id="qB2">8</span>
+            <span class="op">+</span>
+            <span class="chip wait" id="qOnes">4</span>
+          </div>
+          <div class="eq-line" style="opacity:1;visibility:visible">
+            <span class="op">=</span>
+            <span class="blank" id="qb1">?</span>
+            <span class="op">+</span>
+            <span class="chip wait" id="qOnes2">4</span>
+            <span class="op">=</span>
+            <span class="blank" id="qb2">?</span>
+          </div>
         </div>
-        <div class="eq-line" style="opacity:1;visibility:visible">
-          <span class="chip ten">10</span>
-          <span class="op">−</span>
-          <span id="qB2">8</span>
-          <span class="op">+</span>
-          <span class="chip wait" id="qOnes">4</span>
-        </div>
-        <div class="eq-line" style="opacity:1;visibility:visible">
-          <span class="op">=</span>
-          <span class="blank" id="qb1">?</span>
-          <span class="op">+</span>
-          <span class="chip wait" id="qOnes2">4</span>
-          <span class="op">=</span>
-          <span class="blank" id="qb2">?</span>
-        </div>
+
+        <div class="q-subnote" id="qSubnote" hidden>머릿속으로 10과 낱개로 갈라서 계산해 봐!</div>
       </div>
     </div>
 
-    <button class="hint-toggle" id="hintBtn" type="button">그림 힌트 끄기</button>
+    <div class="hint-bar" id="hintBar">
+      <button class="hint-toggle" id="eqHintBtn" type="button" hidden>💡 가르기 식 보기</button>
+      <button class="hint-toggle" id="hintBtn" type="button">🖼️ 그림 힌트 끄기</button>
+    </div>
+
     <div class="card hint-pic" id="hintPic">
       <div class="hint-inner">
         <div class="hint-group ones">
@@ -552,6 +589,10 @@
 var THEMES = ['ice', 'cookie', 'ball'];
 var ICON = { ice: '🍦', cookie: '🍪', ball: '' };
 
+function makeSlots() {
+  return ['alive','alive','alive','alive','alive','alive','alive','alive','alive','alive'];
+}
+
 var S = {
   mode: 'concept',
   theme: 'ice',
@@ -559,16 +600,30 @@ var S = {
   ci: 0,
   A: 14,
   B: 7,
-  step: 0,        /* 0 시작 / 1 가름 / 2 보냄·10−B 답 고르기 / 3 답 맞힘·빼는 중 / 4 다 빠짐·확인 / 5 합치는 중 / 6 완성 */
+  /*
+    0: 시작(한 덩어리)
+    1: 가름(10개 상자 + 낱개)
+    2: 낱개를 기다려로 보냄 -> 10개 상자에서 아이가 직접 B개 톡톡 빼기
+    3: B개 다 뺌 -> 10 - B 답 고르기
+    4: 10 - B 맞힘 -> 기다리던 낱개 합치기 대기
+    5: 합치는 애니메이션 중
+    6: 합쳐짐 -> 최종 답 (10-B) + 낱개 고르기
+    7: 완성!
+  */
+  step: 0,
+  slots: makeSlots(),
   removed: 0,
   blank1: null,
   busy: false
 };
 
 var Q = {
+  level: 1,       /* 1: 식 보며 풀기, 2: 중간 식 숨기고 풀기 */
   list: [], i: 0, a: 14, b: 7, slot: 1,
-  f1: null, f2: null, err: false, locked: false,
-  stars: 0, combo: 0, best: 0, hint: true, done: false, timer: null
+  f1: null, f2: null, err: false, errCount: 0, locked: false,
+  stars: 0, noHintStars: 0, combo: 0, best: 0,
+  hint: true, showEq: false, usedHint: false,
+  done: false, timer: null
 };
 
 var CONCEPT = [
@@ -612,7 +667,7 @@ function playTone(freq, dur, type, delay) {
     gain.connect(audioCtx.destination);
     osc.start(t);
     osc.stop(t + dur + 0.02);
-  } catch (e) { /* 소리는 실패해도 괜찮습니다 */ }
+  } catch (e) {}
 }
 function sfxPop() { playTone(520, 0.08, 'triangle'); }
 function sfxMove() { playTone(420, 0.09, 'triangle'); playTone(560, 0.09, 'triangle', 0.06); }
@@ -644,7 +699,6 @@ function shuffle(arr) {
   return a;
 }
 function rnd(n) { return Math.floor(Math.random() * n); }
-/* 숫자 뒤에 붙는 조사 — 받침이 있으면 '을/과', 없으면 '를/와' */
 function josa(n, withFinal, withoutFinal) {
   var d = Math.abs(n) % 10;
   var hasFinal = d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8;
@@ -736,14 +790,15 @@ function setConcept(idx, a, b) {
   S.ci = idx;
   S.A = a;
   S.B = b;
-  resetConcept(false);
+  resetConcept();
 }
 
-function resetConcept(keep) {
+function resetConcept() {
   S.step = 0;
+  S.slots = makeSlots();
   S.removed = 0;
   S.blank1 = null;
-  if (!keep) { /* 칩 다시 그리기 */ }
+  S.busy = false;
   renderConcept();
 }
 
@@ -756,8 +811,8 @@ function renderConcept() {
   var stage = step >= 4 ? 4 : (step >= 2 ? 3 : (step >= 1 ? 2 : 1));
   Array.prototype.forEach.call($('steps').children, function (el) {
     var i = Number(el.dataset.i);
-    el.classList.toggle('on', i === stage);
-    el.classList.toggle('done', i < stage || step >= 6);
+    el.classList.toggle('on', i === stage && step < 7);
+    el.classList.toggle('done', i < stage || step >= 7);
   });
 
   /* 식 */
@@ -765,8 +820,8 @@ function renderConcept() {
   $('eqA').classList.toggle('tap', step === 0);
   $('eqB').textContent = B;
   var ans = $('eqAns');
-  ans.textContent = step >= 6 ? (A - B) : '?';
-  ans.classList.toggle('solved', step >= 6);
+  ans.textContent = step >= 7 ? (A - B) : '?';
+  ans.classList.toggle('solved', step >= 7);
 
   $('sTen').textContent = '10';
   $('sOne').textContent = ones;
@@ -777,17 +832,17 @@ function renderConcept() {
   var b1 = $('b1');
   b1.textContent = S.blank1 === null ? '?' : S.blank1;
   b1.classList.toggle('filled', S.blank1 !== null);
-  b1.classList.toggle('active', step === 2);
+  b1.classList.toggle('active', step === 3);
 
   var b2 = $('b2');
-  b2.textContent = step >= 6 ? (A - B) : '?';
-  b2.classList.toggle('filled', step >= 6);
-  b2.classList.toggle('active', step === 5);
+  b2.textContent = step >= 7 ? (A - B) : '?';
+  b2.classList.toggle('filled', step >= 7);
+  b2.classList.toggle('active', step === 6);
 
   var card = $('eqCard');
   card.classList.toggle('s1', step >= 1);
   card.classList.toggle('s2', step >= 2);
-  card.classList.toggle('s3', step >= 2);
+  card.classList.toggle('s3', step >= 3);
 
   /* 무대 */
   $('unifiedWrap').hidden = step >= 1;
@@ -806,7 +861,6 @@ function renderConcept() {
   requestAnimationFrame(layoutFix);
 }
 
-/* 칸 크기에 맞춰 그림 크기를 맞춥니다 */
 function setIco(container, ratio) {
   if (!container) return;
   var first = container.querySelector('.item, .mi');
@@ -821,11 +875,6 @@ function fitIcons() {
   setIco($('hintTen'), 0.56);
 }
 
-/* ══════════════════════════════════════════
-   가르기 가지 — 앞수 바로 아래에서 좌우로
-   실제 화면 좌표(getBoundingClientRect)를 재서 그립니다.
-   화면 폭(320·390·데스크톱)이 달라져도 항상 앞수 정중앙 아래에서 뻗습니다.
-   ══════════════════════════════════════════ */
 function drawBranches() {
   var specs = [
     { card: $('eqCard'), anchor: $('eqA') },
@@ -839,11 +888,10 @@ function drawBranches() {
     if (!svg || nums.length < 2) return;
     var wr = wrap.getBoundingClientRect();
     var ar = sp.anchor.getBoundingClientRect();
-    if (wr.width < 60 || wr.height < 12 || ar.width < 4) return;   /* 숨은 화면이면 건너뜁니다 */
+    if (wr.width < 60 || wr.height < 12 || ar.width < 4) return;
     var w = wr.width, h = wr.height;
-    var ax = ar.left + ar.width / 2 - wr.left;                    /* 앞수 정중앙 */
+    var ax = ar.left + ar.width / 2 - wr.left;
     if (ax < 8 || ax > w - 8) return;
-    /* 좌우로 뻗는 거리 — 앞수를 중심으로 같은 만큼, 폭에 맞춰 줄입니다 */
     var d = Math.min(88, ax - 30, w - ax - 30);
     if (d < 14) d = Math.max(12, Math.min(ax - 10, w - ax - 10));
     var lx = ax - d, rx = ax + d;
@@ -851,7 +899,7 @@ function drawBranches() {
     nums[1].style.left = rx.toFixed(1) + 'px';
 
     var y0 = 2, y1 = h - 3, dy = y1 - y0;
-    var cy = (y0 + dy * 0.54).toFixed(1);                          /* 아래로 먼저 뻗는 구간 */
+    var cy = (y0 + dy * 0.54).toFixed(1);
     var ey = (y1 - dy * 0.42).toFixed(1);
     svg.setAttribute('viewBox', '0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1));
     var paths = svg.querySelectorAll('path');
@@ -867,18 +915,25 @@ function drawBranches() {
 function layoutFix() { fitIcons(); drawBranches(); }
 
 function renderSplit() {
-  var A = S.A, B = S.B, ones = A - 10, step = S.step, removed = S.removed;
-  var alive = 10 - removed;
-  var back = step >= 6 ? ones : 0;   /* 4단계에서 10개 상자 빈칸으로 돌아온 낱개 */
-  /* 10 상자 — 오른쪽 끝부터 하나씩 빠지고, 4단계에서 돌아온 낱개가 빈칸을 채웁니다 */
+  var A = S.A, B = S.B, ones = A - 10, step = S.step;
+  var alive = 10 - S.removed;
+
+  $('tenZone').classList.toggle('want', step === 2);
+
   var box = $('tenBox');
   box.innerHTML = '';
   for (var i = 0; i < 10; i++) {
-    if (i < alive) {
+    var st = S.slots[i];
+    if (st === 'alive') {
       var cell = makeItem('alive');
-      if (step >= 4) cell.classList.add('left');
+      if (step === 2) {
+        cell.classList.add('clickable');
+        (function (idx) { cell.onclick = function () { tapTenItem(idx); }; })(i);
+      } else if (step >= 3) {
+        cell.classList.add('left');
+      }
       box.appendChild(cell);
-    } else if (i < alive + back) {
+    } else if (st === 'returned') {
       box.appendChild(makeItem('returned'));
     } else {
       box.appendChild(makeItem('gone'));
@@ -886,20 +941,26 @@ function renderSplit() {
   }
 
   var cnt = $('tenCount');
-  if (step >= 6) {
+  if (step >= 7) {
     cnt.hidden = false;
     cnt.textContent = alive + ' + ' + ones + ' = ' + (alive + ones) + '개';
+  } else if (step === 6) {
+    cnt.hidden = false;
+    cnt.textContent = alive + '개 + ' + ones + '개 = ?';
   } else if (step >= 4) {
     cnt.hidden = false;
     cnt.textContent = alive + '개 남음!';
   } else if (step === 3) {
     cnt.hidden = false;
-    cnt.textContent = alive + '개 남음';
+    cnt.textContent = '몇 개 남았을까?';
+  } else if (step === 2) {
+    cnt.hidden = false;
+    cnt.textContent = (B - S.removed) + '개 더 빼기';
   } else {
     cnt.hidden = true;
   }
 
-  /* 낱개 자리 — 합치면 10개 상자로 다 들어가므로 자리가 빕니다 */
+  /* 낱개 자리 */
   var tray = $('trayItems');
   tray.innerHTML = '';
   if (step < 2) {
@@ -926,7 +987,7 @@ function renderSplit() {
     s.textContent = step >= 6 ? '다 갔어!' : '비어 있음';
     seat.appendChild(s);
   }
-  $('seat').classList.toggle('want', step === 2 || step === 4);
+  $('seat').classList.toggle('want', step === 4);
 }
 
 function renderCoach() {
@@ -945,24 +1006,14 @@ function renderCoach() {
 
   } else if (step === 1) {
     coach.classList.add('warm');
-    emoji.textContent = '✨';
-    text.innerHTML = '짠! <b>낱개 ' + ones + '개</b>와 <b>10개 상자</b>로 갈라졌어. 낱개 ' + ones + '개는 잠깐 왼쪽에서 기다리자!';
-    act.appendChild(bigBtn('② 낱개 ' + ones + '개 보내기', 'wait', startSend));
+    emoji.textContent = '🤔';
+    text.innerHTML = '낱개 <b>' + ones + '개</b>에서 <b>' + B + '개</b>를 빼려니 모자라지? 낱개 ' + ones + '개는 잠깐 <b>기다려</b>에 두고, <b>10개 상자</b>에서 빼자!';
+    act.appendChild(bigBtn('② 낱개 ' + ones + '개 기다려로 보내기', 'wait', startSend));
 
   } else if (step === 2) {
     coach.classList.add('warm');
-    emoji.textContent = '💡';
-    text.innerHTML = '이제 네가 잘하는 <b>10 − ' + B + '</b>' + josa(B, '은', '는') + ' 얼마일까? <b>먼저</b> 골라 봐!';
-    var ask = document.createElement('div');
-    ask.className = 'ask';
-    ask.textContent = '□ 안에 들어갈 수를 골라 봐';
-    act.appendChild(ask);
-    act.appendChild(choiceGrid(10 - B));
-
-  } else if (step === 3) {
-    coach.classList.add('warm');
-    emoji.textContent = '👀';
-    text.innerHTML = '좋아! 그럼 정말 그만큼 남는지 <b>10개 상자</b>에서 <b>' + B + '개</b>를 빼 볼까? 잘 봐!';
+    emoji.textContent = '👆';
+    text.innerHTML = '이제 <b>10개 상자</b>에서 <b>' + B + '개</b>를 직접 톡톡 눌러서 빼 봐!';
     var prog = document.createElement('div');
     prog.className = 'progress';
     prog.innerHTML =
@@ -970,16 +1021,49 @@ function renderCoach() {
       '<span class="ptext">' + S.removed + ' / ' + B + '개 뺐어</span>';
     act.appendChild(prog);
 
+  } else if (step === 3) {
+    coach.classList.add('warm');
+    emoji.textContent = '💡';
+    text.innerHTML = '잘했어! <b>10 − ' + B + '</b>, 상자에 몇 개가 남았을까?';
+    var ask1 = document.createElement('div');
+    ask1.className = 'ask';
+    ask1.textContent = '10개 상자에 남은 개수를 골라 봐';
+    act.appendChild(ask1);
+    act.appendChild(choiceGrid(10 - B, function (v) {
+      if (S.step !== 3) return;
+      S.blank1 = v;
+      S.step = 4;
+      sfxDing();
+      renderConcept();
+      scrollToActions();
+    }));
+
   } else if (step === 4) {
     coach.classList.add('warm');
     emoji.textContent = '🎯';
-    text.innerHTML = '맞아! 10에서 ' + B + '개를 빼니까 진짜 <b>' + (10 - B) + '개</b>가 남았지! 이제 기다리던 <b>' + ones + '개</b>를 합쳐 볼까?';
+    text.innerHTML = '맞아! <b>' + (10 - B) + '개</b>가 남았지! 아까 안 쓰고 남겨 둔 <b>낱개 ' + ones + '개</b>도 이제 다시 합쳐야겠지?';
     act.appendChild(bigBtn('④ 기다리던 ' + ones + '개 합치기', 'wait', startReturn));
 
   } else if (step === 5) {
     coach.classList.add('warm');
     emoji.textContent = '🎁';
-    text.innerHTML = '기다리던 <b>' + ones + '개</b>가 10개 상자로 들어가 <b>' + (10 - B) + ' + ' + ones + ' = ' + (A - B) + '</b>!';
+    text.innerHTML = '기다리던 <b>' + ones + '개</b>가 10개 상자로 들어가고 있어!';
+
+  } else if (step === 6) {
+    coach.classList.add('warm');
+    emoji.textContent = '✨';
+    text.innerHTML = '남은 <b>' + (10 - B) + '개</b>랑 기다리던 <b>' + ones + '개</b>를 합쳤어! 모두 몇 개가 됐을까?';
+    var ask2 = document.createElement('div');
+    ask2.className = 'ask';
+    ask2.textContent = (10 - B) + ' + ' + ones + ' = ? 답을 골라 봐';
+    act.appendChild(ask2);
+    act.appendChild(choiceGrid(A - B, function () {
+      if (S.step !== 6) return;
+      S.step = 7;
+      sfxWin();
+      celebrate();
+      renderConcept();
+    }));
 
   } else {
     coach.classList.add('done');
@@ -1012,7 +1096,7 @@ function bigBtn(label, kind, fn) {
   return b;
 }
 
-function choiceGrid(correct) {
+function choiceGrid(correct, onRight) {
   var grid = document.createElement('div');
   grid.className = 'choice-grid';
   var opts = [correct];
@@ -1029,14 +1113,8 @@ function choiceGrid(correct) {
     b.className = 'choice';
     b.textContent = v;
     b.onclick = function () {
-      if (S.step !== 2) return;
-      if (v === 10 - S.B) {
-        S.blank1 = v;
-        S.step = 3;
-        sfxDing();
-        renderConcept();
-        scrollToActions();
-        setTimeout(runRemove, 750);   /* 초록색 답을 눈으로 본 뒤 −B 가 실행됩니다 */
+      if (v === correct) {
+        onRight(v);
       } else {
         sfxErr();
         b.classList.remove('shake');
@@ -1089,34 +1167,25 @@ function startSend() {
     S.busy = false;
     renderConcept();
     sfxDing();
-    scrollToActions();
   });
   items.forEach(function (el) { el.classList.add('leaving'); });
 }
 
-/* 답을 맞힌 뒤 −B 가 저절로 실행됩니다 — 10개 상자에서 B개가 ✕ 로 바뀌며 빠집니다 */
-function runRemove() {
-  if (S.step !== 3 || S.busy) return;
-  S.busy = true;
-  S.removed = 0;
-  var total = S.B;
-  var tick = function () {
-    if (S.step !== 3) { S.busy = false; return; }
-    if (S.removed >= total) return;
-    S.removed++;
-    sfxPop();
-    if (S.removed >= total) {
-      S.busy = false;
-      S.step = 4;
-      sfxDing();
-      renderConcept();
-      scrollToActions();
-      return;
-    }
+/* 아이가 10개 상자에서 직접 톡톡 눌러서 뺍니다 */
+function tapTenItem(idx) {
+  if (S.step !== 2 || S.busy) return;
+  if (S.slots[idx] !== 'alive') return;
+  S.slots[idx] = 'gone';
+  S.removed++;
+  sfxPop();
+  if (S.removed >= S.B) {
+    S.step = 3;
+    sfxDing();
     renderConcept();
-    setTimeout(tick, 170);
-  };
-  setTimeout(tick, 260);
+    scrollToActions();
+  } else {
+    renderConcept();
+  }
 }
 
 function startReturn() {
@@ -1125,36 +1194,37 @@ function startReturn() {
   S.step = 5;
   var items = Array.prototype.slice.call(document.querySelectorAll('#seatItems .item'));
   var n = S.A - 10;
-  var alive = 10 - S.B;
   var cells = Array.prototype.slice.call(document.querySelectorAll('#tenBox .item'));
-  /* 남은 개수 바로 다음 빈칸(×)부터 순서대로 채웁니다 */
+  var targetIndices = [];
   var targets = [];
-  for (var i = 0; i < n; i++) {
-    var cell = cells[alive + i];
-    if (!cell) continue;
-    cell.style.opacity = '0';
-    targets.push(cell);
+  for (var i = 0; i < 10 && targetIndices.length < n; i++) {
+    if (S.slots[i] === 'gone' && cells[i]) {
+      targetIndices.push(i);
+      cells[i].style.opacity = '0';
+      targets.push(cells[i]);
+    }
   }
   sfxMove();
-  if (!items.length || !targets.length) { finishReturn(); return; }
+  if (!items.length || !targets.length) { finishReturn(targetIndices); return; }
   flyItems(items, targets, function () {
     if (S.step !== 5) { S.busy = false; return; }
-    finishReturn();
+    finishReturn(targetIndices);
   });
   items.forEach(function (el) { el.classList.add('leaving'); });
 }
 
-function finishReturn() {
+function finishReturn(targetIndices) {
   if (S.step !== 5) { S.busy = false; return; }
+  targetIndices.forEach(function (idx) { S.slots[idx] = 'returned'; });
   S.step = 6;
   S.busy = false;
+  sfxDing();
   renderConcept();
-  sfxWin();
-  celebrate();
+  scrollToActions();
 }
 
 function nextConcept() {
-  if (S.step < 6) return;
+  if (S.step < 7) return;
   var next = S.ci + 1;
   var target = (next >= CONCEPT.length || next < 0) ? 0 : next;
   pickConcept(target);
@@ -1162,7 +1232,7 @@ function nextConcept() {
 }
 
 /* ══════════════════════════════════════════
-   혼자 풀기
+   혼자 풀기 (1단계: 식 보며 풀기 / 2단계: 식 숨기고 풀기)
    ══════════════════════════════════════════ */
 function buildQuizPool() {
   var pool = [];
@@ -1173,16 +1243,26 @@ function buildQuizPool() {
   return pool;
 }
 
+function setQuizLevel(lvl) {
+  if (Q.level === lvl && Q.list.length) return;
+  Q.level = lvl;
+  $('lvl1Btn').classList.toggle('active', lvl === 1);
+  $('lvl2Btn').classList.toggle('active', lvl === 2);
+  Q.hint = (lvl === 1);
+  startQuiz();
+}
+
 function startQuiz() {
   if (Q.timer) { clearTimeout(Q.timer); Q.timer = null; }
   Q.list = shuffle(buildQuizPool()).slice(0, 10);
   Q.i = 0;
   Q.stars = 0;
+  Q.noHintStars = 0;
   Q.combo = 0;
   Q.best = 0;
   Q.done = false;
   $('qSummary').hidden = true;
-  $('hintBtn').hidden = false;
+  $('hintBar').hidden = false;
   loadQuiz();
 }
 
@@ -1194,13 +1274,26 @@ function loadQuiz() {
   Q.f1 = null;
   Q.f2 = null;
   Q.err = false;
+  Q.errCount = 0;
   Q.locked = false;
+  Q.showEq = (Q.level === 1);
+  Q.usedHint = false;
+  if (Q.level === 2) Q.hint = false;
   setFeedback('', '');
   renderQuiz();
 }
 
+function isDirectMode() {
+  return Q.level === 2 && !Q.showEq;
+}
+
 function renderQuiz() {
   var a = Q.a, b = Q.b, ones = a - 10;
+  var direct = isDirectMode();
+
+  $('lvl1Btn').classList.toggle('active', Q.level === 1);
+  $('lvl2Btn').classList.toggle('active', Q.level === 2);
+
   $('qProg').textContent = (Q.i + 1) + ' / ' + Q.list.length;
   $('qStars').textContent = '⭐ ' + Q.stars;
   var comboBadge = $('qCombo');
@@ -1214,15 +1307,32 @@ function renderQuiz() {
   $('qOnes').textContent = ones;
   $('qOnes2').textContent = ones;
 
+  /* 2단계(식 숨김) vs 1단계(가르기 식 표시) */
+  $('qEqOp').hidden = !direct;
+  var qd = $('qDirectAns');
+  qd.hidden = !direct;
+  qd.textContent = Q.f2 === null ? '?' : Q.f2;
+  qd.classList.toggle('filled', Q.f2 !== null);
+  qd.classList.toggle('active', direct && !Q.locked && !Q.done);
+
+  $('qScaffold').hidden = direct;
+  $('qSubnote').hidden = !direct;
+
   var qb1 = $('qb1');
   qb1.textContent = Q.f1 === null ? '?' : Q.f1;
   qb1.classList.toggle('filled', Q.f1 !== null);
-  qb1.classList.toggle('active', Q.slot === 1 && !Q.locked && !Q.done);
+  qb1.classList.toggle('active', !direct && Q.slot === 1 && !Q.locked && !Q.done);
 
   var qb2 = $('qb2');
   qb2.textContent = Q.f2 === null ? '?' : Q.f2;
   qb2.classList.toggle('filled', Q.f2 !== null);
-  qb2.classList.toggle('active', Q.slot === 2 && !Q.locked && !Q.done);
+  qb2.classList.toggle('active', !direct && Q.slot === 2 && !Q.locked && !Q.done);
+
+  /* 힌트 버튼 */
+  var eqBtn = $('eqHintBtn');
+  eqBtn.hidden = (Q.level !== 2) || Q.done;
+  eqBtn.textContent = Q.showEq ? '💡 가르기 식 숨기기' : '💡 가르기 식 보기';
+  eqBtn.classList.toggle('on', Q.showEq);
 
   renderHint();
   renderKeypad();
@@ -1233,7 +1343,8 @@ function renderHint() {
   var b = Q.b, ones = Q.a - 10;
   var show = Q.hint && !Q.done;
   $('hintPic').hidden = !show;
-  $('hintBtn').textContent = Q.hint ? '그림 힌트 끄기' : '그림 힌트 켜기';
+  $('hintBtn').textContent = Q.hint ? '🖼️ 그림 힌트 끄기' : '🖼️ 그림 힌트 보기';
+  $('hintBtn').classList.toggle('on', Q.hint);
   if (!show) return;
 
   var ten = $('hintTen');
@@ -1288,6 +1399,40 @@ function setFeedback(msg, kind) {
 
 function pressDigit(n) {
   if (Q.done || Q.locked) return;
+
+  /* 2단계: 중간 식 없이 바로 정답 입력 */
+  if (isDirectMode()) {
+    if (n === Q.a - Q.b) {
+      Q.f2 = n;
+      Q.locked = true;
+      Q.combo++;
+      if (!Q.err) {
+        Q.stars++;
+        if (!Q.usedHint) Q.noHintStars++;
+      }
+      if (Q.combo > Q.best) Q.best = Q.combo;
+      sfxWin();
+      setFeedback('대단해! ' + Q.a + ' − ' + Q.b + ' = ' + n + ' (10−' + Q.b + '=' + (10 - Q.b) + ', +' + (Q.a - 10) + ')', 'ok');
+      celebrate();
+      renderQuiz();
+      Q.timer = setTimeout(nextQuiz, 1300);
+    } else {
+      Q.err = true;
+      Q.errCount++;
+      Q.combo = 0;
+      sfxErr();
+      if (Q.errCount >= 2) {
+        setFeedback('조금 헷갈리지? 아래 "💡 가르기 식 보기"를 눌러서 차근차근 풀어 봐!', 'err');
+      } else {
+        setFeedback('다시 생각해 봐! ' + Q.a + '을 10과 ' + (Q.a - 10) + '으로 갈라 볼까?', 'err');
+      }
+      shakePad();
+      renderQuiz();
+    }
+    return;
+  }
+
+  /* 1단계 또는 2단계에서 가르기 식을 펼친 경우 */
   if (Q.slot === 1) {
     if (n === 10 - Q.b) {
       Q.f1 = n;
@@ -1353,11 +1498,15 @@ function finishQuiz() {
   $('qSummary').hidden = false;
   $('sumTitle').textContent = '🎉 ' + total + '문제 완료!';
   $('sumStars').textContent = starStr;
-  $('sumDetail').textContent = '한 번에 맞힌 문제 ' + stars + '개 · 최고 콤보 ' + Q.best + '연속';
+  var detail = '한 번에 맞힌 문제 ' + stars + '개 · 최고 콤보 ' + Q.best + '연속';
+  if (Q.level === 2) {
+    detail += ' · 힌트 없이 ' + Q.noHintStars + '개';
+  }
+  $('sumDetail').textContent = detail;
   $('qStars').textContent = '⭐ ' + stars;
   $('qCombo').textContent = '🔥 ' + Q.best;
   $('hintPic').hidden = true;
-  $('hintBtn').hidden = true;
+  $('hintBar').hidden = true;
   setFeedback('', '');
   if (stars === total) { celebrate(); sfxWin(); }
   $('qSummary').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1411,7 +1560,6 @@ function boot() {
   $('themeBtn').textContent = S.theme === 'ball' ? '🔴' : ICON[S.theme];
   $('themeBtn').title = '그림 바꾸기';
 
-  /* 화면 폭이 바뀌면 가지 위치를 다시 계산합니다 */
   var rzTimer = null;
   window.addEventListener('resize', function () {
     if (rzTimer) clearTimeout(rzTimer);
@@ -1426,11 +1574,7 @@ function boot() {
   $('themeBtn').onclick = cycleTheme;
   $('resetBtn').onclick = function () {
     if (S.mode === 'concept') {
-      S.step = 0;
-      S.removed = 0;
-      S.blank1 = null;
-      S.busy = false;
-      renderConcept();
+      resetConcept();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (!Q.done) {
       loadQuiz();
@@ -1439,8 +1583,25 @@ function boot() {
   $('tabConcept').onclick = function () { setMode('concept'); };
   $('tabQuiz').onclick = function () { setMode('quiz'); };
   $('eqA').onclick = splitNow;
+
+  $('lvl1Btn').onclick = function () { setQuizLevel(1); };
+  $('lvl2Btn').onclick = function () { setQuizLevel(2); };
+
+  $('eqHintBtn').onclick = function () {
+    if (Q.done || Q.locked) return;
+    Q.showEq = !Q.showEq;
+    if (Q.showEq) {
+      Q.usedHint = true;
+      Q.slot = 1;
+      Q.f1 = null;
+      Q.f2 = null;
+    }
+    setFeedback('', '');
+    renderQuiz();
+  };
   $('hintBtn').onclick = function () {
     Q.hint = !Q.hint;
+    if (Q.hint && Q.level === 2) Q.usedHint = true;
     renderHint();
   };
   $('againBtn').onclick = function () {
@@ -1457,7 +1618,6 @@ function boot() {
 
 boot();
 
-/* 홈 화면에 추가(PWA 설치) — 이 폴더 전용 서비스 워커 */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     try {
