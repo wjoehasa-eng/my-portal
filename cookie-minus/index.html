@@ -388,6 +388,21 @@
   .win-box.show { display: flex; }
   .win-title { font-size: 20px; font-weight: 900; color: #0F766E; }
   .win-sub { font-size: 16px; font-weight: 800; color: var(--ink); }
+  .win-split {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #FFFDF7;
+    border: 2px solid #F4D7A1;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #C2410C;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .win-split.show { display: inline-flex; }
   .next-btn {
     width: 100%;
     border: none;
@@ -466,6 +481,7 @@
     <div class="win-box" id="winBox">
       <div class="win-title">🎉 정답이야!</div>
       <div class="win-sub" id="winSub"></div>
+      <div class="win-split" id="winSplit"></div>
       <button class="next-btn" id="nextBtn" onclick="nextProblem()">다음 문제 풀기 ➜</button>
     </div>
   </div>
@@ -742,10 +758,19 @@ function renderAll() {
   if (phase === 'done') {
     winBox.classList.add('show');
     document.getElementById('winSub').textContent = `${A} − ${B} = ${A - B}`;
+    const winSplit = document.getElementById('winSplit');
+    if (onesTotal > 0 && moreNeed > 0) {
+      winSplit.textContent = `🍪 나눠 먹은 식 · ${A} − ${onesTotal} − ${moreNeed} = ${A - B}`;
+      winSplit.classList.add('show');
+    } else {
+      winSplit.textContent = '';
+      winSplit.classList.remove('show');
+    }
     document.getElementById('nextBtn').textContent =
       (mode === 'book' && bookIdx === BOOK_PROBLEMS.length - 1) ? '🎲 랜덤 게임으로 넘어가기 ➜' : '다음 문제 풀기 ➜';
   } else {
     winBox.classList.remove('show');
+    document.getElementById('winSplit').classList.remove('show');
   }
 }
 
