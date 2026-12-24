@@ -331,3 +331,67 @@ Apps Script 웹 앱을 통해 읽고 씁니다. 그래서 공용 PC에서도, �
 - 백엔드 v2.1.0부터 단독 페이지(빈 카테고리)와 `배치`(최상위 순서)를 지원합니다.
   v2.0.0 이하 백엔드에 연결하면 단독 페이지·최상위 순서는 브라우저 캐시에만 보관되고
   화면 아래에 안내가 표시됩니다(시트의 Code.gs를 2.1.0으로 올리면 해결).
+
+## 📦 최신 HTML 보관함 (v3.8.0, 2026-12-24)
+
+화면 오른쪽 위 한구석의 `📦 HTML` 버튼을 누르면 지금까지 만든 공개 앱들의 **최신 `index.html`** 목록이 열립니다.
+목록 데이터는 루트의 정적 파일 **`html-archive.json`** 하나이고, 화면은 그것을 읽어서 그립니다
+(오프라인일 때는 서비스 워커 캐시로 같은 목록을 보여 줍니다).
+
+### 화면
+
+- 상단: `총 N개 앱 · 최신 버전만 보관 · 마지막 갱신 YYYY-MM-DD HH:mm (KST)`
+- 검색(앱 이름·저장소·설명), 정렬(최신순/이름순), `↻ GitHub에서 새로고침`(html-archive.json을 다시 받음)
+- 앱마다: **바로 열기**(GitHub Pages), **⬇ HTML 받기**(`<id>-index.html` 파일로 내려받기), **원본 보기**(GitHub 파일 페이지), **raw 열기**
+  - `HTML 받기`는 `raw.githubusercontent.com`에서 받아 `Blob`으로 저장합니다. 네트워크·CORS 문제면 raw 주소를 새 탭으로 엽니다.
+- 여러 파일로 된 앱은 `구성 파일 N개`를 펼쳐 `app.js`·`styles.css` 같은 파일도 하나씩 받을 수 있습니다.
+
+### `html-archive.json` 스키마 (schema 1)
+
+```json
+{
+  "schema": 1,
+  "updatedAt": "2026-12-24T14:10:00+09:00",
+  "updatedKst": "2026-12-24 14:10",
+  "apps": [
+    {
+      "id": "class-manito",
+      "name": "학급 마니또",
+      "desc": "우리 반 마니또 · 추측 투표 · 오늘의 미션 보드",
+      "cat": "학교",
+      "repo": "class-manito",
+      "branch": "main",
+      "path": "index.html",
+      "live": "https://wjoehasa-eng.github.io/class-manito/",
+      "updatedAt": "2026-12-23T19:25:06+09:00",
+      "updatedKst": "2026-12-23 19:25",
+      "commit": "fb2f031",
+      "size": 340545,
+      "files": [ { "path": "app.js", "size": 32722 } ]
+    }
+  ]
+}
+```
+
+- 파일 주소는 JSON에 적지 않고 `repo`·`branch`·`path`로 만듭니다.
+  - raw: `https://raw.githubusercontent.com/wjoehasa-eng/<repo>/<branch>/<path>`
+  - GitHub 보기: `https://github.com/wjoehasa-eng/<repo>/blob/<branch>/<path>`
+- `files`(선택): 대표 HTML과 함께 있어야 하는 추가 파일. 없으면 단일 HTML 앱입니다.
+- `updatedAt`·`updatedKst`: 그 앱(저장소 기본 브랜치)의 **마지막 커밋(올린) 시각**(KST). `updatedKst`를 화면에 그대로 보여 줍니다.
+- `my-portal` 하위 앱(예: `cookie-minus`)은 `repo: "my-portal"`, `path: "cookie-minus/index.html"`로 한 항목입니다.
+
+### 앱을 새로 만들거나 고칠 때 (꿈동감동·모봉·희희파워 공통)
+
+1. 앱 저장소의 기본 브랜치(`main`)에 새 버전을 커밋(푸시)합니다.
+2. `my-portal/html-archive.json`에서 **그 앱 항목 1개만** 최신 값으로 바꿉니다 — `updatedAt`·`updatedKst`(커밋 시각 KST),
+   `commit`(짧은 해시), `size`(대표 HTML 바이트), 필요하면 `files` 목록. **이전 버전 항목은 남기지 않습니다(최신 버전만).**
+3. 맨 위 `updatedAt`·`updatedKst`도 지금 시각으로 바꾸고, `main`과 `gh-pages` 두 브랜치에 함께 커밋합니다.
+4. 새 앱이면 `apps`에 항목을 하나 추가합니다(한글 `name`·한 줄 `desc`·`cat`·`live`).
+
+> 공개 파일입니다. `html-archive.json`과 이 README에는 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.
+> 앱 목록·이름·설명·시각만 둡니다.
+
+### 서비스 워커
+
+- `sw.js` 캐시 이름은 `portal-shell-v15`. `html-archive.json`은 `SHELL`에 들어가 오프라인에서도 열리고,
+  fetch는 **네트워크 우선**(`no-cache`)이라 앱을 새로 올린 목록과 시각이 항상 최신으로 보입니다.

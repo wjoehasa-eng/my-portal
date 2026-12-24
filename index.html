@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#eef1f8" />
-<meta name="portal-version" content="3.7.9" />
+<meta name="portal-version" content="3.8.0" />
 <title>나만의 포털</title>
 <!-- 한글 글꼴: 스위트 SUITE Medium (화면 가독성 전용 · 살짝 둥글고 눈이 편한 서체) -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -595,6 +595,68 @@
     .icon-btn{width:36px;height:36px}
     .btn{height:36px;padding:0 11px}
   }
+
+  /* ---------- 📦 최신 HTML 보관함 (오른쪽 위 한구석 버튼 + 모달) ---------- */
+  .btn.arch-btn{gap:5px;padding:0 11px;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 34%,var(--line));background:color-mix(in srgb,var(--acc) 7%,var(--panel));font-weight:800}
+  .btn.arch-btn:hover{background:var(--acc-soft);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+  .btn.arch-btn .arch-lbl{font-size:12.5px;letter-spacing:.2px}
+  @media (max-width:480px){ .btn.arch-btn{padding:0 8px} .btn.arch-btn .arch-lbl{display:none} }
+  @media (max-width:380px){ .btn.arch-btn{padding:0 6px} .brand h1{max-width:100px;font-size:14px} }
+  body.arch-open{overflow:hidden}
+  .arch-ovl{position:fixed;inset:0;background:rgba(8,12,20,.48);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:130;padding:0}
+  @media (min-width:640px){.arch-ovl{align-items:center;padding:20px}}
+  .arch-sheet{width:100%;max-width:780px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;background:var(--panel);border-radius:20px 20px 0 0;border:1px solid var(--line);box-shadow:0 24px 70px -24px rgba(0,0,0,.55);overflow:hidden}
+  @media (min-width:640px){.arch-sheet{border-radius:22px}}
+  .arch-head{padding:18px 20px 12px;border-bottom:1px solid var(--line);flex:none}
+  .arch-title-row{display:flex;align-items:center;gap:10px}
+  .arch-title-row h3{margin:0;font-size:18px;letter-spacing:-.3px;flex:1;min-width:0}
+  .arch-x{width:34px;height:34px;border-radius:10px;font-size:15px;color:var(--mut);display:flex;align-items:center;justify-content:center;flex:none}
+  .arch-x:hover{background:var(--panel2);color:var(--txt)}
+  .arch-sub{margin:6px 0 0;font-size:12.5px;color:var(--mut);line-height:1.5}
+  .arch-sub b{color:var(--txt)}
+  .arch-bar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .arch-search{flex:1;min-width:150px;display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:0 11px;height:38px}
+  .arch-search:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+  .arch-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px}
+  .arch-sel{height:38px;border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:0 9px;font-size:13px;font-weight:700;outline:0}
+  .arch-sel:focus{border-color:var(--acc)}
+  .arch-refresh{height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:750;white-space:nowrap}
+  .arch-refresh:hover{background:var(--panel2)}
+  .arch-refresh:disabled{opacity:.55;cursor:default}
+  @media (max-width:520px){ .arch-search{flex-basis:100%} .arch-sel,.arch-refresh{flex:1} }
+  .arch-list{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px 20px 20px;display:flex;flex-direction:column;gap:9px;background:var(--bg)}
+  @media (max-width:640px){ .arch-head{padding:14px 14px 10px} .arch-list{padding:10px 12px 16px} }
+  .arch-item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow-sm)}
+  .arch-item .ai-top{display:flex;align-items:flex-start;gap:10px}
+  .arch-ico{width:38px;height:38px;border-radius:11px;background:var(--acc-soft);color:var(--acc);font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .arch-main{flex:1;min-width:0}
+  .arch-nm{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .arch-nm b{font-size:14.5px;letter-spacing:-.2px}
+  .arch-nm code{font-size:11px;color:var(--mut);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .arch-tag{font-size:10.5px;font-weight:800;color:var(--mut);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .arch-desc{margin:3px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4;word-break:keep-all}
+  .arch-time{margin-top:5px;font-size:12px;font-weight:700;color:var(--txt);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .arch-time small{font-weight:600;color:var(--mut)}
+  .arch-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .abtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:750;white-space:nowrap;transition:background .14s,border-color .14s,transform .06s}
+  .abtn:hover{background:var(--panel2)}
+  .abtn:active{transform:scale(.97)}
+  .abtn.pri{background:var(--acc);border-color:transparent;color:var(--acc-ink)}
+  .abtn.pri:hover{filter:brightness(1.06)}
+  .abtn.dl{border-color:color-mix(in srgb,var(--acc) 36%,var(--line));color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--panel))}
+  .abtn:disabled{opacity:.55;cursor:default}
+  .arch-files{margin-top:8px;font-size:12px;color:var(--mut)}
+  .arch-files summary{cursor:pointer;font-weight:750;color:var(--mut);padding:2px 0;list-style:none;display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .arch-files summary::-webkit-details-marker{display:none}
+  .arch-files summary::before{content:'▸';font-size:10px;display:inline-block;transition:transform .15s;flex:none}
+  .arch-files[open] summary::before{transform:rotate(90deg)}
+  .arch-files ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .arch-files li{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+  .arch-files li code{flex:1;min-width:0;color:var(--txt);font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .arch-files li span{font-size:11px;flex:none;color:var(--mut)}
+  .arch-files li a,.arch-files li button{flex:none;font-size:11.5px;font-weight:800;color:var(--acc);padding:2px 4px}
+  .arch-empty{padding:34px 12px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.6}
+  .arch-count{font-size:11.5px;color:var(--mut);margin:2px 2px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -612,6 +674,7 @@
       <button class="btn" id="btnEdit" title="편집 모드 (삭제·수정은 여기서만)">✏️ <span>편집</span></button>
       <button class="icon-btn" id="btnTheme" title="테마 바꾸기">🌗</button>
       <button class="icon-btn" id="btnMenu" title="더보기" aria-haspopup="true">⋯</button>
+      <button class="btn arch-btn" id="btnArchive" title="최신 HTML 보관함 — 앱별 최신 index.html 받기" aria-haspopup="dialog">📦 <span class="arch-lbl">HTML</span></button>
     </div>
   </div>
 </header>
@@ -629,6 +692,9 @@
 <div id="promoteZone" aria-hidden="true">⬆ 여기에 놓으면 독립 카테고리로 꺼내기</div>
 <div id="soloZone" aria-hidden="true">⬆ 카테고리 밖 단독 페이지로 빼기</div>
 <div id="ctxMenu" class="hidden" role="menu"></div>
+<div class="arch-ovl hidden" id="archOvl" role="dialog" aria-modal="true" aria-label="최신 HTML 보관함">
+  <div class="arch-sheet" id="archSheet"></div>
+</div>
 <div id="toasts"></div>
 <input type="file" id="fileInput" accept=".html,.htm,text/html" class="hidden" />
 <input type="file" id="fileRestore" accept=".json,application/json" class="hidden" />
@@ -6791,6 +6857,230 @@
 <!-- 📨 전송함(폰과 주고받기): 포털 본체와 분리된 작은 모듈. index.html 을 건드리지 않습니다. -->
 <script src="qr.js"></script>
 <script src="drops.js?v=3.7.7"></script>
+<script>
+/* 📦 최신 HTML 보관함 — html-archive.json(정적 목록)을 읽어 모달로 보여 주는 작은 모듈.
+   포털 본체(IIFE)와 분리되어 있어 편집·동기화 로직은 건드리지 않습니다. */
+(function () {
+  'use strict';
+  var DATA = 'html-archive.json';
+  var state = { data: null, q: '', sort: 'recent', loading: false, err: '', built: false };
+  var ovl = document.getElementById('archOvl');
+  var sheet = document.getElementById('archSheet');
+  var btn = document.getElementById('btnArchive');
+  if (!ovl || !sheet || !btn) return;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmtSize(n) {
+    n = Number(n || 0);
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function num(v) { var t = Date.parse(v || ''); return isNaN(t) ? 0 : t; }
+  function encPath(p) { return String(p || '').split('/').map(encodeURIComponent).join('/'); }
+  function rawUrl(a, p) {
+    return 'https://raw.githubusercontent.com/wjoehasa-eng/' + encodeURIComponent(a.repo) + '/' + encodeURIComponent(a.branch || 'main') + '/' + encPath(p || a.path || 'index.html');
+  }
+  function ghUrl(a, p) {
+    return 'https://github.com/wjoehasa-eng/' + encodeURIComponent(a.repo) + '/blob/' + encodeURIComponent(a.branch || 'main') + '/' + encPath(p || a.path || 'index.html');
+  }
+  function repoLabel(a) {
+    var dir = String(a.path || '').split('/').slice(0, -1).join('/');
+    return a.repo + (dir ? '/' + dir : '');
+  }
+  function apps() { return (state.data && state.data.apps) || []; }
+  function filtered() {
+    var q = state.q.trim().toLowerCase();
+    var toks = q ? q.split(/\s+/) : [];
+    var list = apps().filter(function (a) {
+      if (!toks.length) return true;
+      var hay = [a.name, a.id, a.desc, a.cat, a.repo, a.path, a.commit].join(' ').toLowerCase();
+      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+    list.sort(function (a, b) {
+      if (state.sort === 'name') return String(a.name || '').localeCompare(String(b.name || ''), 'ko') || String(a.id).localeCompare(String(b.id));
+      return num(b.updatedAt) - num(a.updatedAt) || String(a.name || '').localeCompare(String(b.name || ''), 'ko');
+    });
+    return list;
+  }
+
+  function ensureShell() {
+    if (state.built) return;
+    sheet.innerHTML =
+      '<div class="arch-head">' +
+        '<div class="arch-title-row">' +
+          '<h3>📦 최신 HTML 보관함</h3>' +
+          '<button class="arch-x" type="button" id="archClose" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<p class="arch-sub" id="archSub"></p>' +
+        '<div class="arch-bar">' +
+          '<label class="arch-search"><span aria-hidden="true">🔍</span>' +
+            '<input id="archQ" type="search" placeholder="앱 이름·저장소·설명으로 찾기" autocomplete="off" spellcheck="false" aria-label="보관함 검색" />' +
+          '</label>' +
+          '<select class="arch-sel" id="archSort" aria-label="정렬">' +
+            '<option value="recent">최신순</option><option value="name">이름순</option>' +
+          '</select>' +
+          '<button class="arch-refresh" type="button" id="archRefresh" title="html-archive.json을 서버에서 다시 받아 옵니다">↻ GitHub에서 새로고침</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="arch-list" id="archList"></div>';
+    state.built = true;
+    var sel = sheet.querySelector('#archSort');
+    if (sel) sel.value = state.sort;
+  }
+
+  function itemHtml(a) {
+    var raw = rawUrl(a), gh = ghUrl(a);
+    var live = /^https:\/\//.test(a.live || '') ? a.live : '';
+    var files = a.files || [];
+    var label = repoLabel(a);
+    var h = '<article class="arch-item">' +
+      '<div class="ai-top">' +
+        '<div class="arch-ico" aria-hidden="true">' + esc(String(a.name || a.id || '?').trim().charAt(0)) + '</div>' +
+        '<div class="arch-main">' +
+          '<div class="arch-nm"><b>' + esc(a.name) + '</b><code>' + esc(label) + '</code>' +
+            (a.cat ? '<span class="arch-tag">' + esc(a.cat) + '</span>' : '') +
+          '</div>' +
+          (a.desc ? '<p class="arch-desc">' + esc(a.desc) + '</p>' : '') +
+          '<div class="arch-time">🕒 <span>' + esc(a.updatedKst || '') + '</span><small>KST · 마지막 올림</small>' +
+            (a.commit ? '<small>· ' + esc(a.commit) + '</small>' : '') +
+            '<small>· ' + esc(fmtSize(a.size)) + '</small>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="arch-acts">' +
+        (live ? '<a class="abtn pri" href="' + esc(live) + '" target="_blank" rel="noopener">바로 열기 ↗</a>' : '') +
+        '<button class="abtn dl" type="button" data-dl="' + esc(raw) + '" data-name="' + esc(a.id) + '-index.html">⬇ HTML 받기</button>' +
+        '<a class="abtn" href="' + esc(gh) + '" target="_blank" rel="noopener">원본 보기</a>' +
+        '<a class="abtn" href="' + esc(raw) + '" target="_blank" rel="noopener">raw 열기</a>' +
+      '</div>';
+    if (files.length) {
+      var names = files.slice(0, 3).map(function (f) { return f.path; }).join(', ') + (files.length > 3 ? ' …' : '');
+      h += '<details class="arch-files"><summary>구성 파일 ' + files.length + '개 · ' + esc(names) + '</summary><ul>' +
+        files.map(function (f) {
+          var fr = rawUrl(a, f.path);
+          var fn = a.id + '-' + String(f.path).replace(/\//g, '-');
+          return '<li><code title="' + esc(f.path) + '">' + esc(f.path) + '</code><span>' + esc(fmtSize(f.size)) + '</span>' +
+            '<button type="button" data-dl="' + esc(fr) + '" data-name="' + esc(fn) + '">⬇ 받기</button>' +
+            '<a href="' + esc(fr) + '" target="_blank" rel="noopener">열기</a></li>';
+        }).join('') +
+      '</ul></details>';
+    }
+    h += '</article>';
+    return h;
+  }
+
+  function render() {
+    ensureShell();
+    var sub = sheet.querySelector('#archSub');
+    var list = sheet.querySelector('#archList');
+    var total = apps().length;
+    var items = filtered();
+    var subH = '';
+    if (state.data) {
+      subH = '총 <b>' + total + '개</b> 앱 · 최신 버전만 보관 · 마지막 갱신 <b>' + esc(state.data.updatedKst || '') + '</b> (KST)';
+      if (state.q.trim()) subH += ' · 찾은 앱 <b>' + items.length + '개</b>';
+    } else if (state.loading) {
+      subH = '목록을 불러오는 중…';
+    }
+    if (state.err) subH += (subH ? '<br>' : '') + '<span style="color:var(--danger);font-weight:700">' + esc(state.err) + '</span>';
+    if (sub) sub.innerHTML = subH || ' ';
+    if (list) {
+      if (!state.data) {
+        if (state.loading) list.innerHTML = '<div class="arch-empty">최신 목록을 불러오는 중…</div>';
+        else list.innerHTML = '<div class="arch-empty">' + esc(state.err || '목록을 불러오지 못했습니다.') +
+          '<br><button class="abtn dl" type="button" data-retry="1" style="margin-top:10px">다시 시도</button></div>';
+      } else if (!items.length) {
+        list.innerHTML = '<div class="arch-empty">“' + esc(state.q.trim()) + '”에 맞는 앱이 없습니다.<br>다른 이름이나 저장소 이름으로 찾아보세요.</div>';
+      } else {
+        list.innerHTML = items.map(itemHtml).join('') +
+          '<p class="arch-count">새 버전을 올릴 때마다 html-archive.json에서 그 앱 항목 하나만 바꿉니다 — 이전 버전은 남기지 않고 최신 버전만 보관합니다.</p>';
+      }
+    }
+    var rf = sheet.querySelector('#archRefresh');
+    if (rf) { rf.disabled = state.loading; rf.textContent = state.loading ? '↻ 받는 중…' : '↻ GitHub에서 새로고침'; }
+  }
+
+  function load(manual) {
+    if (state.loading) return;
+    state.loading = true; state.err = '';
+    render();
+    fetch(DATA + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.apps)) throw new Error('형식이 맞지 않습니다');
+        state.data = j; state.loading = false; state.err = '';
+        render();
+      })
+      .catch(function () {
+        state.loading = false;
+        state.err = state.data
+          ? '새 목록을 받지 못해 이미 받아 둔 목록을 보여 줍니다.'
+          : '최신 목록을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+        render();
+      });
+  }
+
+  function grab(url, name, b) {
+    var old = b ? b.textContent : '';
+    if (b) { b.disabled = true; b.textContent = '받는 중…'; }
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+      .then(function (blob) {
+        var a = document.createElement('a');
+        var u = URL.createObjectURL(blob);
+        a.href = u; a.download = name; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+        if (b) { b.disabled = false; b.textContent = '✓ 받았어요'; setTimeout(function () { if (b.isConnected) b.textContent = old; }, 1600); }
+      })
+      .catch(function () {
+        /* CORS·네트워크 문제면 원본 주소를 새 탭으로 엽니다. */
+        try { window.open(url, '_blank', 'noopener'); } catch (e) {}
+        if (b) { b.disabled = false; b.textContent = '↗ 원본 열림'; setTimeout(function () { if (b.isConnected) b.textContent = old; }, 2200); }
+      });
+  }
+
+  function open() {
+    ovl.classList.remove('hidden');
+    document.body.classList.add('arch-open');
+    load(false);
+    var f = sheet.querySelector('#archQ');
+    if (f) { f.value = state.q; setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }, 40); }
+  }
+  function close() {
+    ovl.classList.add('hidden');
+    document.body.classList.remove('arch-open');
+  }
+
+  btn.addEventListener('click', open);
+  ovl.addEventListener('click', function (e) { if (e.target === ovl) close(); });
+
+  sheet.addEventListener('click', function (e) {
+    if (e.target.closest('#archClose')) { close(); return; }
+    if (e.target.closest('[data-retry]')) { load(true); return; }
+    if (e.target.closest('#archRefresh')) { load(true); return; }
+    var dl = e.target.closest('[data-dl]');
+    if (dl) { grab(dl.getAttribute('data-dl'), dl.getAttribute('data-name') || 'index.html', dl); return; }
+  });
+  sheet.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'archQ') { state.q = e.target.value; render(); }
+  });
+  sheet.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'archSort') { state.sort = e.target.value; render(); }
+  });
+
+  /* 보관함이 열려 있을 때 Esc 등이 포털 본체 단축키로 새지 않게 먼저 가로챕니다. */
+  document.addEventListener('keydown', function (e) {
+    if (ovl.classList.contains('hidden')) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+  }, true);
+})();
+</script>
 <script>
 /* 홈 화면에 설치한 포털을 앱처럼(주소창 없이) 열고, 인터넷이 끊겨도 마지막 화면이 뜨게 합니다.
    파일을 그냥 열었을 때(file://)나 http에서는 등록하지 않습니다 — https(깃허브 페이지)에서만 동작합니다. */
