@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2026-12-24T16:32:41+09:00",
- "updatedKst": "2026-12-24 16:32",
+ "updatedAt": "2026-12-24T17:03:40+09:00",
+ "updatedKst": "2026-12-24 17:03",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -43,10 +43,10 @@
    "branch": "main",
    "path": "index.html",
    "live": "https://wjoehasa-eng.github.io/personal-calendar/",
-   "updatedAt": "2026-12-24T16:32:34+09:00",
-   "updatedKst": "2026-12-24 16:32",
-   "commit": "76dad8c",
-   "size": 432619
+   "updatedAt": "2026-12-24T17:03:40+09:00",
+   "updatedKst": "2026-12-24 17:03",
+   "commit": "a91313e",
+   "size": 450746
   },
   {
    "id": "afterschool-planner",
