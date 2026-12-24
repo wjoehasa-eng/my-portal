@@ -1,0 +1,1074 @@
+{
+ "schema": 1,
+ "title": "최신 HTML 보관함",
+ "owner": "wjoehasa-eng",
+ "updatedAt": "2026-12-24T13:49:00+09:00",
+ "updatedKst": "2026-12-24 13:49",
+ "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
+ "urls": {
+  "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
+  "github": "https://github.com/wjoehasa-eng/{repo}/blob/{branch}/{path}",
+  "download": "html-archive.json 안의 repo·branch·path로 위 raw 주소를 만들어 받습니다. 파일 이름은 <id>-index.html"
+ },
+ "apps": [
+  {
+   "id": "my-portal",
+   "name": "나만의 포털",
+   "desc": "북마크·전송함·학습 게임을 모은 나만의 포털",
+   "cat": "도구·PC",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/",
+   "updatedAt": "2026-12-24T13:49:00+09:00",
+   "updatedKst": "2026-12-24 13:49",
+   "size": 366205,
+   "files": [
+    {
+     "path": "drops.js",
+     "size": 66433
+    },
+    {
+     "path": "qr.js",
+     "size": 13732
+    }
+   ]
+  },
+  {
+   "id": "personal-calendar",
+   "name": "내 캘린더",
+   "desc": "개인 일정과 육아 준비물·시간표를 한 앱에 (실시간 동기화)",
+   "cat": "가족·생활",
+   "repo": "personal-calendar",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/personal-calendar/",
+   "updatedAt": "2026-12-24T11:48:07+09:00",
+   "updatedKst": "2026-12-24 11:48",
+   "commit": "0c4671f",
+   "size": 426250
+  },
+  {
+   "id": "afterschool-planner",
+   "name": "방과후 시간표 연습장",
+   "desc": "월~금 방과후·하교 시간표를 배치해 보는 연습장",
+   "cat": "학교",
+   "repo": "afterschool-planner",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/afterschool-planner/",
+   "updatedAt": "2026-12-24T09:20:54+09:00",
+   "updatedKst": "2026-12-24 09:20",
+   "commit": "b2744bc",
+   "size": 7112,
+   "files": [
+    {
+     "path": "app.js",
+     "size": 32722
+    },
+    {
+     "path": "styles.css",
+     "size": 16388
+    }
+   ]
+  },
+  {
+   "id": "class-manito",
+   "name": "학급 마니또",
+   "desc": "우리 반 마니또 · 추측 투표 · 오늘의 미션 보드",
+   "cat": "학교",
+   "repo": "class-manito",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/class-manito/",
+   "updatedAt": "2026-12-23T19:25:02+09:00",
+   "updatedKst": "2026-12-23 19:25",
+   "commit": "fb2f031",
+   "size": 340545
+  },
+  {
+   "id": "school-pc-checklist",
+   "name": "교실 PC 세팅",
+   "desc": "신학기 세팅·학년말 정리·도구 챙기기 체크리스트",
+   "cat": "학교",
+   "repo": "school-pc-checklist",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/school-pc-checklist/",
+   "updatedAt": "2026-12-23T01:36:35+09:00",
+   "updatedKst": "2026-12-23 01:36",
+   "commit": "0a95ed7",
+   "size": 82455
+  },
+  {
+   "id": "arcadia-chess",
+   "name": "아르카디아 체스",
+   "desc": "아빠와 아이가 함께 두는 체스 모험 — 17개 시·도 정복 지도",
+   "cat": "아이·학습",
+   "repo": "arcadia-chess",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/arcadia-chess/",
+   "updatedAt": "2026-12-21T20:53:02+09:00",
+   "updatedKst": "2026-12-21 20:53",
+   "commit": "19bfc4f",
+   "size": 292426
+  },
+  {
+   "id": "class-log",
+   "name": "수업일지",
+   "desc": "시트 수업일지를 주간 보드·교시 카드로 보는 뷰어",
+   "cat": "학교",
+   "repo": "class-log",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/class-log/",
+   "updatedAt": "2026-12-21T02:34:29+09:00",
+   "updatedKst": "2026-12-21 02:34",
+   "commit": "4cbf3db",
+   "size": 5193,
+   "files": [
+    {
+     "path": "app.js",
+     "size": 95877
+    },
+    {
+     "path": "styles.css",
+     "size": 31688
+    }
+   ]
+  },
+  {
+   "id": "stock-note",
+   "name": "주식노트",
+   "desc": "매매·배당 기록과 투자 조종석",
+   "cat": "재테크",
+   "repo": "stock-note",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/stock-note/",
+   "updatedAt": "2026-12-20T10:25:31+09:00",
+   "updatedKst": "2026-12-20 10:25",
+   "commit": "d093f68",
+   "size": 337532,
+   "files": [
+    {
+     "path": "krx-codes.json",
+     "size": 128754
+    }
+   ]
+  },
+  {
+   "id": "invest-mirror",
+   "name": "투자 거울",
+   "desc": "5년 투자 기록으로 매매 습관을 비추는 메타인지 PWA",
+   "cat": "재테크",
+   "repo": "invest-mirror",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/invest-mirror/",
+   "updatedAt": "2026-12-19T22:32:01+09:00",
+   "updatedKst": "2026-12-19 22:32",
+   "commit": "84fdd25",
+   "size": 2659,
+   "files": [
+    {
+     "path": "app.js",
+     "size": 65186
+    },
+    {
+     "path": "styles.css",
+     "size": 22766
+    }
+   ]
+  },
+  {
+   "id": "cookie-minus",
+   "name": "뒷수 가르기",
+   "desc": "포털 안 학습 게임 · 받아내림 쿠키 뺄셈",
+   "cat": "아이·학습",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "cookie-minus/index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/cookie-minus/",
+   "updatedAt": "2026-12-18T13:46:16+09:00",
+   "updatedKst": "2026-12-18 13:46",
+   "commit": "49401d9",
+   "size": 23123
+  },
+  {
+   "id": "app-hub",
+   "name": "내 앱",
+   "desc": "지금까지 만든 GitHub Pages 앱을 한 화면에서 찾아 열기",
+   "cat": "도구·PC",
+   "repo": "app-hub",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/app-hub/",
+   "updatedAt": "2026-12-18T13:34:37+09:00",
+   "updatedKst": "2026-12-18 13:34",
+   "commit": "9c19203",
+   "size": 75458
+  },
+  {
+   "id": "split-minus",
+   "name": "앞수 가르기 뺄셈",
+   "desc": "포털 안 학습 게임 · 앞수를 가르는 4단계 뺄셈",
+   "cat": "아이·학습",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "split-minus/index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/split-minus/",
+   "updatedAt": "2026-12-18T13:33:21+09:00",
+   "updatedKst": "2026-12-18 13:33",
+   "commit": "3a8ac05",
+   "size": 61951
+  },
+  {
+   "id": "jeju-ai-office",
+   "name": "제주 AI 비서실",
+   "desc": "피클·외부 AI가 안건을 논의하는 비서실·회의록",
+   "cat": "도구·PC",
+   "repo": "jeju-ai-office",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/jeju-ai-office/",
+   "updatedAt": "2026-12-18T10:49:52+09:00",
+   "updatedKst": "2026-12-18 10:49",
+   "commit": "ea7aa69",
+   "size": 633437
+  },
+  {
+   "id": "gifted-2027",
+   "name": "2027 영재 업무 마스터플랜",
+   "desc": "영재 업무 연간 마스터플랜·리스트 D-Day",
+   "cat": "학교",
+   "repo": "gifted-2027",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/gifted-2027/",
+   "updatedAt": "2026-12-17T18:14:20+09:00",
+   "updatedKst": "2026-12-17 18:14",
+   "commit": "03a4667",
+   "size": 86038
+  },
+  {
+   "id": "pokemon-routine",
+   "name": "루틴 다마고치",
+   "desc": "형제 생활 습관·성장 포켓몬 다마고치 (35종)",
+   "cat": "아이·학습",
+   "repo": "pokemon-routine",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/pokemon-routine/",
+   "updatedAt": "2026-12-16T21:52:56+09:00",
+   "updatedKst": "2026-12-16 21:52",
+   "commit": "53c0c19",
+   "size": 626019
+  },
+  {
+   "id": "jump-train",
+   "name": "덩어리 기차",
+   "desc": "포털 안 학습 게임 · 2·3·4 뛰어넘어 세기 (0~100역)",
+   "cat": "아이·학습",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "jump-train/index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/jump-train/",
+   "updatedAt": "2026-12-15T16:35:31+09:00",
+   "updatedKst": "2026-12-15 16:35",
+   "commit": "58e2c1f",
+   "size": 81531
+  },
+  {
+   "id": "study-studio",
+   "name": "공부 스튜디오",
+   "desc": "PASS·STOP·옐로카드·아빠 공간이 있는 공부 기록",
+   "cat": "아이·학습",
+   "repo": "study-studio",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/study-studio/",
+   "updatedAt": "2026-12-14T21:07:02+09:00",
+   "updatedKst": "2026-12-14 21:07",
+   "commit": "619092b",
+   "size": 279359,
+   "files": [
+    {
+     "path": "styles.css",
+     "size": 21126
+    }
+   ]
+  },
+  {
+   "id": "my-drop",
+   "name": "내 전송함",
+   "desc": "폰↔PC 실시간 글·파일 전송 독립 PWA",
+   "cat": "도구·PC",
+   "repo": "my-drop",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/my-drop/",
+   "updatedAt": "2026-12-14T19:33:29+09:00",
+   "updatedKst": "2026-12-14 19:33",
+   "commit": "4646945",
+   "size": 103395
+  },
+  {
+   "id": "family-curation",
+   "name": "우리집 큐레이션",
+   "desc": "집밥·놀이템·주말 나들이 추천 보관함",
+   "cat": "가족·생활",
+   "repo": "family-curation",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/family-curation/",
+   "updatedAt": "2026-12-14T18:37:47+09:00",
+   "updatedKst": "2026-12-14 18:37",
+   "commit": "934fc48",
+   "size": 68897
+  },
+  {
+   "id": "realty-pulse",
+   "name": "리얼티 펄스",
+   "desc": "단지 실거래·매도 예상가·매도 순수령액",
+   "cat": "재테크",
+   "repo": "realty-pulse",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/realty-pulse/",
+   "updatedAt": "2026-12-14T16:33:56+09:00",
+   "updatedKst": "2026-12-14 16:33",
+   "commit": "91e2376",
+   "size": 90135
+  },
+  {
+   "id": "jeju-house",
+   "name": "건축탐구 제주",
+   "desc": "제주 구옥 리모델링 타이쿤 게임",
+   "cat": "아이·학습",
+   "repo": "jeju-house",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/jeju-house/",
+   "updatedAt": "2026-12-13T18:31:13+09:00",
+   "updatedKst": "2026-12-13 18:31",
+   "commit": "4faa653",
+   "size": 125686
+  },
+  {
+   "id": "family-stay",
+   "name": "가족 숙소 아카이브",
+   "desc": "4인 가족 저가 숙소 지도·찜·방문 기록",
+   "cat": "여행·집",
+   "repo": "family-stay",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/family-stay/",
+   "updatedAt": "2026-12-13T09:57:48+09:00",
+   "updatedKst": "2026-12-13 09:57",
+   "commit": "5d3619f",
+   "size": 65151,
+   "files": [
+    {
+     "path": "stays.js",
+     "size": 104666
+    }
+   ]
+  },
+  {
+   "id": "brave_music",
+   "name": "브레이브 뮤직",
+   "desc": "유튜브 음악 링크를 모아 브레이브 브라우저로 연속 재생",
+   "cat": "가족·생활",
+   "repo": "brave_music",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/brave_music/",
+   "updatedAt": "2026-12-11T17:23:39+09:00",
+   "updatedKst": "2026-12-11 17:23",
+   "commit": "b625a0d",
+   "size": 103023
+  },
+  {
+   "id": "adelstar-59a",
+   "name": "아델스타 601호 조망 뷰어",
+   "desc": "디에이치 아델스타 101동 601호(59A) 실측 조망·평면도 뷰어",
+   "cat": "여행·집",
+   "repo": "adelstar-59a",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/adelstar-59a/",
+   "updatedAt": "2026-12-10T21:38:44+09:00",
+   "updatedKst": "2026-12-10 21:38",
+   "commit": "65d4e52",
+   "size": 69711,
+   "files": [
+    {
+     "path": "viewer-3d.html",
+     "size": 59685
+    },
+    {
+     "path": "assets/three.module.min.js",
+     "size": 670681
+    }
+   ]
+  },
+  {
+   "id": "daily-brief",
+   "name": "아침 브리핑북",
+   "desc": "매일 아침 업무카톡·이웃글 브리핑을 폰에서 읽는 리더",
+   "cat": "도구·PC",
+   "repo": "daily-brief",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/daily-brief/",
+   "updatedAt": "2026-12-10T15:43:22+09:00",
+   "updatedKst": "2026-12-10 15:43",
+   "commit": "f2b0e0a",
+   "size": 37652
+  },
+  {
+   "id": "mind-log",
+   "name": "마음기록",
+   "desc": "CBT 기반 개인 심리상담 기록·분석",
+   "cat": "가족·생활",
+   "repo": "mind-log",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/mind-log/",
+   "updatedAt": "2026-12-09T17:49:19+09:00",
+   "updatedKst": "2026-12-09 17:49",
+   "commit": "eff72d5",
+   "size": 138043
+  },
+  {
+   "id": "cry-calendar",
+   "name": "울보 달력",
+   "desc": "아이가 운 날의 사진·움짤을 달력에 모으기",
+   "cat": "아이·학습",
+   "repo": "cry-calendar",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/cry-calendar/",
+   "updatedAt": "2026-12-09T05:32:44+09:00",
+   "updatedKst": "2026-12-09 05:32",
+   "commit": "7ce1890",
+   "size": 157426,
+   "files": [
+    {
+     "path": "cut-worker.js",
+     "size": 1899
+    }
+   ]
+  },
+  {
+   "id": "health-coach",
+   "name": "심장 건강 기록",
+   "desc": "가민 운동 기록·존2 계산기·처방 체크리스트",
+   "cat": "가족·생활",
+   "repo": "health-coach",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/health-coach/",
+   "updatedAt": "2026-12-09T04:59:46+09:00",
+   "updatedKst": "2026-12-09 04:59",
+   "commit": "5df34d6",
+   "size": 189697
+  },
+  {
+   "id": "coffee-order",
+   "name": "단체 음료 주문",
+   "desc": "단톡방 안내문·금액 정산·QR 주문 (관리자 페이지 포함)",
+   "cat": "학교",
+   "repo": "coffee-order",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/coffee-order/",
+   "updatedAt": "2026-12-09T04:40:08+09:00",
+   "updatedKst": "2026-12-09 04:40",
+   "commit": "f3f2e0e",
+   "size": 1430,
+   "files": [
+    {
+     "path": "admin.html",
+     "size": 1395
+    },
+    {
+     "path": "app.js",
+     "size": 128692
+    },
+    {
+     "path": "menus.js",
+     "size": 15361
+    },
+    {
+     "path": "styles.css",
+     "size": 25725
+    }
+   ]
+  },
+  {
+   "id": "korea-photo-map",
+   "name": "여행 사진 지도",
+   "desc": "대한민국 시·군·구 250칸에 여행 사진 채우기",
+   "cat": "여행·집",
+   "repo": "korea-photo-map",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/korea-photo-map/",
+   "updatedAt": "2026-12-09T04:29:01+09:00",
+   "updatedKst": "2026-12-09 04:29",
+   "commit": "d84d9f1",
+   "size": 515412
+  },
+  {
+   "id": "kids-gallery",
+   "name": "우리 가족 미술관",
+   "desc": "아이 작품 사진을 가족 캐릭터로 거니는 미술관",
+   "cat": "아이·학습",
+   "repo": "kids-gallery",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/kids-gallery/",
+   "updatedAt": "2026-12-09T04:22:44+09:00",
+   "updatedKst": "2026-12-09 04:22",
+   "commit": "1391d8c",
+   "size": 271749
+  },
+  {
+   "id": "car-care",
+   "name": "차계부",
+   "desc": "차량 유지비·교체 주기·보험 만료 기록",
+   "cat": "가족·생활",
+   "repo": "car-care",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/car-care/",
+   "updatedAt": "2026-12-09T03:57:27+09:00",
+   "updatedKst": "2026-12-09 03:57",
+   "commit": "1102061",
+   "size": 182346
+  },
+  {
+   "id": "wealth-plan",
+   "name": "입주 자금관리",
+   "desc": "2028년 9월 입주 목표까지 모자란 금액 계산",
+   "cat": "재테크",
+   "repo": "wealth-plan",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/wealth-plan/",
+   "updatedAt": "2026-12-08T21:48:17+09:00",
+   "updatedKst": "2026-12-08 21:48",
+   "commit": "a74b3df",
+   "size": 255577
+  },
+  {
+   "id": "couple-ledger",
+   "name": "우리집 가계부",
+   "desc": "부부가 함께 쓰는 생활비 가계부 — 소비 패턴·재무 진단",
+   "cat": "가족·생활",
+   "repo": "couple-ledger",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/couple-ledger/",
+   "updatedAt": "2026-12-08T21:02:55+09:00",
+   "updatedKst": "2026-12-08 21:02",
+   "commit": "c02f995",
+   "size": 3661,
+   "files": [
+    {
+     "path": "js/analytics.js",
+     "size": 37656
+    },
+    {
+     "path": "js/app.js",
+     "size": 55171
+    },
+    {
+     "path": "js/csv.js",
+     "size": 6548
+    },
+    {
+     "path": "js/demo.js",
+     "size": 5177
+    },
+    {
+     "path": "js/diagnosis.js",
+     "size": 11618
+    },
+    {
+     "path": "js/home.js",
+     "size": 11188
+    },
+    {
+     "path": "js/list.js",
+     "size": 11777
+    },
+    {
+     "path": "js/pattern.js",
+     "size": 17063
+    },
+    {
+     "path": "js/periodbar.js",
+     "size": 1931
+    },
+    {
+     "path": "js/secret-sheet.js",
+     "size": 8299
+    },
+    {
+     "path": "js/store.js",
+     "size": 8704
+    },
+    {
+     "path": "js/sync.js",
+     "size": 5550
+    },
+    {
+     "path": "js/util.js",
+     "size": 3538
+    },
+    {
+     "path": "styles.css",
+     "size": 42897
+    }
+   ]
+  },
+  {
+   "id": "byeonmae-coach",
+   "name": "변매 코치",
+   "desc": "변매 규칙·오늘 걸 주문·따라하기 모의영상",
+   "cat": "재테크",
+   "repo": "byeonmae-coach",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/byeonmae-coach/",
+   "updatedAt": "2026-12-07T15:31:13+09:00",
+   "updatedKst": "2026-12-07 15:31",
+   "commit": "fbd6ab1",
+   "size": 93546
+  },
+  {
+   "id": "nahaengsi-calendar",
+   "name": "나행시 달력",
+   "desc": "12월 나행시 주간 파티 초대장 달력",
+   "cat": "학교",
+   "repo": "nahaengsi-calendar",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/nahaengsi-calendar/",
+   "updatedAt": "2026-12-07T12:10:24+09:00",
+   "updatedKst": "2026-12-07 12:10",
+   "commit": "539ec3c",
+   "size": 48452
+  },
+  {
+   "id": "monster-math-warmup",
+   "name": "괴물 격파 수학 워밍업",
+   "desc": "덧셈 정답으로 거대 괴물을 격파하는 수학 게임",
+   "cat": "아이·학습",
+   "repo": "monster-math-warmup",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/monster-math-warmup/",
+   "updatedAt": "2026-12-07T12:07:03+09:00",
+   "updatedKst": "2026-12-07 12:07",
+   "commit": "b76ba51",
+   "size": 7352,
+   "files": [
+    {
+     "path": "fx.js",
+     "size": 54432
+    },
+    {
+     "path": "game.js",
+     "size": 108711
+    },
+    {
+     "path": "monsters.js",
+     "size": 84213
+    },
+    {
+     "path": "style.css",
+     "size": 30061
+    },
+    {
+     "path": "world.js",
+     "size": 31775
+    }
+   ]
+  },
+  {
+   "id": "my-recipes",
+   "name": "나의 레시피",
+   "desc": "유튜브에서 성공한 요리만 골라 요약해 모은 레시피",
+   "cat": "가족·생활",
+   "repo": "my-recipes",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/my-recipes/",
+   "updatedAt": "2026-12-06T20:25:54+09:00",
+   "updatedKst": "2026-12-06 20:25",
+   "commit": "22532d8",
+   "size": 2607,
+   "files": [
+    {
+     "path": "js/app.js",
+     "size": 46586
+    },
+    {
+     "path": "js/sheet.js",
+     "size": 8349
+    },
+    {
+     "path": "js/store.js",
+     "size": 8357
+    },
+    {
+     "path": "js/youtube.js",
+     "size": 2552
+    },
+    {
+     "path": "styles.css",
+     "size": 20405
+    }
+   ]
+  },
+  {
+   "id": "pobi-english",
+   "name": "포비 잉글리시",
+   "desc": "하루 3분 3문장 해외육아 영작 훈련",
+   "cat": "아이·학습",
+   "repo": "pobi-english",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/pobi-english/",
+   "updatedAt": "2026-12-06T20:23:48+09:00",
+   "updatedKst": "2026-12-06 20:23",
+   "commit": "ad92382",
+   "size": 3066,
+   "files": [
+    {
+     "path": "app.js",
+     "size": 92995
+    },
+    {
+     "path": "data.js",
+     "size": 59786
+    },
+    {
+     "path": "scenes.js",
+     "size": 17976
+    },
+    {
+     "path": "styles.css",
+     "size": 36880
+    }
+   ]
+  },
+  {
+   "id": "parenting-log",
+   "name": "아이마음",
+   "desc": "3인 육아 전문가 상담 기록 — 오늘 바로 쓸 말 카드",
+   "cat": "가족·생활",
+   "repo": "parenting-log",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/parenting-log/",
+   "updatedAt": "2026-12-06T20:22:54+09:00",
+   "updatedKst": "2026-12-06 20:22",
+   "commit": "249950f",
+   "size": 4518,
+   "files": [
+    {
+     "path": "js/app.js",
+     "size": 74722
+    },
+    {
+     "path": "js/sheet.js",
+     "size": 10695
+    },
+    {
+     "path": "js/store.js",
+     "size": 18782
+    },
+    {
+     "path": "styles.css",
+     "size": 32153
+    }
+   ]
+  },
+  {
+   "id": "drop",
+   "name": "내 전송함 (포털 내)",
+   "desc": "포털 안에 붙어 있는 폰↔PC 전송함",
+   "cat": "도구·PC",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "drop/index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/drop/",
+   "updatedAt": "2026-12-06T20:20:43+09:00",
+   "updatedKst": "2026-12-06 20:20",
+   "commit": "8fc0a82",
+   "size": 80676
+  },
+  {
+   "id": "allowance-calc",
+   "name": "근무일·정액분 계산기",
+   "desc": "월 근무일 수와 시간외근무수당 정액분 계산",
+   "cat": "학교",
+   "repo": "allowance-calc",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/allowance-calc/",
+   "updatedAt": "2026-12-06T20:18:28+09:00",
+   "updatedKst": "2026-12-06 20:18",
+   "commit": "39b04ea",
+   "size": 50064
+  },
+  {
+   "id": "grade-head-os",
+   "name": "학년부장 OS",
+   "desc": "학년부장의 판단·조율·대응·기록 운영 시스템",
+   "cat": "학교",
+   "repo": "grade-head-os",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/grade-head-os/",
+   "updatedAt": "2026-12-06T20:16:11+09:00",
+   "updatedKst": "2026-12-06 20:16",
+   "commit": "49e401d",
+   "size": 4792,
+   "files": [
+    {
+     "path": "app.js",
+     "size": 189172
+    },
+    {
+     "path": "data.js",
+     "size": 187011
+    },
+    {
+     "path": "styles.css",
+     "size": 53350
+    }
+   ]
+  },
+  {
+   "id": "neis-archive",
+   "name": "Y공작소 아카이브",
+   "desc": "2025~2026 Y공작소 교사 실무 플레이북",
+   "cat": "학교",
+   "repo": "neis-archive",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/neis-archive/",
+   "updatedAt": "2026-12-06T20:10:41+09:00",
+   "updatedKst": "2026-12-06 20:10",
+   "commit": "a363f6f",
+   "size": 12266,
+   "files": [
+    {
+     "path": "app.js",
+     "size": 57879
+    },
+    {
+     "path": "styles.css",
+     "size": 29031
+    }
+   ]
+  },
+  {
+   "id": "box-minus",
+   "name": "사탕 빈칸 뺄셈",
+   "desc": "포털 안 학습 게임 · 사탕 빈칸을 채우는 뺄셈",
+   "cat": "아이·학습",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "box-minus/index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/box-minus/",
+   "updatedAt": "2026-12-05T15:21:42+09:00",
+   "updatedKst": "2026-12-05 15:21",
+   "commit": "9ed589b",
+   "size": 31831
+  },
+  {
+   "id": "line-minus",
+   "name": "수직선 수막대 뺄셈",
+   "desc": "포털 안 학습 게임 · 원리셈 수직선으로 밟는 뺄셈",
+   "cat": "아이·학습",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "line-minus/index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/line-minus/",
+   "updatedAt": "2026-12-05T14:47:15+09:00",
+   "updatedKst": "2026-12-05 14:47",
+   "commit": "7617767",
+   "size": 40452
+  },
+  {
+   "id": "anabada-pos",
+   "name": "우리 반 아나바다 포스기",
+   "desc": "학급 아나바다 장터에서 쓰는 웹 포스기",
+   "cat": "학교",
+   "repo": "anabada-pos",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/anabada-pos/",
+   "updatedAt": "2026-12-04T14:27:32+09:00",
+   "updatedKst": "2026-12-04 14:27",
+   "commit": "df48d25",
+   "size": 2323,
+   "files": [
+    {
+     "path": "app.js",
+     "size": 49098
+    },
+    {
+     "path": "styles.css",
+     "size": 14637
+    },
+    {
+     "path": "vendor/xlsx.mini.min.js",
+     "size": 279523
+    }
+   ]
+  },
+  {
+   "id": "decision-log",
+   "name": "경우의 수",
+   "desc": "고민을 경우의 수로 견주어 기록한 결정 노트",
+   "cat": "도구·PC",
+   "repo": "decision-log",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/decision-log/",
+   "updatedAt": "2026-12-03T01:37:25+09:00",
+   "updatedKst": "2026-12-03 01:37",
+   "commit": "5eef21e",
+   "size": 72506
+  },
+  {
+   "id": "leejong-calendar",
+   "name": "이종대왕 달력",
+   "desc": "교실 기록을 달력·목록으로 보는 PWA",
+   "cat": "학교",
+   "repo": "leejong-calendar",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/leejong-calendar/",
+   "updatedAt": "2026-11-30T14:13:04+09:00",
+   "updatedKst": "2026-11-30 14:13",
+   "commit": "d3db203",
+   "size": 162378
+  },
+  {
+   "id": "indi-lounge",
+   "name": "라운지 인기글",
+   "desc": "인디스쿨 라운지 인기글 시간대별·일간·주간 아카이브",
+   "cat": "학교",
+   "repo": "indi-lounge",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/indi-lounge/",
+   "updatedAt": "2026-11-30T14:12:57+09:00",
+   "updatedKst": "2026-11-30 14:12",
+   "commit": "ba58adf",
+   "size": 99030,
+   "files": [
+    {
+     "path": "data/samples.js",
+     "size": 103846
+    }
+   ]
+  },
+  {
+   "id": "hakpok-playbook",
+   "name": "학교폭력 플레이북",
+   "desc": "2026 학교폭력 사안처리 실전 가이드 (원문 쪽수 배지)",
+   "cat": "학교",
+   "repo": "hakpok-playbook",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/hakpok-playbook/",
+   "updatedAt": "2026-11-30T07:38:01+09:00",
+   "updatedKst": "2026-11-30 07:38",
+   "commit": "8bc9d69",
+   "size": 21256,
+   "files": [
+    {
+     "path": "css/app.css",
+     "size": 27612
+    },
+    {
+     "path": "data/cases_oneline.json",
+     "size": 9033
+    },
+    {
+     "path": "data/cases_public.json",
+     "size": 164304
+    },
+    {
+     "path": "data/official_2026.json",
+     "size": 29713
+    },
+    {
+     "path": "js/app.js",
+     "size": 56878
+    },
+    {
+     "path": "js/stagedata.js",
+     "size": 23417
+    },
+    {
+     "path": "js/tree.js",
+     "size": 51793
+    }
+   ]
+  },
+  {
+   "id": "meal-log",
+   "name": "식단 기록",
+   "desc": "사진 한 장으로 하루 열량·식품 구성·군것질 기록",
+   "cat": "가족·생활",
+   "repo": "meal-log",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/meal-log/",
+   "updatedAt": "2026-11-29T14:39:49+09:00",
+   "updatedKst": "2026-11-29 14:39",
+   "commit": "87f2da5",
+   "size": 98115
+  },
+  {
+   "id": "kids-scheduler",
+   "name": "육아 스케줄러",
+   "desc": "아이 둘의 준비물·행사·학원 시간표",
+   "cat": "가족·생활",
+   "repo": "kids-scheduler",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/kids-scheduler/",
+   "updatedAt": "2026-11-25T14:12:46+09:00",
+   "updatedKst": "2026-11-25 14:12",
+   "commit": "b2318f0",
+   "size": 117889
+  },
+  {
+   "id": "bujang-chammo",
+   "name": "부장 참모",
+   "desc": "학년부장 실전 데스크 — 4문 판정·권한 경계",
+   "cat": "학교",
+   "repo": "bujang-chammo",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/bujang-chammo/",
+   "updatedAt": "2026-11-17T00:59:18+09:00",
+   "updatedKst": "2026-11-17 00:59",
+   "commit": "be8ff24",
+   "size": 182316
+  }
+ ]
+}
