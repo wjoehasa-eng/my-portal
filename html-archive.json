@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2026-12-28T09:10:00+09:00",
- "updatedKst": "2026-12-28 09:10",
+ "updatedAt": "2026-12-29T08:59:00+09:00",
+ "updatedKst": "2026-12-29 08:59",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -417,16 +417,16 @@
   {
    "id": "daily-brief",
    "name": "아침 브리핑북",
-   "desc": "매일 아침 업무카톡·이웃글 브리핑을 폰에서 읽는 리더",
+   "desc": "매일 아침 이웃글·리아2 브리핑과 화·목 생산성 도구 탐색을 폰에서 읽는 리더",
    "cat": "도구·PC",
    "repo": "daily-brief",
    "branch": "main",
    "path": "index.html",
    "live": "https://wjoehasa-eng.github.io/daily-brief/",
-   "updatedAt": "2026-12-10T15:43:22+09:00",
-   "updatedKst": "2026-12-10 15:43",
-   "commit": "f2b0e0a",
-   "size": 37652
+   "updatedAt": "2026-12-29T08:59:00+09:00",
+   "updatedKst": "2026-12-29 08:59",
+   "commit": "cfd8fe1",
+   "size": 37917
   },
   {
    "id": "mind-log",
