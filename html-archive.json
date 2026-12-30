@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2026-12-30T12:08:00+09:00",
- "updatedKst": "2026-12-30 12:08",
+ "updatedAt": "2026-12-30T14:02:00+09:00",
+ "updatedKst": "2026-12-30 14:02",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -511,16 +511,16 @@
   {
    "id": "korea-photo-map",
    "name": "여행 사진 지도",
-   "desc": "대한민국 시·군·구 250칸에 여행 사진 채우기",
+   "desc": "시·군·구 250칸에 여행 사진과 ✨ 여행 리캡(동선·연도별 비교) 누적",
    "cat": "여행·집",
    "repo": "korea-photo-map",
    "branch": "main",
    "path": "index.html",
    "live": "https://wjoehasa-eng.github.io/korea-photo-map/",
-   "updatedAt": "2026-12-09T04:29:01+09:00",
-   "updatedKst": "2026-12-09 04:29",
-   "commit": "d84d9f1",
-   "size": 515412
+   "updatedAt": "2026-12-30T14:02:00+09:00",
+   "updatedKst": "2026-12-30 14:02",
+   "commit": "811272d",
+   "size": 662292
   },
   {
    "id": "kids-gallery",
