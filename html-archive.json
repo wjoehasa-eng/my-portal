@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2026-12-30T11:28:00+09:00",
- "updatedKst": "2026-12-30 11:28",
+ "updatedAt": "2026-12-30T12:08:00+09:00",
+ "updatedKst": "2026-12-30 12:08",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -559,10 +559,10 @@
    "branch": "main",
    "path": "index.html",
    "live": "https://wjoehasa-eng.github.io/wealth-plan/",
-   "updatedAt": "2026-12-30T11:28:00+09:00",
-   "updatedKst": "2026-12-30 11:28",
-   "commit": "d19ad05",
-   "size": 301258
+   "updatedAt": "2026-12-30T12:08:00+09:00",
+   "updatedKst": "2026-12-30 12:08",
+   "commit": "d2aad14",
+   "size": 303015
   },
   {
    "id": "couple-ledger",
