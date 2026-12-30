@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2026-12-30T16:40:00+09:00",
- "updatedKst": "2026-12-30 16:40",
+ "updatedAt": "2026-12-30T20:54:00+09:00",
+ "updatedKst": "2026-12-30 20:54",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -184,17 +184,17 @@
   },
   {
    "id": "cookie-minus",
-   "name": "뒷수 가르기",
+   "name": "뒷수 갈라 빼기 빼기",
    "desc": "포털 안 학습 게임 · 받아내림 쿠키 뺄셈",
    "cat": "아이·학습",
    "repo": "my-portal",
    "branch": "main",
    "path": "cookie-minus/index.html",
    "live": "https://wjoehasa-eng.github.io/my-portal/cookie-minus/",
-   "updatedAt": "2026-12-18T13:46:16+09:00",
-   "updatedKst": "2026-12-18 13:46",
-   "commit": "49401d9",
-   "size": 23123
+   "updatedAt": "2026-12-30T20:54:21+09:00",
+   "updatedKst": "2026-12-30 20:54",
+   "commit": "4b3d953",
+   "size": 23145
   },
   {
    "id": "app-hub",
