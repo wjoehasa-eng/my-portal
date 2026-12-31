@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2026-12-30T20:54:00+09:00",
- "updatedKst": "2026-12-30 20:54",
+ "updatedAt": "2026-12-31T20:01:00+09:00",
+ "updatedKst": "2026-12-31 20:01",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -341,6 +341,20 @@
    "updatedKst": "2026-12-14 16:33",
    "commit": "91e2376",
    "size": 90135
+  },
+  {
+   "id": "gwacheon-market-map",
+   "name": "과천 시세 & 갈아타기 맵",
+   "desc": "과천 단지 최저 호가·반기 실거래 추이·갈아타기 차액과 필요 현금",
+   "cat": "재테크",
+   "repo": "gwacheon-market-map",
+   "branch": "main",
+   "path": "index.html",
+   "live": "https://wjoehasa-eng.github.io/gwacheon-market-map/",
+   "updatedAt": "2026-12-31T20:01:00+09:00",
+   "updatedKst": "2026-12-31 20:01",
+   "commit": "c24a3cf",
+   "size": 213413
   },
   {
    "id": "jeju-house",
