@@ -353,24 +353,22 @@
   .type-btn {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     width: 100%;
-    height: 62px;
+    height: 76px;
     padding: 0 18px;
-    border-radius: 18px;
+    border-radius: 20px;
     color: #FFFFFF;
     font-weight: 900;
     box-shadow: 0 4px 0 rgba(0,0,0,.13);
     transition: transform .1s;
   }
   .type-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.13); }
-  .type-btn.simple { background: var(--simple); }
+  .type-btn.just { background: var(--simple); }
   .type-btn.split { background: var(--split); }
-  .type-btn.nosplit { background: var(--nosplit); }
   .type-btn.wrong { animation: shake .4s both; }
-  .type-btn.picked { animation: pop .26s both; box-shadow: 0 0 0 4px rgba(14,159,110,.25), 0 4px 0 rgba(0,0,0,.13); }
-  .tb-label { font-size: 21px; letter-spacing: 0.3px; }
-  .tb-ex { font-size: 15px; font-weight: 800; background: rgba(255,255,255,.24); padding: 5px 12px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .type-btn.picked { animation: pop .26s both; box-shadow: 0 0 0 4px rgba(49,130,246,.25), 0 4px 0 rgba(0,0,0,.13); }
+  .tb-label { font-size: 24px; letter-spacing: 0.3px; }
 
   /* ---------- 교구 트레이 (힌트·정답 확인 공용) ---------- */
   .hint-plate { margin-top: 12px; }
@@ -738,7 +736,7 @@
 
     <div class="qcard" id="qcard">
       <div class="qhead">
-        <span id="qPrompt" class="qprompt">어떤 빼기일까?</span>
+        <span id="qPrompt" class="qprompt">뒷수 가르기를 해야 할까?</span>
         <span id="qNote" class="qnote hidden">10에서 그냥 빼기</span>
         <span id="qBadge" class="type-tag hidden"></span>
       </div>
@@ -749,9 +747,8 @@
     </div>
 
     <div id="classifyPanel" class="classify-panel">
-      <button type="button" class="type-btn simple" data-type="simple"><span class="tb-label">그냥 빼기</span><span class="tb-ex">7 − 3</span></button>
-      <button type="button" class="type-btn split" data-type="split"><span class="tb-label">뒷수 가르기</span><span class="tb-ex">12 − 6</span></button>
-      <button type="button" class="type-btn nosplit" data-type="nosplit"><span class="tb-label">가르기 X</span><span class="tb-ex">16 − 2</span></button>
+      <button type="button" class="type-btn just" data-choice="just"><span class="tb-label">그냥 빼기</span></button>
+      <button type="button" class="type-btn split" data-choice="split"><span class="tb-label">뒷수 가르기</span></button>
     </div>
 
     <div id="hintPlate" class="hint-plate hidden" aria-live="polite"></div>
@@ -831,6 +828,8 @@
     nosplit: { label: '가르기 X',   ex: '16 − 2', color: '#4C6EF5', soft: '#EBF0FF' }
   };
   var TYPE_KEYS = ['simple', 'split', 'nosplit'];
+  var CHOICE_LABEL = { just: '그냥 빼기', split: '뒷수 가르기' };
+  function choiceOfType(t) { return t === 'split' ? 'split' : 'just'; }
   var FILTER_LABEL = { mix: '전체 섞기', simple: '그냥 빼기', split: '뒷수 가르기', nosplit: '가르기 X' };
   var MODE_LABEL = { classify: '가르기 판별 + 풀기', direct: '바로 답 풀기' };
   var LS_SETTINGS = 'mix-minus-settings-v1';
@@ -1119,7 +1118,7 @@
     });
 
     if (s.mode === 'classify') {
-      $('qPrompt').textContent = '어떤 빼기일까?';
+      $('qPrompt').textContent = '뒷수 가르기를 해야 할까?';
       $('classifyPanel').classList.remove('hidden');
       $('answerPanel').classList.add('hidden');
     } else {
@@ -1138,12 +1137,12 @@
     $('qPrompt').textContent = '답을 구해 봐!';
     $('qNote').classList.add('hidden');
     $('qBadge').classList.remove('hidden');
-    showBadge(p.type);
+    showBadge(p.type === 'split' ? 'split' : 'simple');
     setEqAns('', true);
     setFeedback('', '');
   }
 
-  function onPickType(t, btn) {
+  function onPickType(choice, btn) {
     var s = state.session;
     if (!s) return;
     var rec = cur();
@@ -1151,12 +1150,12 @@
     if (rec.classified === true) return;          // 이미 판별 끝
     if ($('answerPanel').classList.contains('hidden') === false) return;
 
-    if (t === rec.type) {
+    if (choice === choiceOfType(rec.type)) {
       rec.classified = true;
       rec.classifyOK = (rec.wrongClassify === 0);
       btn.classList.add('picked');
       sfx.correct();
-      setFeedback('맞아! ' + TYPES[t].label + ' 문제야', 'good');
+      setFeedback('맞아! ' + CHOICE_LABEL[choice] + ' 문제야', 'good');
       var sess = s, r = rec;
       setTimeout(function () {
         if (state.session === sess && cur() === r && r.classified === true) enterAnswerStep();
@@ -1380,7 +1379,7 @@
       return '<b>' + p.a + '</b>는 한 자리 수야. 가를 필요 없이 그냥 빼면 돼! → <b class="c-simple">그냥 빼기</b>';
     }
     if (p.type === 'nosplit') {
-      return '<b>' + p.a + '</b>의 낱개는 <b class="c-one">' + o + '</b>야. ' + o + '에서 ' + eul(p.b) + ' 그대로 뺄 수 있어! → <b class="c-nosplit">가르기 X</b>';
+      return '낱개 <b class="c-one">' + o + '</b>개에서 <b>' + p.b + '</b>개를 그대로 뺄 수 있어서 10은 그대로! 뒷수 가르기 안 해도 돼 → <b class="c-simple">그냥 빼기</b>!';
     }
     return '<b>' + p.a + '</b>' + (batchim(p.a) ? '은' : '는') + ' 10과 <b class="c-one">' + o + '</b>야. ' + neun(p.b) + ' 낱개 ' + o + '보다 커서 그냥 뺄 수 없어! → <b class="c-split">뒷수 가르기</b>';
   }
@@ -1619,7 +1618,7 @@
     $('exitBtn').addEventListener('click', function () { setScreen('home'); });
 
     document.querySelectorAll('.type-btn').forEach(function (b) {
-      b.addEventListener('click', function () { onPickType(b.getAttribute('data-type'), b); });
+      b.addEventListener('click', function () { onPickType(b.getAttribute('data-choice'), b); });
     });
 
     document.querySelectorAll('#pad .pad-key').forEach(function (b) {
