@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>섞어 빼기</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="theme-color" content="#3182F6" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="섞어 빼기" />
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --card: #FFFFFF;
+    --ink: #191F28;
+    --muted: #6B7684;
+    --muted2: #8B95A1;
+    --line: #E5E8EB;
+    --line2: #EEF1F4;
+    --blue: #3182F6;
+    --blue-dark: #1B64DA;
+    --blue-soft: #E8F1FE;
+    --simple: #0E9F6E;
+    --simple-soft: #E3F6EF;
+    --split: #E8590C;
+    --split-soft: #FFF0E3;
+    --nosplit: #4C6EF5;
+    --nosplit-soft: #EBF0FF;
+    --err: #E5484D;
+    /* 교구 블록 색 — 뜻은 앱 전체에서 하나로 통일 */
+    --blk-remain: #4C8DFF;
+    --blk-remain-line: #2F6FE4;
+    --blk-r1: #FFF1DB;
+    --blk-r1-line: #F59F00;
+    --blk-r2: #FFE9E9;
+    --blk-r2-line: #E5484D;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Roboto', 'Malgun Gothic', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button {
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:focus-visible { outline: 3px solid rgba(49,130,246,.45); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  .app {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ---------- home ---------- */
+  .home-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 2px 14px;
+  }
+  .brand { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.2; }
+  .brand-sub { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .head-actions { display: flex; align-items: center; gap: 6px; padding-top: 4px; }
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    font-size: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .1s;
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .pill-btn {
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .pill-btn:active { transform: scale(.95); }
+
+  .type-preview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tp {
+    border-radius: 16px;
+    padding: 10px 6px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-weight: 900;
+  }
+  .tp.simple { background: var(--simple-soft); color: var(--simple); }
+  .tp.split { background: var(--split-soft); color: var(--split); }
+  .tp.nosplit { background: var(--nosplit-soft); color: var(--nosplit); }
+  .tp-label { font-size: 14px; letter-spacing: -0.2px; white-space: nowrap; }
+  .tp-ex { font-size: 13px; font-weight: 800; opacity: .85; font-variant-numeric: tabular-nums; }
+
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--line2);
+  }
+  .card-title { font-size: 14px; font-weight: 800; color: var(--muted); margin-bottom: 10px; }
+
+  .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg-opt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 62px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    background: #F2F4F6;
+    border: 2px solid transparent;
+    text-align: center;
+    transition: transform .1s;
+  }
+  .seg-opt:active { transform: scale(.97); }
+  .so-title { font-size: 15px; font-weight: 900; color: var(--ink); letter-spacing: -0.3px; }
+  .so-sub { font-size: 11.5px; font-weight: 700; color: var(--muted2); }
+  .seg-opt.active { background: #F5F9FF; border-color: var(--blue); }
+  .seg-opt.active .so-title { color: var(--blue-dark); }
+  .seg-opt.active .so-sub { color: var(--blue); }
+
+  .row-label { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+  .row-label.mt { margin-top: 14px; }
+
+  .seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #F2F4F6; border-radius: 14px; padding: 4px; }
+  .seg3-opt {
+    height: 42px;
+    border-radius: 11px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--muted);
+    transition: transform .1s;
+  }
+  .seg3-opt:active { transform: scale(.96); }
+  .seg3-opt.active { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+  .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .f-opt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 48px;
+    padding: 0 10px;
+    border-radius: 14px;
+    background: #F2F4F6;
+    border: 2px solid transparent;
+    text-align: left;
+    transition: transform .1s;
+  }
+  .f-opt:active { transform: scale(.97); }
+  .f-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .f-opt.mix .f-dot { background: conic-gradient(#0E9F6E 0 33%, #E8590C 33% 66%, #4C6EF5 66% 100%); }
+  .f-opt.simple .f-dot { background: var(--simple); }
+  .f-opt.split .f-dot { background: var(--split); }
+  .f-opt.nosplit .f-dot { background: var(--nosplit); }
+  .f-name { font-size: 14.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.3px; white-space: nowrap; }
+  .f-ex { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--muted2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .f-opt.active { background: #F5F9FF; border-color: var(--blue); }
+  .f-opt.active .f-name { color: var(--blue-dark); }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line2);
+  }
+  .toggle-row.dim { opacity: .38; }
+  .toggle-row.dim .switch { pointer-events: none; }
+  .toggle-label { font-size: 14.5px; font-weight: 800; }
+  .toggle-sub { font-size: 12px; font-weight: 700; color: var(--muted2); margin-top: 2px; }
+  .switch {
+    width: 52px;
+    height: 30px;
+    border-radius: 999px;
+    background: #D1D6DB;
+    position: relative;
+    flex-shrink: 0;
+    transition: background .18s;
+  }
+  .switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    transition: transform .18s;
+  }
+  .switch[aria-checked="true"] { background: var(--blue); }
+  .switch[aria-checked="true"] .knob { transform: translateX(22px); }
+
+  .start-btn {
+    width: 100%;
+    height: 60px;
+    border-radius: 18px;
+    background: var(--blue);
+    color: #FFFFFF;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 16px rgba(49,130,246,.28);
+    margin-top: auto;
+    transition: transform .1s;
+  }
+  .start-btn:active { transform: scale(.98); background: var(--blue-dark); }
+
+  /* ---------- play ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 0 4px;
+  }
+  .topbar-title { flex: 1; text-align: center; font-size: 18px; font-weight: 900; }
+  .icon-spacer { width: 44px; height: 44px; }
+  .progress-wrap { flex: 1; display: flex; align-items: center; gap: 10px; }
+  .progress-bar { flex: 1; height: 10px; border-radius: 999px; background: #E3E7EC; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--blue); transition: width .3s ease; }
+  .progress-text { font-size: 14px; font-weight: 900; color: var(--muted); min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .qcard {
+    background: var(--card);
+    border-radius: 24px;
+    border: 1px solid var(--line2);
+    margin-top: 12px;
+    padding: 14px 14px 10px;
+    min-height: 152px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .qcard.compact { min-height: 0; padding: 8px 12px 6px; }
+  .qcard.compact .qhead, .qcard.compact .feedback { display: none; }
+  .qcard.compact .eq { font-size: 44px; padding: 2px 0; }
+  .qcard.compact .ansbox { min-width: 62px; height: 54px; font-size: 32px; border-radius: 14px; padding: 0 6px; }
+  .qhead { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 28px; flex-wrap: wrap; }
+  .qprompt { font-size: 15px; font-weight: 800; color: var(--muted); }
+  .qnote { font-size: 12.5px; font-weight: 800; color: #6B7684; background: #EEF1F4; border-radius: 999px; padding: 4px 10px; }
+  .eq {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 0 2px;
+  }
+  .eq .op { color: #A3ACB9; margin: 0 10px; font-weight: 800; }
+  .ansbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 80px;
+    height: 74px;
+    padding: 0 8px;
+    border-radius: 18px;
+    background: #F2F4F6;
+    color: #B0B8C1;
+    font-size: 46px;
+    border: 3px solid transparent;
+  }
+  .ansbox.active { background: #FFFFFF; border-color: var(--blue); color: var(--blue); box-shadow: 0 0 0 4px rgba(49,130,246,.12); }
+  .ansbox.active.empty::after {
+    content: '';
+    width: 3px;
+    height: 40px;
+    border-radius: 2px;
+    background: var(--blue);
+    animation: blink 1s steps(1) infinite;
+  }
+  .ansbox.solved-ans { background: #E9F1FF; border-color: var(--blk-remain); color: #2F6FE4; }
+  .ansbox.shake, .eq.shake { animation: shake .4s both; }
+  @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60% { transform: translateX(7px); }
+  }
+  @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.045); } 100% { transform: scale(1); } }
+
+  .feedback { min-height: 22px; font-size: 15px; font-weight: 800; text-align: center; }
+  .feedback.good { color: var(--simple); }
+  .feedback.bad { color: var(--err); }
+  .feedback.info { color: var(--muted); }
+
+  .type-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .type-tag.simple { background: var(--simple-soft); color: var(--simple); }
+  .type-tag.split { background: var(--split-soft); color: var(--split); }
+  .type-tag.nosplit { background: var(--nosplit-soft); color: var(--nosplit); }
+
+  .classify-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .type-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 62px;
+    padding: 0 18px;
+    border-radius: 18px;
+    color: #FFFFFF;
+    font-weight: 900;
+    box-shadow: 0 4px 0 rgba(0,0,0,.13);
+    transition: transform .1s;
+  }
+  .type-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.13); }
+  .type-btn.simple { background: var(--simple); }
+  .type-btn.split { background: var(--split); }
+  .type-btn.nosplit { background: var(--nosplit); }
+  .type-btn.wrong { animation: shake .4s both; }
+  .type-btn.picked { animation: pop .26s both; box-shadow: 0 0 0 4px rgba(14,159,110,.25), 0 4px 0 rgba(0,0,0,.13); }
+  .tb-label { font-size: 21px; letter-spacing: 0.3px; }
+  .tb-ex { font-size: 15px; font-weight: 800; background: rgba(255,255,255,.24); padding: 5px 12px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- 교구 트레이 (힌트·정답 확인 공용) ---------- */
+  .hint-plate { margin-top: 12px; }
+  .hint-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid var(--line2);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hint-reason {
+    background: #FFF7E6;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #5C3D00;
+    word-break: keep-all;
+  }
+  .hint-line { font-size: 15.5px; font-weight: 800; line-height: 1.4; text-align: center; word-break: keep-all; }
+  .c-simple { color: var(--simple); }
+  .c-split { color: var(--split); }
+  .c-nosplit { color: var(--nosplit); }
+  .c-one { color: #2B5CE6; }
+
+  .tray {
+    background: #F7F9FC;
+    border: 2px solid #E3E8EF;
+    border-radius: 20px;
+    padding: 22px 10px 10px;
+    display: flex;
+    justify-content: center;
+  }
+  .tray-grid { position: relative; display: grid; gap: 6px; width: 100%; max-width: 260px; }
+  .blk { aspect-ratio: 1 / 1; border-radius: 12px; position: relative; }
+  .blk.remain { background: var(--blk-remain); border: 2px solid var(--blk-remain-line); }
+  .blk.rem1 { background: var(--blk-r1); border: 2px dashed var(--blk-r1-line); }
+  .blk.rem2, .blk.removed { background: var(--blk-r2); border: 2px dashed var(--blk-r2-line); }
+  .blk.rem1::after,
+  .blk.rem2::after,
+  .blk.removed::after {
+    content: '✕';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .blk.rem1::after { color: #D97A00; }
+  .blk.rem2::after, .blk.removed::after { color: var(--err); }
+  .rm-badge {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    color: #FFFFFF;
+    z-index: 2;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .rm-badge.rb1 { background: #F59F00; }
+  .rm-badge.rb2 { background: #E5484D; }
+  .ten-outline {
+    position: absolute;
+    border: 2px solid #A9BBD4;
+    border-radius: 14px;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+  .ten-outline .to-label {
+    position: absolute;
+    top: -18px;
+    right: 6px;
+    background: #EEF2F8;
+    color: #4E5968;
+    border: 1.5px solid #C3D0E2;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .ten-outline.keep { border-color: #2BB98A; }
+  .ten-outline.keep .to-label { background: #E3F6EF; color: #0B7A58; border-color: #7BD3B4; }
+
+  .split-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .sp-num { font-size: 20px; font-weight: 900; background: #F2F4F6; color: var(--ink); border-radius: 10px; padding: 2px 12px; font-variant-numeric: tabular-nums; }
+  .sp-chip { font-size: 18px; font-weight: 900; border-radius: 10px; padding: 2px 11px; font-variant-numeric: tabular-nums; }
+  .sp-chip.r1 { background: var(--blk-r1); color: #B56A00; }
+  .sp-chip.r2 { background: var(--blk-r2); color: #C92A2F; }
+  .sp-arrow { color: var(--muted2); font-weight: 900; font-size: 18px; }
+
+  .formula-chip {
+    background: #F0F6FF;
+    color: #2B3A4F;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 900;
+    text-align: center;
+    padding: 8px 12px;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .f-num { color: #2B3A4F; }
+  .f-ten { color: #0B7A58; }
+  .f-r1 { color: #C96A00; }
+  .f-r2, .f-rm { color: #D62F35; }
+  .f-ans { color: #2B6BE6; }
+
+  .answer-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .answer-tools { display: flex; justify-content: center; }
+  .hint-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: #FFF7E0;
+    color: #9A5B00;
+    font-size: 14.5px;
+    font-weight: 800;
+    transition: transform .1s;
+  }
+  .hint-btn:active { transform: scale(.95); }
+  .hint-btn.on { background: #FFE7AC; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pad-key {
+    height: 56px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 0 rgba(0,0,0,.05);
+    transition: transform .08s, background .08s;
+  }
+  .pad-key:active { transform: scale(.95); background: var(--blue-soft); }
+  .pad-key.fn { background: #EDF0F3; font-size: 22px; color: var(--muted); }
+  .pad-key.ok { background: var(--blue); color: #FFFFFF; font-size: 20px; font-weight: 900; border: none; }
+  .pad-key.ok:active { background: var(--blue-dark); }
+
+  .solved-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .solved-msg { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 900; color: var(--simple); }
+  .solved-check {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--simple);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 900;
+  }
+  .next-btn {
+    width: 100%;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--blue);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 900;
+    box-shadow: 0 6px 16px rgba(49,130,246,.25);
+    transition: transform .1s;
+  }
+  .next-btn:active { transform: scale(.98); background: var(--blue-dark); }
+
+  /* ---------- 정답 직후 교구 확인판 ---------- */
+  .solved-viz { width: 100%; }
+  .viz-card {
+    width: 100%;
+    background: #FFFFFF;
+    border: 1px solid var(--line2);
+    border-radius: 20px;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .viz-caption { font-size: 13.5px; font-weight: 700; line-height: 1.4; text-align: center; color: #4E5968; word-break: keep-all; }
+  .viz-legend { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .lg-chip { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lg-chip.r1 { background: var(--blk-r1); color: #B56A00; }
+  .lg-chip.r2, .lg-chip.rm { background: var(--blk-r2); color: #C92A2F; }
+  .lg-chip.rem { background: #E9F1FF; color: #2B6BE6; }
+  .solved-panel .formula-chip { width: 100%; }
+  .viz-punch {
+    background: #F3F6FB;
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    color: #2B3A4F;
+    word-break: keep-all;
+  }
+  .viz-punch .p-hot { color: #C96A00; }
+  .viz-punch .p-ok { color: #0B7A58; }
+
+  @keyframes rmPop {
+    0% { transform: scale(1.28); opacity: .25; }
+    70% { transform: scale(.94); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .solved-viz .blk.a-rm1 { animation: rmPop .24s ease-out .08s both; }
+  .solved-viz .blk.a-rm2 { animation: rmPop .24s ease-out .24s both; }
+  .solved-viz .blk.a-rm { animation: rmPop .24s ease-out .1s both; }
+  @media (prefers-reduced-motion: reduce) {
+    .solved-viz .blk { animation: none !important; }
+  }
+
+  /* ---------- result ---------- */
+  .result-hero { text-align: center; padding: 14px 0 4px; }
+  .stars { font-size: 34px; letter-spacing: 6px; line-height: 1; margin-bottom: 8px; }
+  .star { color: #FFC53D; }
+  .star.off { color: #D6DAE0; }
+  .res-title { font-size: 22px; font-weight: 900; }
+  .res-score { font-size: 56px; font-weight: 900; color: var(--blue); line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .res-total { font-size: 22px; color: var(--muted2); font-weight: 800; margin-left: 5px; }
+  .res-meta { font-size: 13.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+  .type-stats { display: flex; flex-direction: column; gap: 12px; }
+  .stat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .stat-num { font-size: 13.5px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stat-track { height: 10px; border-radius: 999px; background: #EEF1F4; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 999px; width: 0%; transition: width .55s cubic-bezier(.22,1,.36,1); }
+  .stat-fill.simple { background: var(--simple); }
+  .stat-fill.split { background: var(--split); }
+  .stat-fill.nosplit { background: var(--nosplit); }
+
+  .missed-item { padding: 10px 0; border-top: 1px solid var(--line2); }
+  .missed-item:first-child { border-top: none; padding-top: 0; }
+  .mi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .mi-eq { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .mi-hint { margin-top: 4px; font-size: 14.5px; font-weight: 800; color: var(--blue-dark); font-variant-numeric: tabular-nums; }
+  .mi-why { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted2); }
+  .missed-none { font-size: 15px; font-weight: 800; color: var(--simple); text-align: center; padding: 4px 0 2px; }
+
+  .res-actions { margin-top: 4px; display: flex; flex-direction: column; }
+  .btn {
+    width: 100%;
+    min-height: 54px;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    transition: transform .1s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: var(--blue); color: #FFFFFF; box-shadow: 0 6px 16px rgba(49,130,246,.25); }
+  .btn.secondary { background: var(--blue-soft); color: var(--blue-dark); }
+  .btn.ghost { background: transparent; color: var(--muted); font-size: 15px; min-height: 44px; margin-top: 4px; }
+
+  /* ---------- history ---------- */
+  .history-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding-bottom: 20px; }
+  .hist-item { background: #FFFFFF; border-radius: 18px; padding: 14px 16px; border: 1px solid var(--line2); }
+  .hi-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hi-date { font-size: 14px; font-weight: 800; }
+  .hi-score { font-size: 18px; font-weight: 900; color: var(--blue); font-variant-numeric: tabular-nums; }
+  .hi-meta { margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .hi-types { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .mini-tag { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+  .mini-tag.simple { background: var(--simple-soft); color: var(--simple); }
+  .mini-tag.split { background: var(--split-soft); color: var(--split); }
+  .mini-tag.nosplit { background: var(--nosplit-soft); color: var(--nosplit); }
+  .history-empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 48px 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen active" aria-label="시작 화면">
+    <header class="home-head">
+      <div>
+        <h1 class="brand">섞어 빼기</h1>
+        <p class="brand-sub">3가지 빼기를 섞어서 연습해요</p>
+      </div>
+      <div class="head-actions">
+        <button id="homeMuteBtn" class="icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="openHistoryBtn" class="pill-btn" type="button">기록</button>
+      </div>
+    </header>
+
+    <div class="type-preview" aria-hidden="true">
+      <div class="tp simple"><span class="tp-label">그냥 빼기</span><span class="tp-ex">7 − 3</span></div>
+      <div class="tp split"><span class="tp-label">뒷수 가르기</span><span class="tp-ex">12 − 6</span></div>
+      <div class="tp nosplit"><span class="tp-label">가르기 X</span><span class="tp-ex">16 − 2</span></div>
+    </div>
+
+    <section class="card">
+      <div class="card-title">푸는 방법</div>
+      <div class="seg2" id="modeSeg" role="radiogroup" aria-label="푸는 방법">
+        <button type="button" class="seg-opt" data-mode="classify" role="radio">
+          <span class="so-title">가르기 판별 + 풀기</span>
+          <span class="so-sub">유형을 고르고 답까지</span>
+        </button>
+        <button type="button" class="seg-opt" data-mode="direct" role="radio">
+          <span class="so-title">바로 답 풀기</span>
+          <span class="so-sub">문제만 보고 바로 계산</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-label">문제 수</div>
+      <div class="seg3" id="countSeg" role="radiogroup" aria-label="문제 수">
+        <button type="button" class="seg3-opt" data-count="10" role="radio">10문제</button>
+        <button type="button" class="seg3-opt" data-count="15" role="radio">15문제</button>
+        <button type="button" class="seg3-opt" data-count="20" role="radio">20문제</button>
+      </div>
+
+      <div class="row-label mt">어떤 유형?</div>
+      <div class="filter-grid" id="filterGrid" role="radiogroup" aria-label="유형 고르기">
+        <button type="button" class="f-opt mix" data-filter="mix" role="radio"><span class="f-dot"></span><span class="f-name">전체 섞기</span><span class="f-ex">골고루</span></button>
+        <button type="button" class="f-opt simple" data-filter="simple" role="radio"><span class="f-dot"></span><span class="f-name">그냥 빼기</span><span class="f-ex">7 − 3</span></button>
+        <button type="button" class="f-opt split" data-filter="split" role="radio"><span class="f-dot"></span><span class="f-name">뒷수 가르기</span><span class="f-ex">12 − 6</span></button>
+        <button type="button" class="f-opt nosplit" data-filter="nosplit" role="radio"><span class="f-dot"></span><span class="f-name">가르기 X</span><span class="f-ex">16 − 2</span></button>
+      </div>
+
+      <div class="toggle-row" id="tenRow">
+        <div class="toggle-text">
+          <div class="toggle-label">10에서 빼기 포함</div>
+          <div class="toggle-sub">10 − 2 처럼 10에서 바로 빼기</div>
+        </div>
+        <button type="button" id="tenToggle" class="switch" role="switch" aria-checked="true" aria-label="10에서 빼기 포함"><span class="knob"></span></button>
+      </div>
+    </section>
+
+    <button id="startBtn" class="start-btn" type="button">시작하기</button>
+  </section>
+
+  <!-- ================= PLAY ================= -->
+  <section id="screen-play" class="screen" aria-label="문제 풀이">
+    <div class="topbar">
+      <button id="exitBtn" class="icon-btn" type="button" aria-label="그만 풀기">✕</button>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="progressText" class="progress-text">1 / 10</div>
+      </div>
+      <button id="playMuteBtn" class="icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+
+    <div class="qcard" id="qcard">
+      <div class="qhead">
+        <span id="qPrompt" class="qprompt">어떤 빼기일까?</span>
+        <span id="qNote" class="qnote hidden">10에서 바로 빼기</span>
+        <span id="qBadge" class="type-tag hidden"></span>
+      </div>
+      <div class="eq" id="eq" aria-live="polite">
+        <span id="eqA">12</span><span class="op">−</span><span id="eqB">6</span><span class="op">=</span><span id="eqAns" class="ansbox">?</span>
+      </div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+    </div>
+
+    <div id="classifyPanel" class="classify-panel">
+      <button type="button" class="type-btn simple" data-type="simple"><span class="tb-label">그냥 빼기</span><span class="tb-ex">7 − 3</span></button>
+      <button type="button" class="type-btn split" data-type="split"><span class="tb-label">뒷수 가르기</span><span class="tb-ex">12 − 6</span></button>
+      <button type="button" class="type-btn nosplit" data-type="nosplit"><span class="tb-label">가르기 X</span><span class="tb-ex">16 − 2</span></button>
+    </div>
+
+    <div id="hintPlate" class="hint-plate hidden" aria-live="polite"></div>
+
+    <div id="answerPanel" class="answer-panel hidden">
+      <div class="answer-tools">
+        <button id="hintBtn" type="button" class="hint-btn">💡 힌트</button>
+      </div>
+      <div id="pad" class="pad">
+        <button type="button" class="pad-key" data-k="1">1</button>
+        <button type="button" class="pad-key" data-k="2">2</button>
+        <button type="button" class="pad-key" data-k="3">3</button>
+        <button type="button" class="pad-key" data-k="4">4</button>
+        <button type="button" class="pad-key" data-k="5">5</button>
+        <button type="button" class="pad-key" data-k="6">6</button>
+        <button type="button" class="pad-key" data-k="7">7</button>
+        <button type="button" class="pad-key" data-k="8">8</button>
+        <button type="button" class="pad-key" data-k="9">9</button>
+        <button type="button" class="pad-key fn" data-k="back" aria-label="지우기">⌫</button>
+        <button type="button" class="pad-key" data-k="0">0</button>
+        <button type="button" class="pad-key ok" data-k="ok">확인</button>
+      </div>
+      <div id="solvedPanel" class="solved-panel hidden">
+        <div class="solved-msg"><span class="solved-check">✓</span><span id="solvedMsg">정답이야!</span></div>
+        <div id="solvedViz" class="solved-viz"></div>
+        <button id="nextBtn" type="button" class="next-btn">다음 문제 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screen-result" class="screen" aria-label="결과">
+    <div class="result-hero">
+      <div class="stars" id="resStars" aria-label="별점"></div>
+      <div class="res-title" id="resTitle"></div>
+      <div class="res-score"><span id="resScore">0</span><span class="res-total" id="resTotal">/ 10</span></div>
+      <div class="res-meta" id="resMeta"></div>
+    </div>
+
+    <section class="card">
+      <div class="card-title">유형별 정답률</div>
+      <div id="resTypes" class="type-stats"></div>
+    </section>
+
+    <section class="card" id="missedCard">
+      <div class="card-title">틀린 문제</div>
+      <div id="resMissed"></div>
+    </section>
+
+    <div class="res-actions">
+      <button id="retryWrongBtn" class="btn primary hidden" type="button">틀린 문제 다시 풀기</button>
+      <button id="newSetBtn" class="btn primary" type="button">새로 10문제 풀기</button>
+      <button id="resultHomeBtn" class="btn ghost" type="button">처음으로</button>
+    </div>
+  </section>
+
+  <!-- ================= HISTORY ================= -->
+  <section id="screen-history" class="screen" aria-label="기록">
+    <div class="topbar">
+      <button id="historyBackBtn" class="icon-btn" type="button" aria-label="뒤로">←</button>
+      <div class="topbar-title">기록</div>
+      <div class="icon-spacer"></div>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+
+</main>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 상수 ---------- */
+  var MINUS = '\u2212';
+  var TYPES = {
+    simple:  { label: '그냥 빼기',  ex: '7 − 3',  color: '#0E9F6E', soft: '#E3F6EF' },
+    split:   { label: '뒷수 가르기', ex: '12 − 6', color: '#E8590C', soft: '#FFF0E3' },
+    nosplit: { label: '가르기 X',   ex: '16 − 2', color: '#4C6EF5', soft: '#EBF0FF' }
+  };
+  var TYPE_KEYS = ['simple', 'split', 'nosplit'];
+  var FILTER_LABEL = { mix: '전체 섞기', simple: '그냥 빼기', split: '뒷수 가르기', nosplit: '가르기 X' };
+  var MODE_LABEL = { classify: '가르기 판별 + 풀기', direct: '바로 답 풀기' };
+  var LS_SETTINGS = 'mix-minus-settings-v1';
+  var LS_HISTORY = 'mix-minus-history-v1';
+
+  function $(id) { return document.getElementById(id); }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  /* ---------- 한국어 조사 (숫자 뒤) ---------- */
+  function batchim(n) {
+    var d = Math.abs(parseInt(n, 10)) % 10;
+    return [0, 1, 3, 6, 7, 8].indexOf(d) >= 0;
+  }
+  function eul(n) { return n + (batchim(n) ? '을' : '를'); }
+  function wa(n) { return n + (batchim(n) ? '과' : '와'); }
+  function neun(n) { return n + (batchim(n) ? '은' : '는'); }
+  function ro(n) {
+    var d = Math.abs(parseInt(n, 10)) % 10;
+    return n + ([1, 2, 4, 5, 7, 8, 9].indexOf(d) >= 0 ? '로' : '으로');
+  }
+
+  /* ---------- 설정 ---------- */
+  function loadSettings() {
+    var d = { mode: 'classify', count: 10, filter: 'mix', include10: true, muted: false };
+    try {
+      var raw = localStorage.getItem(LS_SETTINGS);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o.mode === 'classify' || o.mode === 'direct') d.mode = o.mode;
+        if ([10, 15, 20].indexOf(o.count) >= 0) d.count = o.count;
+        if (['mix', 'simple', 'split', 'nosplit'].indexOf(o.filter) >= 0) d.filter = o.filter;
+        d.include10 = o.include10 !== false;
+        d.muted = o.muted === true;
+      }
+    } catch (e) {}
+    return d;
+  }
+  function saveSettings() {
+    try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+  }
+  var settings = loadSettings();
+
+  /* ---------- 문제 만들기 ---------- */
+  function classify(a, b) {
+    if (a < 10) return 'simple';
+    if (a === 10) return 'simple';      // 10에서 바로 빼기 (가르기 필요 없음)
+    var ones = a % 10;
+    return b > ones ? 'split' : 'nosplit';
+  }
+  function mk(a, b) { return { a: a, b: b, ans: a - b, type: classify(a, b) }; }
+
+  function buildPool(type, include10) {
+    var list = [], a, b, o;
+    if (type === 'simple') {
+      for (a = 2; a <= 9; a++) for (b = 1; b < a; b++) list.push(mk(a, b));
+      if (include10) for (b = 2; b <= 9; b++) list.push(mk(10, b));
+    } else if (type === 'split') {
+      for (a = 11; a <= 19; a++) {
+        o = a - 10;
+        for (b = o + 1; b <= 9; b++) list.push(mk(a, b));
+      }
+    } else if (type === 'nosplit') {
+      for (a = 11; a <= 19; a++) {
+        o = a - 10;
+        for (b = 1; b <= o; b++) list.push(mk(a, b));
+      }
+    }
+    return list;
+  }
+
+  function sampleUnique(pool, n) {
+    return shuffle(pool.slice()).slice(0, n);
+  }
+
+  function noTriple(arr) {
+    for (var i = 2; i < arr.length; i++) {
+      if (arr[i].type === arr[i - 1].type && arr[i].type === arr[i - 2].type) return false;
+    }
+    return true;
+  }
+
+  function arrange(list) {
+    // 같은 유형이 세 번 연속 나오지 않게 섞기 (문제 자체는 모두 다름)
+    var attempt, i;
+    for (attempt = 0; attempt < 120; attempt++) {
+      var arr = shuffle(list.slice());
+      if (noTriple(arr)) return arr;
+    }
+    var left = list.slice(), out = [];
+    while (left.length) {
+      var typeOk = {};
+      TYPE_KEYS.forEach(function (k) {
+        var n = out.length;
+        var blocked = n >= 2 && out[n - 1].type === k && out[n - 2].type === k;
+        typeOk[k] = !blocked;
+      });
+      var cand = [];
+      for (i = 0; i < left.length; i++) if (typeOk[left[i].type]) cand.push(i);
+      if (!cand.length) cand = left.map(function (_, idx) { return idx; });
+      var pick = cand[Math.floor(Math.random() * cand.length)];
+      out.push(left.splice(pick, 1)[0]);
+    }
+    return out;
+  }
+
+  function generateSession(filter, count, include10) {
+    var problems = [], t;
+    if (filter === 'mix') {
+      var base = Math.floor(count / 3);
+      var rem = count % 3;
+      var extra = shuffle(TYPE_KEYS.slice());
+      var counts = {};
+      TYPE_KEYS.forEach(function (k) { counts[k] = base; });
+      for (var i = 0; i < rem; i++) counts[extra[i]]++;
+      TYPE_KEYS.forEach(function (k) {
+        problems = problems.concat(sampleUnique(buildPool(k, include10), counts[k]));
+      });
+      return arrange(problems);
+    }
+    t = filter;
+    return sampleUnique(buildPool(t, include10 && t === 'simple'), count);
+  }
+
+  /* ---------- 소리 (Web Audio) ---------- */
+  var actx = null;
+  function tone(freqs, dur, vol) {
+    if (settings.muted) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      var now = actx.currentTime;
+      for (var i = 0; i < freqs.length; i++) {
+        var o = actx.createOscillator();
+        var g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freqs[i];
+        var t0 = now + i * dur * 0.85;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t0); o.stop(t0 + dur + 0.03);
+      }
+    } catch (e) {}
+  }
+  var sfx = {
+    correct: function () { tone([784, 1046.5], 0.12, 0.08); },
+    wrong:   function () { tone([233], 0.18, 0.055); },
+    tap:     function () { tone([660], 0.035, 0.028); },
+    finish:  function () { tone([523.25, 659.25, 783.99, 1046.5], 0.14, 0.08); }
+  };
+
+  /* ---------- 화면 전환 ---------- */
+  function setScreen(name) {
+    ['home', 'play', 'result', 'history'].forEach(function (k) {
+      var el = $('screen-' + k);
+      el.classList.toggle('active', k === name);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 홈 UI ---------- */
+  function syncHome() {
+    document.querySelectorAll('#modeSeg .seg-opt').forEach(function (b) {
+      var on = b.getAttribute('data-mode') === settings.mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#countSeg .seg3-opt').forEach(function (b) {
+      var on = parseInt(b.getAttribute('data-count'), 10) === settings.count;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#filterGrid .f-opt').forEach(function (b) {
+      var on = b.getAttribute('data-filter') === settings.filter;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var tenOn = settings.include10 !== false;
+    $('tenToggle').setAttribute('aria-checked', tenOn ? 'true' : 'false');
+    var tenAvailable = (settings.filter === 'mix' || settings.filter === 'simple');
+    $('tenRow').classList.toggle('dim', !tenAvailable);
+    syncMute();
+  }
+  function syncMute() {
+    var icon = settings.muted ? '🔇' : '🔊';
+    $('homeMuteBtn').textContent = icon;
+    $('playMuteBtn').textContent = icon;
+  }
+  function toggleMute() {
+    settings.muted = !settings.muted;
+    saveSettings();
+    syncMute();
+  }
+
+  /* ---------- 세션 ---------- */
+  var state = { session: null, lastResult: null };
+
+  function cur() {
+    var s = state.session;
+    return s ? s.records[s.idx] : null;
+  }
+
+  function startSession(problems, opts) {
+    opts = opts || {};
+    state.session = {
+      records: problems.map(function (p) {
+        return { a: p.a, b: p.b, ans: p.ans, type: p.type,
+          classified: false, classifyOK: undefined, answerOK: undefined,
+          wrongClassify: 0, wrongAnswer: 0 };
+      }),
+      idx: 0,
+      input: '',
+      mode: opts.mode || settings.mode,
+      filter: opts.filter || settings.filter,
+      startedAt: Date.now(),
+      isRetry: !!opts.isRetry
+    };
+    setScreen('play');
+    renderProblem();
+  }
+
+  function shake(el) {
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    setTimeout(function () { el.classList.remove('shake'); }, 450);
+  }
+
+  function setFeedback(text, cls) {
+    var el = $('feedback');
+    el.textContent = text || '';
+    el.className = 'feedback' + (cls ? ' ' + cls : '');
+  }
+
+  function setEqAns(txt, active) {
+    var el = $('eqAns');
+    el.textContent = txt;
+    el.classList.toggle('active', !!active);
+    el.classList.toggle('empty', !!active && txt === '');
+    el.classList.toggle('solved-ans', false);
+  }
+
+  function showBadge(type) {
+    var el = $('qBadge');
+    el.className = 'type-tag ' + type;
+    el.textContent = TYPES[type].label;
+  }
+
+  function renderProblem() {
+    var s = state.session;
+    var p = cur();
+    s.input = '';
+    $('qcard').classList.remove('compact');
+    $('progressText').textContent = (s.idx + 1) + ' / ' + s.records.length;
+    $('progressFill').style.width = Math.round((s.idx / s.records.length) * 100) + '%';
+
+    $('eqA').textContent = p.a;
+    $('eqB').textContent = p.b;
+    setEqAns('?', false);
+    $('eqAns').classList.add('qmark');
+
+    hideHint();
+    setFeedback('', '');
+    $('pad').classList.remove('hidden');
+    $('solvedPanel').classList.add('hidden');
+    $('solvedViz').innerHTML = '';
+    $('hintBtn').classList.remove('hidden');
+    $('hintBtn').classList.remove('on');
+    $('qBadge').classList.add('hidden');
+    $('qBadge').textContent = '';
+    $('qNote').classList.toggle('hidden', p.a !== 10);
+    $('qNote').textContent = '10에서 바로 빼기';
+
+    document.querySelectorAll('.type-btn').forEach(function (b) {
+      b.classList.remove('picked', 'wrong');
+    });
+
+    if (s.mode === 'classify') {
+      $('qPrompt').textContent = '어떤 빼기일까?';
+      $('classifyPanel').classList.remove('hidden');
+      $('answerPanel').classList.add('hidden');
+    } else {
+      $('qPrompt').textContent = '얼마가 될까?';
+      $('qNote').classList.add('hidden');
+      $('classifyPanel').classList.add('hidden');
+      $('answerPanel').classList.remove('hidden');
+      setEqAns('', true);
+    }
+  }
+
+  function enterAnswerStep() {
+    var p = cur();
+    $('classifyPanel').classList.add('hidden');
+    $('answerPanel').classList.remove('hidden');
+    $('qPrompt').textContent = '답을 구해 봐!';
+    $('qNote').classList.add('hidden');
+    $('qBadge').classList.remove('hidden');
+    showBadge(p.type);
+    setEqAns('', true);
+    setFeedback('', '');
+  }
+
+  function onPickType(t, btn) {
+    var s = state.session;
+    if (!s) return;
+    var rec = cur();
+    if (!rec) return;
+    if (rec.classified === true) return;          // 이미 판별 끝
+    if ($('answerPanel').classList.contains('hidden') === false) return;
+
+    if (t === rec.type) {
+      rec.classified = true;
+      rec.classifyOK = (rec.wrongClassify === 0);
+      btn.classList.add('picked');
+      sfx.correct();
+      setFeedback('맞아! ' + TYPES[t].label + ' 문제야', 'good');
+      var sess = s, r = rec;
+      setTimeout(function () {
+        if (state.session === sess && cur() === r && r.classified === true) enterAnswerStep();
+      }, 280);
+    } else {
+      rec.wrongClassify++;
+      sfx.wrong();
+      btn.classList.remove('wrong');
+      void btn.offsetWidth;
+      btn.classList.add('wrong');
+      setTimeout(function () { btn.classList.remove('wrong'); }, 450);
+      shake($('eq'));
+      setFeedback('아니야! 왜 그런지 같이 보자', 'bad');
+      openHint('why');
+    }
+  }
+
+  /* ---------- 답 입력 ---------- */
+  function pressDigit(d) {
+    var s = state.session;
+    if (!s) return;
+    if ($('solvedPanel').classList.contains('hidden') === false) return;
+    if ($('answerPanel').classList.contains('hidden')) return;
+    if (s.input.length >= 2) return;
+    s.input += d;
+    setEqAns(s.input, true);
+    sfx.tap();
+  }
+  function pressBack() {
+    var s = state.session;
+    if (!s) return;
+    if ($('solvedPanel').classList.contains('hidden') === false) return;
+    if ($('answerPanel').classList.contains('hidden')) return;
+    if (!s.input.length) return;
+    s.input = s.input.slice(0, -1);
+    setEqAns(s.input, true);
+    sfx.tap();
+  }
+  function pressOk() {
+    var s = state.session;
+    if (!s) return;
+    var rec = cur();
+    if (!rec) return;
+    if ($('solvedPanel').classList.contains('hidden') === false) return;
+    if ($('answerPanel').classList.contains('hidden')) return;
+    if (rec.answerOK === true) return;
+    if (s.input === '') {
+      shake($('eq'));
+      setFeedback('답을 눌러 보자', 'info');
+      return;
+    }
+    if (parseInt(s.input, 10) === rec.ans) {
+      rec.answerOK = (rec.wrongAnswer === 0);
+      markSolved(rec);
+    } else {
+      rec.wrongAnswer++;
+      sfx.wrong();
+      shake($('eqAns'));
+      s.input = '';
+      setEqAns('', true);
+      setFeedback('아직이야! 다시 해 봐', 'bad');
+      if (rec.wrongAnswer === 1) openHint('hint');
+    }
+  }
+
+  /* ---------- 식 색은 블록 색과 1:1 ---------- */
+  function formulaHTML(p) {
+    var o = p.a - 10;
+    if (p.type === 'split') {
+      return '<span class="f-num">' + p.a + '</span> ' + MINUS +
+        ' <b class="f-r1">' + o + '</b> ' + MINUS +
+        ' <b class="f-r2">' + (p.b - o) + '</b> = <b class="f-ans">' + p.ans + '</b>';
+    }
+    if (p.type === 'nosplit') {
+      return '<b class="f-ten">10</b> + (<span class="f-num">' + o + '</span> ' + MINUS +
+        ' <b class="f-rm">' + p.b + '</b>) = <b class="f-ans">' + p.ans + '</b>';
+    }
+    return '<span class="f-num">' + p.a + '</span> ' + MINUS +
+      ' <b class="f-rm">' + p.b + '</b> = <b class="f-ans">' + p.ans + '</b>';
+  }
+
+  /* ---------- 교구 트레이 (힌트·정답 확인 공용) ---------- */
+  function trayGridStyle(p) {
+    if (p.a >= 10) return 'grid-template-columns:repeat(5,1fr);max-width:280px';
+    var w = Math.min(324, p.a * 54 + (p.a - 1) * 6);
+    return 'grid-template-columns:repeat(' + p.a + ',1fr);max-width:' + w + 'px';
+  }
+
+  function trayHTML(p) {
+    var o = p.a - 10;
+    var remain = p.a - p.b;
+    var hasTen = p.a >= 10;
+    var isSplit = p.type === 'split';
+    var r1Start = p.a - o + 1;      // ① 먼저 빼는 낱개 묶음의 첫 블록
+    var r2Start = remain + 1;       // ② 10에서 빼는 묶음의 첫 블록
+    var blocks = '';
+    for (var i = 1; i <= p.a; i++) {
+      var zone = (hasTen && i <= 10) ? 'ten' : 'one';
+      var cls = 'blk ' + zone + ' remain';
+      var badge = '';
+      if (i > remain) {
+        if (isSplit) {
+          if (i >= r1Start) {
+            cls = 'blk ' + zone + ' rem1 a-rm1';
+            if (i === r1Start) badge = '<i class="rm-badge rb1">①</i>';
+          } else {
+            cls = 'blk ' + zone + ' rem2 a-rm2';
+            if (i === r2Start) badge = '<i class="rm-badge rb2">②</i>';
+          }
+        } else {
+          cls = 'blk ' + zone + ' removed a-rm';
+        }
+      }
+      blocks += '<span class="' + cls + '" data-i="' + i + '">' + badge + '</span>';
+    }
+    var outline = '';
+    if (hasTen && p.a > 10) {
+      if (p.type === 'nosplit') outline = '<div class="ten-outline keep"><span class="to-label">10 그대로!</span></div>';
+      else outline = '<div class="ten-outline"><span class="to-label">10 묶음</span></div>';
+    }
+    return '<div class="tray"><div class="tray-grid" style="' + trayGridStyle(p) + '" role="img" aria-label="' +
+      p.a + '개 중 ' + p.b + '개를 뺀 블록">' + blocks + outline + '</div></div>';
+  }
+
+  function positionTrayOverlays() {
+    var grids = document.querySelectorAll('.tray-grid');
+    Array.prototype.forEach.call(grids, function (grid) {
+      var ov = grid.querySelector('.ten-outline');
+      if (!ov) return;
+      var blks = grid.querySelectorAll('.blk');
+      if (blks.length < 10) return;
+      var first = blks[0], tenth = blks[9];
+      ov.style.left = (first.offsetLeft - 3) + 'px';
+      ov.style.top = (first.offsetTop - 3) + 'px';
+      ov.style.width = (tenth.offsetLeft + tenth.offsetWidth - first.offsetLeft + 6) + 'px';
+      ov.style.height = (tenth.offsetTop + tenth.offsetHeight - first.offsetTop + 6) + 'px';
+    });
+  }
+
+  /* ---------- 정답 직후 교구 확인판 ---------- */
+  function solvedCaption(p) {
+    var o = p.a - 10;
+    if (p.type === 'split') {
+      return '낱개 ' + o + '개로는 ' + p.b + '개를 다 못 빼서 ' + eul(p.b) + ' ' + wa(o) + ' ' + ro(p.b - o) + ' 갈라 두 번 뺐어요!';
+    }
+    if (p.type === 'nosplit') {
+      return '낱개 ' + o + '개에서 ' + p.b + '개가 바로 빠져서 10은 그대로! 뒷수 가르기 필요 없어요.';
+    }
+    if (p.a === 10) return '10개에서 ' + p.b + '개를 바로 뺐어요!';
+    return '낱개 ' + p.a + '개에서 ' + p.b + '개를 바로 뺐어요';
+  }
+
+  function solvedPunch(p) {
+    if (p.type === 'split') {
+      return '낱개가 모자라서 10에서도 뺐어 → <br><b class="p-hot">그래서 뒷수 가르기를 해야 해!</b>';
+    }
+    if (p.type === 'nosplit') {
+      return '낱개에서 다 뺐어(10 그대로!) → <br><b class="p-ok">뒷수 가르기 안 해도 돼!</b>';
+    }
+    if (p.a === 10) return '10에서 <b class="p-ok">바로 빼면 돼!</b>';
+    return '10이 없어서 <b class="p-ok">바로 빼면 돼!</b>';
+  }
+
+  function solvedVizHTML(p) {
+    var o = p.a - 10;
+    var legend;
+    if (p.type === 'split') {
+      legend = '<span class="lg-chip r1">① −' + o + '</span>' +
+        '<span class="lg-chip r2">② −' + (p.b - o) + '</span>' +
+        '<span class="lg-chip rem">남은 것 ' + p.ans + '개</span>';
+    } else {
+      legend = '<span class="lg-chip rm">−' + p.b + '</span>' +
+        '<span class="lg-chip rem">남은 것 ' + p.ans + '개</span>';
+    }
+    return '<div class="viz-card" data-type="' + p.type + '" data-a="' + p.a + '" data-b="' + p.b + '">' +
+      '<div class="viz-caption">' + solvedCaption(p) + '</div>' +
+      trayHTML(p) +
+      '<div class="viz-legend">' + legend + '</div>' +
+      '<div id="formulaChip" class="formula-chip">' + formulaHTML(p) + '</div>' +
+      '<div class="viz-punch">' + solvedPunch(p) + '</div>' +
+      '</div>';
+  }
+
+  function markSolved(rec) {
+    var s = state.session;
+    sfx.correct();
+    var el = $('eqAns');
+    el.classList.remove('active', 'empty');
+    el.textContent = String(rec.ans);
+    el.classList.add('solved-ans');
+    $('pad').classList.add('hidden');
+    $('hintBtn').classList.add('hidden');
+    hideHint();
+    $('qcard').classList.add('compact');
+    $('solvedViz').innerHTML = solvedVizHTML(rec);
+    $('solvedPanel').classList.remove('hidden');
+    positionTrayOverlays();
+    $('solvedMsg').textContent = (rec.wrongAnswer === 0 && rec.wrongClassify === 0) ? '정답이야! 🎉' : '정답이야! 👍';
+    $('nextBtn').textContent = (s.idx === s.records.length - 1) ? '결과 보기 →' : '다음 문제 →';
+    setFeedback('', '');
+  }
+
+  function nextProblem() {
+    var s = state.session;
+    if (!s) return;
+    if (s.idx < s.records.length - 1) {
+      s.idx++;
+      renderProblem();
+    } else {
+      finishSession();
+    }
+  }
+
+  /* ---------- 힌트 판 ---------- */
+  function hintSentence(p) {
+    var o = p.a - 10;
+    if (p.type === 'split') {
+      return neun(p.a) + ' 10과 ' + o + '. ' + eul(p.b) + ' ' + wa(o) + ' ' + ro(p.b - o) + ' 가르자!';
+    }
+    if (p.type === 'nosplit') {
+      return '낱개 ' + o + '에서 ' + eul(p.b) + ' 그냥 빼! 10은 그대로!';
+    }
+    if (p.a === 10) return '10에서 ' + eul(p.b) + ' 바로 빼면 돼!';
+    return p.a + '에서 ' + eul(p.b) + ' 그냥 빼면 돼!';
+  }
+
+  function whySentence(p) {
+    var o = p.a - 10;
+    if (p.type === 'simple') {
+      if (p.a === 10) {
+        return '<b>10</b>은 10 묶음 하나야. 10에서 ' + eul(p.b) + ' 바로 빼면 돼! → <b class="c-simple">그냥 빼기</b>';
+      }
+      return '<b>' + p.a + '</b>는 한 자리 수야. 가를 필요 없이 그냥 빼면 돼! → <b class="c-simple">그냥 빼기</b>';
+    }
+    if (p.type === 'nosplit') {
+      return '<b>' + p.a + '</b>의 낱개는 <b class="c-one">' + o + '</b>야. ' + o + '에서 ' + eul(p.b) + ' 그대로 뺄 수 있어! → <b class="c-nosplit">가르기 X</b>';
+    }
+    return '<b>' + p.a + '</b>' + (batchim(p.a) ? '은' : '는') + ' 10과 <b class="c-one">' + o + '</b>야. ' + neun(p.b) + ' 낱개 ' + o + '보다 커서 그냥 뺄 수 없어! → <b class="c-split">뒷수 가르기</b>';
+  }
+
+  function openHint(kind) {
+    var p = cur();
+    if (!p) return;
+    var o = p.a - 10;
+    var html = '<div class="hint-card">';
+    if (kind === 'why') html += '<div class="hint-reason">' + whySentence(p) + '</div>';
+    html += '<div class="hint-line">' + hintSentence(p) + '</div>';
+    html += trayHTML(p);
+    if (p.type === 'split') {
+      html += '<div class="split-row"><span class="sp-num">' + p.b + '</span><span class="sp-arrow">→</span><span class="sp-chip r1">① ' + o + '</span><span class="sp-chip r2">② ' + (p.b - o) + '</span></div>';
+    }
+    html += '<div class="formula-chip">' + formulaHTML(p) + '</div>';
+    html += '</div>';
+
+    $('hintPlate').innerHTML = html;
+    $('hintPlate').classList.remove('hidden');
+    $('hintBtn').classList.add('on');
+    positionTrayOverlays();
+  }
+
+  function hideHint() {
+    $('hintPlate').classList.add('hidden');
+    $('hintPlate').innerHTML = '';
+    $('hintBtn').classList.remove('on');
+  }
+
+  function toggleHint() {
+    if ($('hintPlate').classList.contains('hidden')) openHint('hint');
+    else hideHint();
+  }
+
+  /* ---------- 기록 ---------- */
+  function loadHistory() {
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveHistory(entry) {
+    try {
+      var h = loadHistory();
+      h.unshift(entry);
+      localStorage.setItem(LS_HISTORY, JSON.stringify(h.slice(0, 20)));
+    } catch (e) {}
+  }
+  function fmtElapsed(sec) {
+    if (sec < 60) return sec + '초';
+    return Math.floor(sec / 60) + '분 ' + (sec % 60) + '초';
+  }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var h = d.getHours();
+    var m = ('0' + d.getMinutes()).slice(-2);
+    var ampm = h < 12 ? '오전' : '오후';
+    h = h % 12; if (h === 0) h = 12;
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ampm + ' ' + h + ':' + m;
+  }
+
+  /* ---------- 결과 ---------- */
+  function finishSession() {
+    var s = state.session;
+    var elapsed = Math.max(1, Math.round((Date.now() - s.startedAt) / 1000));
+    var results = s.records.map(function (r) {
+      return {
+        a: r.a, b: r.b, ans: r.ans, type: r.type,
+        clean: (r.classifyOK !== false) && (r.answerOK === true),
+        classifyOK: r.classifyOK, answerOK: r.answerOK
+      };
+    });
+    var types = {};
+    TYPE_KEYS.forEach(function (k) { types[k] = { total: 0, clean: 0 }; });
+    results.forEach(function (r) { types[r.type].total++; if (r.clean) types[r.type].clean++; });
+    var cleanCount = results.filter(function (r) { return r.clean; }).length;
+    var summary = {
+      t: new Date().toISOString(),
+      mode: s.mode, filter: s.filter, count: results.length,
+      clean: cleanCount, elapsed: elapsed, retry: s.isRetry,
+      types: types
+    };
+    saveHistory(summary);
+    state.lastResult = { summary: summary, mode: s.mode, filter: s.filter, problems: results };
+    sfx.finish();
+    renderResult();
+    setScreen('result');
+  }
+
+  function renderResult() {
+    var lr = state.lastResult;
+    if (!lr) return;
+    var sm = lr.summary;
+    var acc = sm.count ? sm.clean / sm.count : 0;
+    var stars = acc >= 0.9 ? 3 : acc >= 0.7 ? 2 : acc > 0 ? 1 : 0;
+    var starHtml = '';
+    for (var i = 0; i < 3; i++) starHtml += '<span class="star' + (i < stars ? '' : ' off') + '">★</span>';
+    $('resStars').innerHTML = starHtml;
+    $('resStars').setAttribute('aria-label', '별점 ' + stars + '개');
+    $('resTitle').textContent = stars === 3 ? '완벽해요! 🎉' : stars === 2 ? '아주 잘했어요! 👏' : stars === 1 ? '좋아요! 조금만 더 💪' : '다시 한번 해볼까? 🌱';
+    $('resScore').textContent = sm.clean;
+    $('resTotal').textContent = '/ ' + sm.count;
+    $('resMeta').textContent = '⏱ ' + fmtElapsed(sm.elapsed) + ' · ' + MODE_LABEL[sm.mode] + (sm.retry ? ' · 다시 풀기' : '') + ' · ' + FILTER_LABEL[sm.filter];
+
+    var statsHtml = '';
+    TYPE_KEYS.forEach(function (k) {
+      var t = sm.types && sm.types[k];
+      if (!t || !t.total) return;
+      var pct = Math.round((t.clean / t.total) * 100);
+      statsHtml += '<div class="stat-row" data-type="' + k + '">' +
+        '<div class="stat-top"><span class="type-tag ' + k + '">' + TYPES[k].label + '</span>' +
+        '<span class="stat-num">' + t.clean + '/' + t.total + ' · ' + pct + '%</span></div>' +
+        '<div class="stat-track"><div class="stat-fill ' + k + '" data-w="' + pct + '" style="width:0%"></div></div></div>';
+    });
+    $('resTypes').innerHTML = statsHtml;
+    setTimeout(function () {
+      document.querySelectorAll('#resTypes .stat-fill').forEach(function (el) {
+        el.style.width = el.getAttribute('data-w') + '%';
+      });
+    }, 60);
+
+    var missed = lr.problems.filter(function (r) { return !r.clean; });
+    var missedHtml = '';
+    if (!missed.length) {
+      missedHtml = '<div class="missed-none">틀린 문제가 없어요! 🎉</div>';
+    } else {
+      missed.forEach(function (r) {
+        var whys = [];
+        if (r.classifyOK === false) whys.push('분류 틀림');
+        if (r.answerOK === false) whys.push('계산 틀림');
+        missedHtml += '<div class="missed-item">' +
+          '<div class="mi-top"><span class="mi-eq">' + r.a + ' ' + MINUS + ' ' + r.b + ' = ' + r.ans + '</span>' +
+          '<span class="type-tag ' + r.type + '">' + TYPES[r.type].label + '</span></div>' +
+          '<div class="mi-hint">' + formulaHTML(r) + '</div>' +
+          (whys.length ? '<div class="mi-why">' + whys.join(' · ') + '</div>' : '') +
+          '</div>';
+      });
+    }
+    $('resMissed').innerHTML = missedHtml;
+
+    var retryBtn = $('retryWrongBtn');
+    var newBtn = $('newSetBtn');
+    if (missed.length) {
+      retryBtn.classList.remove('hidden');
+      retryBtn.textContent = '틀린 문제 다시 풀기 (' + missed.length + ')';
+      retryBtn.className = 'btn primary';
+      newBtn.className = 'btn secondary';
+    } else {
+      retryBtn.classList.add('hidden');
+      newBtn.className = 'btn primary';
+    }
+    newBtn.textContent = '새로 ' + sm.count + '문제 풀기';
+  }
+
+  function retryWrong() {
+    var lr = state.lastResult;
+    if (!lr) return;
+    var wrong = lr.problems.filter(function (r) { return !r.clean; });
+    if (!wrong.length) return;
+    startSession(wrong, { mode: lr.mode, filter: lr.filter, isRetry: true });
+  }
+
+  function startNewSet() {
+    var problems = generateSession(settings.filter, settings.count, settings.include10);
+    startSession(problems, { mode: settings.mode, filter: settings.filter });
+  }
+
+  /* ---------- 기록 화면 ---------- */
+  function renderHistory() {
+    var h = loadHistory().slice(0, 20);
+    var el = $('historyList');
+    if (!h.length) {
+      el.innerHTML = '<div class="history-empty">아직 기록이 없어요.<br>첫 문제를 풀어 보세요!</div>';
+      return;
+    }
+    var html = '';
+    h.forEach(function (e) {
+      var tags = '';
+      TYPE_KEYS.forEach(function (k) {
+        var t = e.types && e.types[k];
+        if (t && t.total) {
+          tags += '<span class="mini-tag ' + k + '">' + TYPES[k].label + ' ' + t.clean + '/' + t.total + '</span>';
+        }
+      });
+      html += '<div class="hist-item">' +
+        '<div class="hi-top"><span class="hi-date">' + fmtDate(e.t) + '</span>' +
+        '<span class="hi-score">' + e.clean + '/' + e.count + '</span></div>' +
+        '<div class="hi-meta">' + MODE_LABEL[e.mode] + ' · ' + fmtElapsed(e.elapsed) + (e.retry ? ' · 다시 풀기' : '') + ' · ' + (FILTER_LABEL[e.filter] || '') + '</div>' +
+        '<div class="hi-types">' + tags + '</div>' +
+        '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  function bind() {
+    $('homeMuteBtn').addEventListener('click', toggleMute);
+    $('playMuteBtn').addEventListener('click', toggleMute);
+
+    document.querySelectorAll('#modeSeg .seg-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        settings.mode = b.getAttribute('data-mode');
+        saveSettings();
+        syncHome();
+      });
+    });
+    document.querySelectorAll('#countSeg .seg3-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        settings.count = parseInt(b.getAttribute('data-count'), 10);
+        saveSettings();
+        syncHome();
+      });
+    });
+    document.querySelectorAll('#filterGrid .f-opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        settings.filter = b.getAttribute('data-filter');
+        saveSettings();
+        syncHome();
+      });
+    });
+    $('tenToggle').addEventListener('click', function () {
+      if ($('tenRow').classList.contains('dim')) return;
+      settings.include10 = !settings.include10;
+      saveSettings();
+      syncHome();
+    });
+
+    $('startBtn').addEventListener('click', startNewSet);
+    $('openHistoryBtn').addEventListener('click', function () {
+      renderHistory();
+      setScreen('history');
+    });
+    $('historyBackBtn').addEventListener('click', function () { setScreen('home'); });
+    $('exitBtn').addEventListener('click', function () { setScreen('home'); });
+
+    document.querySelectorAll('.type-btn').forEach(function (b) {
+      b.addEventListener('click', function () { onPickType(b.getAttribute('data-type'), b); });
+    });
+
+    document.querySelectorAll('#pad .pad-key').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-k');
+        if (k === 'back') pressBack();
+        else if (k === 'ok') pressOk();
+        else pressDigit(k);
+      });
+    });
+    $('hintBtn').addEventListener('click', toggleHint);
+    $('nextBtn').addEventListener('click', nextProblem);
+
+    $('retryWrongBtn').addEventListener('click', retryWrong);
+    $('newSetBtn').addEventListener('click', startNewSet);
+    $('resultHomeBtn').addEventListener('click', function () { setScreen('home'); });
+    window.addEventListener('resize', positionTrayOverlays);
+
+    document.addEventListener('keydown', function (e) {
+      if (!$('screen-play').classList.contains('active')) return;
+      if (e.key >= '0' && e.key <= '9') { pressDigit(e.key); e.preventDefault(); }
+      else if (e.key === 'Backspace') { pressBack(); e.preventDefault(); }
+      else if (e.key === 'Enter') { pressOk(); e.preventDefault(); }
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  syncHome();
+  bind();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      try {
+        var reg = navigator.serviceWorker.register('./sw.js');
+        if (reg && reg.catch) reg.catch(function () {});
+      } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>
