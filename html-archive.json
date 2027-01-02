@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2027-01-01T18:21:00+09:00",
- "updatedKst": "2027-01-01 18:21",
+ "updatedAt": "2027-01-02T15:16:01+09:00",
+ "updatedKst": "2027-01-02 15:16",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -195,6 +195,20 @@
    "updatedKst": "2026-12-30 20:54",
    "commit": "4b3d953",
    "size": 23145
+  },
+  {
+   "id": "mix-minus",
+   "name": "섞어 빼기",
+   "desc": "포털 안 학습 게임 · 그냥 빼기·뒷수 가르기·가르기 X 3종 뺄셈 섞어 연습",
+   "cat": "아이·학습",
+   "repo": "my-portal",
+   "branch": "main",
+   "path": "mix-minus/index.html",
+   "live": "https://wjoehasa-eng.github.io/my-portal/mix-minus/",
+   "updatedAt": "2027-01-02T15:16:01+09:00",
+   "updatedKst": "2027-01-02 15:16",
+   "commit": "b8ad6eb",
+   "size": 63955
   },
   {
    "id": "app-hub",

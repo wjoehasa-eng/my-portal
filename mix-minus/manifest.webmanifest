@@ -1,0 +1,29 @@
+{
+  "id": "/my-portal/mix-minus/",
+  "name": "섞어 빼기",
+  "short_name": "섞어 빼기",
+  "description": "그냥 빼기·뒷수 가르기·가르기 X, 3가지 뺄셈을 섞어서 연습하는 아이용 연산 놀이.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6FA",
+  "theme_color": "#3182F6",
+  "categories": ["education", "kids"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
