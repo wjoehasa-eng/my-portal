@@ -2,8 +2,8 @@
  "schema": 1,
  "title": "최신 HTML 보관함",
  "owner": "wjoehasa-eng",
- "updatedAt": "2027-01-02T15:16:01+09:00",
- "updatedKst": "2027-01-02 15:16",
+ "updatedAt": "2027-01-02T16:46:41+09:00",
+ "updatedKst": "2027-01-02 16:46",
  "rule": "앱을 새로 만들거나 고치면 apps 배열에서 그 앱 항목 1개만 최신 값으로 바꿉니다. 이전 버전은 남기지 않습니다(최신 버전만). 공개 파일이므로 실명·전화번호·이메일·시트 ID·웹앱 실행 주소·API 키를 넣지 않습니다.",
  "urls": {
   "raw": "https://raw.githubusercontent.com/wjoehasa-eng/{repo}/{branch}/{path}",
@@ -205,10 +205,10 @@
    "branch": "main",
    "path": "mix-minus/index.html",
    "live": "https://wjoehasa-eng.github.io/my-portal/mix-minus/",
-   "updatedAt": "2027-01-02T15:16:01+09:00",
-   "updatedKst": "2027-01-02 15:16",
-   "commit": "b8ad6eb",
-   "size": 63955
+   "updatedAt": "2027-01-02T16:46:41+09:00",
+   "updatedKst": "2027-01-02 16:46",
+   "commit": "c798478",
+   "size": 63304
   },
   {
    "id": "app-hub",

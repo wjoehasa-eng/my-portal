@@ -285,7 +285,7 @@
   .qcard.compact .ansbox { min-width: 62px; height: 54px; font-size: 32px; border-radius: 14px; padding: 0 6px; }
   .qhead { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 28px; flex-wrap: wrap; }
   .qprompt { font-size: 15px; font-weight: 800; color: var(--muted); }
-  .qnote { font-size: 12.5px; font-weight: 800; color: #6B7684; background: #EEF1F4; border-radius: 999px; padding: 4px 10px; }
+  .qnote { font-size: 12.5px; font-weight: 800; color: #0B7A58; background: var(--simple-soft); border-radius: 999px; padding: 4px 10px; }
   .eq {
     display: flex;
     align-items: center;
@@ -557,12 +557,11 @@
     background: #FFFFFF;
     border: 1px solid var(--line2);
     border-radius: 20px;
-    padding: 10px 12px 12px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  .viz-caption { font-size: 13.5px; font-weight: 700; line-height: 1.4; text-align: center; color: #4E5968; word-break: keep-all; }
   .viz-legend { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
   .lg-chip { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .lg-chip.r1 { background: var(--blk-r1); color: #B56A00; }
@@ -572,7 +571,7 @@
   .viz-punch {
     background: #F3F6FB;
     border-radius: 14px;
-    padding: 8px 12px;
+    padding: 9px 12px;
     font-size: 14.5px;
     font-weight: 800;
     line-height: 1.4;
@@ -740,7 +739,7 @@
     <div class="qcard" id="qcard">
       <div class="qhead">
         <span id="qPrompt" class="qprompt">어떤 빼기일까?</span>
-        <span id="qNote" class="qnote hidden">10에서 바로 빼기</span>
+        <span id="qNote" class="qnote hidden">10에서 그냥 빼기</span>
         <span id="qBadge" class="type-tag hidden"></span>
       </div>
       <div class="eq" id="eq" aria-live="polite">
@@ -893,7 +892,7 @@
     var list = [], a, b, o;
     if (type === 'simple') {
       for (a = 2; a <= 9; a++) for (b = 1; b < a; b++) list.push(mk(a, b));
-      if (include10) for (b = 2; b <= 9; b++) list.push(mk(10, b));
+      if (include10) for (b = 1; b <= 9; b++) list.push(mk(10, b));
     } else if (type === 'split') {
       for (a = 11; a <= 19; a++) {
         o = a - 10;
@@ -1113,7 +1112,7 @@
     $('qBadge').classList.add('hidden');
     $('qBadge').textContent = '';
     $('qNote').classList.toggle('hidden', p.a !== 10);
-    $('qNote').textContent = '10에서 바로 빼기';
+    $('qNote').textContent = '10에서 그냥 빼기';
 
     document.querySelectorAll('.type-btn').forEach(function (b) {
       b.classList.remove('picked', 'wrong');
@@ -1223,20 +1222,21 @@
     }
   }
 
-  /* ---------- 식 색은 블록 색과 1:1 ---------- */
-  function formulaHTML(p) {
+  /* ---------- 식 색은 블록 색과 1:1 (힌트에서는 hideAns로 답 가림) ---------- */
+  function formulaHTML(p, hideAns) {
     var o = p.a - 10;
+    var ansStr = hideAns ? '?' : p.ans;
     if (p.type === 'split') {
       return '<span class="f-num">' + p.a + '</span> ' + MINUS +
         ' <b class="f-r1">' + o + '</b> ' + MINUS +
-        ' <b class="f-r2">' + (p.b - o) + '</b> = <b class="f-ans">' + p.ans + '</b>';
+        ' <b class="f-r2">' + (p.b - o) + '</b> = <b class="f-ans">' + ansStr + '</b>';
     }
     if (p.type === 'nosplit') {
       return '<b class="f-ten">10</b> + (<span class="f-num">' + o + '</span> ' + MINUS +
-        ' <b class="f-rm">' + p.b + '</b>) = <b class="f-ans">' + p.ans + '</b>';
+        ' <b class="f-rm">' + p.b + '</b>) = <b class="f-ans">' + ansStr + '</b>';
     }
     return '<span class="f-num">' + p.a + '</span> ' + MINUS +
-      ' <b class="f-rm">' + p.b + '</b> = <b class="f-ans">' + p.ans + '</b>';
+      ' <b class="f-rm">' + p.b + '</b> = <b class="f-ans">' + ansStr + '</b>';
   }
 
   /* ---------- 교구 트레이 (힌트·정답 확인 공용) ---------- */
@@ -1298,18 +1298,6 @@
   }
 
   /* ---------- 정답 직후 교구 확인판 ---------- */
-  function solvedCaption(p) {
-    var o = p.a - 10;
-    if (p.type === 'split') {
-      return '낱개 ' + o + '개로는 ' + p.b + '개를 다 못 빼서 ' + eul(p.b) + ' ' + wa(o) + ' ' + ro(p.b - o) + ' 갈라 두 번 뺐어요!';
-    }
-    if (p.type === 'nosplit') {
-      return '낱개 ' + o + '개에서 ' + p.b + '개가 바로 빠져서 10은 그대로! 뒷수 가르기 필요 없어요.';
-    }
-    if (p.a === 10) return '10개에서 ' + p.b + '개를 바로 뺐어요!';
-    return '낱개 ' + p.a + '개에서 ' + p.b + '개를 바로 뺐어요';
-  }
-
   function solvedPunch(p) {
     if (p.type === 'split') {
       return '낱개가 모자라서 10에서도 뺐어 → <br><b class="p-hot">그래서 뒷수 가르기를 해야 해!</b>';
@@ -1333,10 +1321,9 @@
         '<span class="lg-chip rem">남은 것 ' + p.ans + '개</span>';
     }
     return '<div class="viz-card" data-type="' + p.type + '" data-a="' + p.a + '" data-b="' + p.b + '">' +
-      '<div class="viz-caption">' + solvedCaption(p) + '</div>' +
       trayHTML(p) +
       '<div class="viz-legend">' + legend + '</div>' +
-      '<div id="formulaChip" class="formula-chip">' + formulaHTML(p) + '</div>' +
+      '<div id="formulaChip" class="formula-chip">' + formulaHTML(p, false) + '</div>' +
       '<div class="viz-punch">' + solvedPunch(p) + '</div>' +
       '</div>';
   }
@@ -1380,7 +1367,7 @@
     if (p.type === 'nosplit') {
       return '낱개 ' + o + '에서 ' + eul(p.b) + ' 그냥 빼! 10은 그대로!';
     }
-    if (p.a === 10) return '10에서 ' + eul(p.b) + ' 바로 빼면 돼!';
+    if (p.a === 10) return '10에서 ' + eul(p.b) + ' 그냥 빼면 돼!';
     return p.a + '에서 ' + eul(p.b) + ' 그냥 빼면 돼!';
   }
 
@@ -1388,7 +1375,7 @@
     var o = p.a - 10;
     if (p.type === 'simple') {
       if (p.a === 10) {
-        return '<b>10</b>은 10 묶음 하나야. 10에서 ' + eul(p.b) + ' 바로 빼면 돼! → <b class="c-simple">그냥 빼기</b>';
+        return '<b>10</b>은 10 묶음 하나야. 10에서 ' + eul(p.b) + ' 그냥 빼면 돼! → <b class="c-simple">그냥 빼기</b>';
       }
       return '<b>' + p.a + '</b>는 한 자리 수야. 가를 필요 없이 그냥 빼면 돼! → <b class="c-simple">그냥 빼기</b>';
     }
@@ -1409,7 +1396,7 @@
     if (p.type === 'split') {
       html += '<div class="split-row"><span class="sp-num">' + p.b + '</span><span class="sp-arrow">→</span><span class="sp-chip r1">① ' + o + '</span><span class="sp-chip r2">② ' + (p.b - o) + '</span></div>';
     }
-    html += '<div class="formula-chip">' + formulaHTML(p) + '</div>';
+    html += '<div class="formula-chip">' + formulaHTML(p, true) + '</div>';
     html += '</div>';
 
     $('hintPlate').innerHTML = html;
@@ -1529,7 +1516,7 @@
         missedHtml += '<div class="missed-item">' +
           '<div class="mi-top"><span class="mi-eq">' + r.a + ' ' + MINUS + ' ' + r.b + ' = ' + r.ans + '</span>' +
           '<span class="type-tag ' + r.type + '">' + TYPES[r.type].label + '</span></div>' +
-          '<div class="mi-hint">' + formulaHTML(r) + '</div>' +
+          '<div class="mi-hint">' + formulaHTML(r, false) + '</div>' +
           (whys.length ? '<div class="mi-why">' + whys.join(' · ') + '</div>' : '') +
           '</div>';
       });
@@ -1675,3 +1662,4 @@
 </script>
 </body>
 </html>
+
