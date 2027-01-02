@@ -401,11 +401,11 @@
     background: #F7F9FC;
     border: 2px solid #E3E8EF;
     border-radius: 20px;
-    padding: 22px 10px 10px;
+    padding: 10px;
     display: flex;
     justify-content: center;
   }
-  .tray-grid { position: relative; display: grid; gap: 6px; width: 100%; max-width: 260px; }
+  .tray-grid { display: grid; gap: 6px; width: 100%; }
   .blk { aspect-ratio: 1 / 1; border-radius: 12px; position: relative; }
   .blk.remain { background: var(--blk-remain); border: 2px solid var(--blk-remain-line); }
   .blk.rem1 { background: var(--blk-r1); border: 2px dashed var(--blk-r1-line); }
@@ -443,29 +443,45 @@
   }
   .rm-badge.rb1 { background: #F59F00; }
   .rm-badge.rb2 { background: #E5484D; }
-  .ten-outline {
-    position: absolute;
-    border: 2px solid #A9BBD4;
-    border-radius: 14px;
-    pointer-events: none;
+  /* ---------- 10 묶음 통(ten-frame) + 낱개 칸(ones-zone) ----------
+     배지는 절대 위치가 아니라 통 안의 머리 줄(흐름)에 둔다.
+     → 글꼴이 커지거나 기기마다 글자가 달라도 블록을 절대 가리지 않고, 위로 잘리지도 않는다.
+     안쪽 좌우 여백(테두리 3 + 패딩 8 = 11px)을 두 칸이 똑같이 써서 5열 블록의 세로줄이 그대로 맞는다.
+     테두리는 3px — 브라우저가 2.5px 같은 소수 테두리를 2px로 내려 그려서, 실제로 2.5px 이상 보이게 3px로 준다. */
+  .tray-inner { width: 100%; max-width: 300px; display: flex; flex-direction: column; gap: 8px; }
+  .ten-frame,
+  .ones-zone {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 3px solid #64748B;
+    border-radius: 16px;
+    padding: 5px 8px 8px;
     box-sizing: border-box;
   }
-  .ten-outline .to-label {
-    position: absolute;
-    top: -18px;
-    right: 6px;
-    background: #EEF2F8;
-    color: #4E5968;
-    border: 1.5px solid #C3D0E2;
-    font-size: 11px;
-    font-weight: 900;
-    padding: 2px 8px;
+  .ten-frame { background: #EEF3FC; }
+  .ten-frame.keep { background: #EAFBF4; border-color: #0E9F6E; }
+  .ten-frame.keep .blk { opacity: .9; }
+  .zone-head { display: flex; align-items: center; justify-content: flex-end; min-height: 21px; }
+  .zone-badge {
+    display: inline-block;
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+    padding: 3px 10px;
     border-radius: 999px;
-    line-height: 1.25;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .ten-outline.keep { border-color: #2BB98A; }
-  .ten-outline.keep .to-label { background: #E3F6EF; color: #0B7A58; border-color: #7BD3B4; }
+  .ten-frame .ten-badge { background: #64748B; color: #FFFFFF; }
+  .ten-frame.keep .ten-badge { background: #0E9F6E; color: #FFFFFF; }
+  .ones-zone.hot { background: #FFF7E6; border: 3px dashed #F59F00; }
+  .ones-zone.warm { background: #FFF7F0; border: 3px solid #FFB866; }
+  .ones-zone.hot .ones-badge { background: #F59F00; color: #3B2300; }
+  .ones-zone.warm .ones-badge { background: #FFE1BF; color: #A84300; }
 
   .split-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .sp-num { font-size: 20px; font-weight: 900; background: #F2F4F6; color: var(--ink); border-radius: 10px; padding: 2px 12px; font-variant-numeric: tabular-nums; }
@@ -1252,8 +1268,7 @@
     var isSplit = p.type === 'split';
     var r1Start = p.a - o + 1;      // ① 먼저 빼는 낱개 묶음의 첫 블록
     var r2Start = remain + 1;       // ② 10에서 빼는 묶음의 첫 블록
-    var blocks = '';
-    for (var i = 1; i <= p.a; i++) {
+    function blockHTML(i) {
       var zone = (hasTen && i <= 10) ? 'ten' : 'one';
       var cls = 'blk ' + zone + ' remain';
       var badge = '';
@@ -1270,30 +1285,39 @@
           cls = 'blk ' + zone + ' removed a-rm';
         }
       }
-      blocks += '<span class="' + cls + '" data-i="' + i + '">' + badge + '</span>';
+      return '<span class="' + cls + '" data-i="' + i + '">' + badge + '</span>';
     }
-    var outline = '';
-    if (hasTen && p.a > 10) {
-      if (p.type === 'nosplit') outline = '<div class="ten-outline keep"><span class="to-label">10 그대로!</span></div>';
-      else outline = '<div class="ten-outline"><span class="to-label">10 묶음</span></div>';
+    var aria = p.a + '개 중 ' + p.b + '개를 뺀 블록';
+    var i, html;
+    /* 10이 없는 한 자리 수 문제: 예전처럼 한 줄 그리드 하나 */
+    if (!hasTen) {
+      var oneRow = '';
+      for (i = 1; i <= p.a; i++) oneRow += blockHTML(i);
+      return '<div class="tray"><div class="tray-grid" style="' + trayGridStyle(p) + '" role="img" aria-label="' + aria + '">' + oneRow + '</div></div>';
     }
-    return '<div class="tray"><div class="tray-grid" style="' + trayGridStyle(p) + '" role="img" aria-label="' +
-      p.a + '개 중 ' + p.b + '개를 뺀 블록">' + blocks + outline + '</div></div>';
-  }
-
-  function positionTrayOverlays() {
-    var grids = document.querySelectorAll('.tray-grid');
-    Array.prototype.forEach.call(grids, function (grid) {
-      var ov = grid.querySelector('.ten-outline');
-      if (!ov) return;
-      var blks = grid.querySelectorAll('.blk');
-      if (blks.length < 10) return;
-      var first = blks[0], tenth = blks[9];
-      ov.style.left = (first.offsetLeft - 3) + 'px';
-      ov.style.top = (first.offsetTop - 3) + 'px';
-      ov.style.width = (tenth.offsetLeft + tenth.offsetWidth - first.offsetLeft + 6) + 'px';
-      ov.style.height = (tenth.offsetTop + tenth.offsetHeight - first.offsetTop + 6) + 'px';
-    });
+    /* 10이 있는 문제: 10 묶음 통(ten-frame) 하나 + (10보다 크면) 낱개 칸(ones-zone) 하나.
+       - nosplit(10 그대로!): 10 통은 초록빛으로 차분히, 낱개 칸은 주황 점선으로 ‘여기서만 빼!’ */
+    var tenMode = (p.type === 'nosplit' && p.a > 10) ? 'keep' : 'bundle';
+    var tenLabel = tenMode === 'keep' ? '10 그대로!' : '10 묶음';
+    var tenBlocks = '';
+    for (i = 1; i <= 10; i++) tenBlocks += blockHTML(i);
+    html = '<div class="tray tray-zones"><div class="tray-inner" role="img" aria-label="' + aria + '">' +
+      '<div class="ten-frame ' + tenMode + '" data-zone="ten">' +
+        '<div class="zone-head ten-head"><span class="zone-badge ten-badge">' + tenLabel + '</span></div>' +
+        '<div class="tray-grid ten-grid" style="grid-template-columns:repeat(5,1fr)">' + tenBlocks + '</div>' +
+      '</div>';
+    if (p.a > 10) {
+      var onesBlocks = '';
+      for (i = 11; i <= p.a; i++) onesBlocks += blockHTML(i);
+      var onesMode = tenMode === 'keep' ? 'hot' : 'warm';
+      var onesLabel = onesMode === 'hot' ? ('낱개 ' + o + '개만 빼!') : ('낱개 ' + o + '개');
+      html += '<div class="ones-zone ' + onesMode + '" data-zone="ones">' +
+          '<div class="zone-head ones-head"><span class="zone-badge ones-badge">' + onesLabel + '</span></div>' +
+          '<div class="tray-grid ones-grid" style="grid-template-columns:repeat(5,1fr)">' + onesBlocks + '</div>' +
+        '</div>';
+    }
+    html += '</div></div>';
+    return html;
   }
 
   /* ---------- 정답 직후 교구 확인판 ---------- */
@@ -1340,7 +1364,6 @@
     $('qcard').classList.add('compact');
     $('solvedViz').innerHTML = solvedVizHTML(rec);
     $('solvedPanel').classList.remove('hidden');
-    positionTrayOverlays();
     $('solvedMsg').textContent = (rec.wrongAnswer === 0 && rec.wrongClassify === 0) ? '정답이야! 🎉' : '정답이야! 👍';
     $('nextBtn').textContent = (s.idx === s.records.length - 1) ? '결과 보기 →' : '다음 문제 →';
     setFeedback('', '');
@@ -1401,7 +1424,6 @@
     $('hintPlate').innerHTML = html;
     $('hintPlate').classList.remove('hidden');
     $('hintBtn').classList.add('on');
-    positionTrayOverlays();
   }
 
   function hideHint() {
@@ -1635,7 +1657,6 @@
     $('retryWrongBtn').addEventListener('click', retryWrong);
     $('newSetBtn').addEventListener('click', startNewSet);
     $('resultHomeBtn').addEventListener('click', function () { setScreen('home'); });
-    window.addEventListener('resize', positionTrayOverlays);
 
     document.addEventListener('keydown', function (e) {
       if (!$('screen-play').classList.contains('active')) return;
